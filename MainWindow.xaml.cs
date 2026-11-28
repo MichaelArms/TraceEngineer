@@ -424,6 +424,7 @@ public partial class MainWindow : Window
         ChkSoC.IsEnabled       = _reader.AvailableChannels.Contains("SoC");
         ChkErs.IsEnabled       = _reader.AvailableChannels.Contains("ERS");
         ChkRideHeight.IsEnabled = _reader.AvailableChannels.Contains("RideHeight");
+        ChkRhSmooth.IsEnabled   = ChkRideHeight.IsEnabled;
         bool tyreAvail = _reader.AvailableChannels.Contains("TyrePress")
                     || _reader.AvailableChannels.Contains("TyreZones")
                     || _reader.AvailableChannels.Contains("TyreRim");
