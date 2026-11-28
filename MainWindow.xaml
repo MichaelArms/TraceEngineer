@@ -376,6 +376,9 @@
                     <TextBlock Text="   Hybrid:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>
                     <CheckBox x:Name="ChkSoC"       Content="SoC"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     <CheckBox x:Name="ChkErs"       Content="ERS power"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+
+                    <TextBlock Text="   Chassis:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>
+                    <CheckBox x:Name="ChkRideHeight" Content="Ride height" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                 </WrapPanel>
                 <WrapPanel x:Name="StintOptionsPanel" Visibility="Collapsed">
                     <TextBlock Text="Stint metrics:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>

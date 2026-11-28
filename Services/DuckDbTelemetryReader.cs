@@ -373,6 +373,18 @@ public class DuckDbTelemetryReader
                 points[i].TyreOtRL = zOt[2][i]; points[i].TyreOtRR = zOt[3][i];
             }
         }
+        var rh = ReadWheelTable(connStr, "RideHeights", n);
+        if (rh != null)
+        {
+            AvailableChannels.Add("RideHeight");
+            double scale = RideHeightToMmScale(connStr, rh);
+            for (int i = 0; i < n; i++)
+            {
+                points[i].RideHeightFL = rh[0][i] * scale; points[i].RideHeightFR = rh[1][i] * scale;
+                points[i].RideHeightRL = rh[2][i] * scale; points[i].RideHeightRR = rh[3][i] * scale;
+            }
+        }
+
         var gps = ReadGps(connStr, n);
         if (gps != null)
         {
@@ -472,6 +484,38 @@ public class DuckDbTelemetryReader
             AppLog.Warn("GPS track reconstruction failed", ex);
             return null;
         }
+    }
+
+    // L'unità di RideHeights non è documentata: la leggiamo da channelsList e, se manca
+    // o non è riconosciuta, la deduciamo dall'ordine di grandezza (valori < 1 => metri).
+    private static double RideHeightToMmScale(string connStr, List<double>[] rh)
+    {
+        string unit = "";
+        try
+        {
+            using var conn = new DuckDBConnection(connStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT unit FROM channelsList WHERE channelName = 'RideHeights' LIMIT 1";
+            unit = cmd.ExecuteScalar()?.ToString()?.Trim() ?? "";
+        }
+        catch (Exception ex)
+        {
+            AppLog.Info("channelsList unit lookup failed for RideHeights", ex);
+        }
+
+        if (unit.Equals("mm", StringComparison.OrdinalIgnoreCase)) return 1.0;
+        if (unit.Equals("cm", StringComparison.OrdinalIgnoreCase)) return 10.0;
+        if (unit.Equals("m", StringComparison.OrdinalIgnoreCase)) return 1000.0;
+
+        double max = 0;
+        foreach (var col in rh)
+            foreach (var v in col)
+                max = Math.Max(max, Math.Abs(v));
+
+        double scale = max < 1.0 ? 1000.0 : 1.0;
+        AppLog.Info($"RideHeights unit '{unit}' unknown: assuming {(scale > 1 ? "metres" : "mm")} from magnitude (max={max:0.####})");
+        return scale;
     }
 
     private static string? FindTable(string connStr, string keyword)

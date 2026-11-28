@@ -366,7 +366,8 @@ public partial class MainWindow : Window
                 Rt1 = p.TyreRimFL, Rt2 = p.TyreRimFR, Rt3 = p.TyreRimRL, Rt4 = p.TyreRimRR,
                 Zi1 = p.TyreInFL, Zi2 = p.TyreInFR, Zi3 = p.TyreInRL, Zi4 = p.TyreInRR,
                 Zc1 = p.TyreCtFL, Zc2 = p.TyreCtFR, Zc3 = p.TyreCtRL, Zc4 = p.TyreCtRR,
-                Zo1 = p.TyreOtFL, Zo2 = p.TyreOtFR, Zo3 = p.TyreOtRL, Zo4 = p.TyreOtRR,                
+                Zo1 = p.TyreOtFL, Zo2 = p.TyreOtFR, Zo3 = p.TyreOtRL, Zo4 = p.TyreOtRR,
+                Rh1 = p.RideHeightFL, Rh2 = p.RideHeightFR, Rh3 = p.RideHeightRL, Rh4 = p.RideHeightRR,
             });
         }
 
@@ -405,6 +406,7 @@ public partial class MainWindow : Window
                 Zi1 = last.TyreInFL, Zi2 = last.TyreInFR, Zi3 = last.TyreInRL, Zi4 = last.TyreInRR,
                 Zc1 = last.TyreCtFL, Zc2 = last.TyreCtFR, Zc3 = last.TyreCtRL, Zc4 = last.TyreCtRR,
                 Zo1 = last.TyreOtFL, Zo2 = last.TyreOtFR, Zo3 = last.TyreOtRL, Zo4 = last.TyreOtRR,
+                Rh1 = last.RideHeightFL, Rh2 = last.RideHeightFR, Rh3 = last.RideHeightRL, Rh4 = last.RideHeightRR,
             });
 
         return result;
@@ -421,6 +423,7 @@ public partial class MainWindow : Window
     {
         ChkSoC.IsEnabled       = _reader.AvailableChannels.Contains("SoC");
         ChkErs.IsEnabled       = _reader.AvailableChannels.Contains("ERS");
+        ChkRideHeight.IsEnabled = _reader.AvailableChannels.Contains("RideHeight");
         bool tyreAvail = _reader.AvailableChannels.Contains("TyrePress")
                     || _reader.AvailableChannels.Contains("TyreZones")
                     || _reader.AvailableChannels.Contains("TyreRim");

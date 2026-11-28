@@ -20,7 +20,7 @@ computation.
 - Session header showing detected track name, date and car name
 
 ### Four-tab layout
-- **Car**: speed, throttle, brake, steering, RPM, hide shift cuts, SoC, ERS power
+- **Car**: speed, throttle, brake, steering, RPM, hide shift cuts, SoC, ERS power, ride height (per wheel)
 - **Tyres**: four compound lanes (one per wheel), each with a temperature
   panel (carcass + inner/centre/outer zones + rim temp) and a pressure/wear panel
 - **Brakes**: per-wheel brake temp and brake wear
@@ -99,7 +99,7 @@ The Stint tab provides a lap-by-lap view of the entire session, ideal for analyz
 
 ### Export
 ![Entire Session Export](docs/gifs/export-session.gif)
-- **Export Session (CSV)**: exports the entire session with 45 columns
+- **Export Session (CSV)**: exports the entire session with 49 columns
 - Correct column alignment (Lap, Time, Speed, Throttle, Brake, Steering, RPM, SoC, ERS, then all tyre/brake data grouped by metric)
 - Semicolon-separated for Excel compatibility in European locales
 - UTF-8 encoding with proper formatting (0.## for most values, 0.#### for time/steering)

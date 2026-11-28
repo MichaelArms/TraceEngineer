@@ -113,7 +113,9 @@ public partial class MainWindow : Window
                         TyreRimFL = p.TyreRimFL, TyreRimFR = p.TyreRimFR, TyreRimRL = p.TyreRimRL, TyreRimRR = p.TyreRimRR,
                         TyreInFL = p.TyreInFL, TyreInFR = p.TyreInFR, TyreInRL = p.TyreInRL, TyreInRR = p.TyreInRR,
                         TyreCtFL = p.TyreCtFL, TyreCtFR = p.TyreCtFR, TyreCtRL = p.TyreCtRL, TyreCtRR = p.TyreCtRR,
-                        TyreOtFL = p.TyreOtFL, TyreOtFR = p.TyreOtFR, TyreOtRL = p.TyreOtRL, TyreOtRR = p.TyreOtRR
+                        TyreOtFL = p.TyreOtFL, TyreOtFR = p.TyreOtFR, TyreOtRL = p.TyreOtRL, TyreOtRR = p.TyreOtRR,
+                        RideHeightFL = p.RideHeightFL, RideHeightFR = p.RideHeightFR,
+                        RideHeightRL = p.RideHeightRL, RideHeightRR = p.RideHeightRR
                     }).ToList();
 
                 ComputeDistance(pts);
@@ -152,7 +154,8 @@ public partial class MainWindow : Window
                     TyreRimFL = sp.Rt1, TyreRimFR = sp.Rt2, TyreRimRL = sp.Rt3, TyreRimRR = sp.Rt4,
                     TyreInFL = sp.Zi1, TyreInFR = sp.Zi2, TyreInRL = sp.Zi3, TyreInRR = sp.Zi4,
                     TyreCtFL = sp.Zc1, TyreCtFR = sp.Zc2, TyreCtRL = sp.Zc3, TyreCtRR = sp.Zc4,
-                    TyreOtFL = sp.Zo1, TyreOtFR = sp.Zo2, TyreOtRL = sp.Zo3, TyreOtRR = sp.Zo4
+                    TyreOtFL = sp.Zo1, TyreOtFR = sp.Zo2, TyreOtRL = sp.Zo3, TyreOtRR = sp.Zo4,
+                    RideHeightFL = sp.Rh1, RideHeightFR = sp.Rh2, RideHeightRL = sp.Rh3, RideHeightRR = sp.Rh4
                 }).ToList();
 
                 ComputeDistance(ptsSaved);
@@ -339,7 +342,9 @@ public partial class MainWindow : Window
                 BrakeWearFL = p.BrakeWearFL, BrakeWearFR = p.BrakeWearFR,
                 BrakeWearRL = p.BrakeWearRL, BrakeWearRR = p.BrakeWearRR,
                 BrakeTempFL = p.BrakeTempFL, BrakeTempFR = p.BrakeTempFR,
-                BrakeTempRL = p.BrakeTempRL, BrakeTempRR = p.BrakeTempRR
+                BrakeTempRL = p.BrakeTempRL, BrakeTempRR = p.BrakeTempRR,
+                RideHeightFL = p.RideHeightFL, RideHeightFR = p.RideHeightFR,
+                RideHeightRL = p.RideHeightRL, RideHeightRR = p.RideHeightRR
             })
             .ToList();
 
