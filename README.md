@@ -70,7 +70,12 @@ computation.
 - Brake temperature (disc/pad temp, °C) - FL/FR/RL/RR
 - Brake wear (thickness, auto-detected when available) - FL/FR/RL/RR
 
+**Chassis channels:**
+- Ride height (mm) - FL/FR/RL/RR, or front/rear axle averages with the **Axles** option
+- Rake (rear minus front ride height, mm; positive = nose down) as a separate lane
+
 **Display features:**
+- Ride height / rake smoothing: 0.25 s moving average (**Smooth**, on by default), display-only
 - Hide shift cuts filter (removes gear-shift throttle cuts and downshift blips)
 - °C scale on temperature lanes
 - Overlapping wheel traces with color blending (higher saturation = coincident lines)

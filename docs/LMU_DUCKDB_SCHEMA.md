@@ -248,6 +248,7 @@ Grouped by category. **Rows** are from the sample session above.
 | Pressures | TyresPressure, Turbo Boost | kPa *(assumed)* |
 | Steering | Steering Pos | raw *(assumed rad; unverified)* |
 | Distance | Lap Dist, Total Dist | m *(assumed)* |
+| Ride height | RideHeights | mm *(unit read from `channelsList`; if missing, values below 1 are treated as metres and converted to mm)* |
 | Time / timestamps | GPS Time, ts | s |
 
 > Units marked *assumed* are inferred, not officially documented.
