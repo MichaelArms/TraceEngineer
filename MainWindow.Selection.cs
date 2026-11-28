@@ -347,6 +347,10 @@ public partial class MainWindow : Window
                 BrakeWearRL = p.BrakeWearRL, BrakeWearRR = p.BrakeWearRR,
                 BrakeTempFL = p.BrakeTempFL, BrakeTempFR = p.BrakeTempFR,
                 BrakeTempRL = p.BrakeTempRL, BrakeTempRR = p.BrakeTempRR,
+                TyreRimFL = p.TyreRimFL, TyreRimFR = p.TyreRimFR, TyreRimRL = p.TyreRimRL, TyreRimRR = p.TyreRimRR,
+                TyreInFL = p.TyreInFL, TyreInFR = p.TyreInFR, TyreInRL = p.TyreInRL, TyreInRR = p.TyreInRR,
+                TyreCtFL = p.TyreCtFL, TyreCtFR = p.TyreCtFR, TyreCtRL = p.TyreCtRL, TyreCtRR = p.TyreCtRR,
+                TyreOtFL = p.TyreOtFL, TyreOtFR = p.TyreOtFR, TyreOtRL = p.TyreOtRL, TyreOtRR = p.TyreOtRR,
                 RideHeightFL = p.RideHeightFL, RideHeightFR = p.RideHeightFR,
                 RideHeightRL = p.RideHeightRL, RideHeightRR = p.RideHeightRR
             })
