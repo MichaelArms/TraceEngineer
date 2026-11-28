@@ -709,6 +709,44 @@ public partial class MainWindow : Window
         }
     }
 
+    // Finestra (s) della media mobile sull'altezza da terra. Aumenta per levigare di piu'.
+    private const double RideHeightSmoothSec = 0.25;
+
+    // Media mobile centrata su finestra temporale, applicata alle 4 altezze da terra.
+    // Basata sul tempo (non sul numero di campioni): vale anche per i giri salvati
+    // con meno punti. Solo visivo: CSV e salvataggi restano a piena risoluzione.
+    private static void SmoothRideHeight(List<TelemetryPoint> pts, double windowSec)
+    {
+        int n = pts.Count;
+        if (n < 3 || windowSec <= 0) return;
+
+        var get = new Func<TelemetryPoint, double>[]
+            { p => p.RideHeightFL, p => p.RideHeightFR, p => p.RideHeightRL, p => p.RideHeightRR };
+        var set = new Action<TelemetryPoint, double>[]
+            { (p, v) => p.RideHeightFL = v, (p, v) => p.RideHeightFR = v,
+              (p, v) => p.RideHeightRL = v, (p, v) => p.RideHeightRR = v };
+
+        double half = windowSec / 2.0;
+        var prefix = new double[n + 1];
+        var dst = new double[n];
+
+        for (int c = 0; c < 4; c++)
+        {
+            for (int i = 0; i < n; i++) prefix[i + 1] = prefix[i] + get[c](pts[i]);
+
+            int a = 0, b = 0;   // finestra [a, b)
+            for (int i = 0; i < n; i++)
+            {
+                double t = pts[i].Time;
+                while (pts[a].Time < t - half) a++;
+                while (b < n && pts[b].Time <= t + half) b++;
+                dst[i] = (prefix[b] - prefix[a]) / (b - a);
+            }
+
+            for (int i = 0; i < n; i++) set[c](pts[i], dst[i]);
+        }
+    }
+
     // Filtro a mediana su finestra temporale: rimuove le escursioni brevi
     // (cut di cambiata, blip di doppietta) preservando rampe e plateau.
     // Solo visivo: CSV e salvataggi restano grezzi.

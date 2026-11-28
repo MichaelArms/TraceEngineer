@@ -34,7 +34,7 @@ Vehicle dynamics and powertrain channels:
 - **Hide shift cuts** (on by default): removes gear-shift throttle cuts and
   downshift blips for readability
 - **SoC** (State of Charge) and **ERS power** (deploy/regen) for hybrid analysis
-- **Ride height** (per wheel, mm): front/rear ride height, useful for aero platform and bottoming analysis
+- **Ride height** (per wheel, mm): front/rear ride height, useful for aero platform and bottoming analysis. **Smooth** (on by default) applies a 0.25 s moving average to the lane to tame kerb noise; it is display-only, CSV and saved laps stay raw
 
 ### Tyres tab
 Automatically shows **four compound lanes**, one per wheel (FL, FR, RL, RR).
