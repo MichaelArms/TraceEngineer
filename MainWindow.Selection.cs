@@ -119,7 +119,7 @@ public partial class MainWindow : Window
                     }).ToList();
 
                 ComputeDistance(pts);
-                if (ChkRideHeight.IsChecked == true && ChkRhSmooth.IsChecked == true)
+                if ((ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true) && ChkRhSmooth.IsChecked == true)
                     SmoothRideHeight(pts, RideHeightSmoothSec);
                 if (ChkHideShifts.IsChecked == true)
                 {
@@ -161,7 +161,7 @@ public partial class MainWindow : Window
                 }).ToList();
 
                 ComputeDistance(ptsSaved);
-                if (ChkRideHeight.IsChecked == true && ChkRhSmooth.IsChecked == true)
+                if ((ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true) && ChkRhSmooth.IsChecked == true)
                     SmoothRideHeight(ptsSaved, RideHeightSmoothSec);
                 if (ChkHideShifts.IsChecked == true)
                 {

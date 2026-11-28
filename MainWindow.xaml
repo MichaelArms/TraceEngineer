@@ -379,7 +379,9 @@
 
                     <TextBlock Text="   Chassis:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>
                     <CheckBox x:Name="ChkRideHeight" Content="Ride height" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                    <CheckBox x:Name="ChkRhSmooth"   Content="Smooth"      IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Moving average (0.25 s) on the ride height lane. Display only: CSV and saved laps stay raw."/>
+                    <CheckBox x:Name="ChkRhAxles"    Content="Axles"       IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Ride height as front/rear axle average (2 traces) instead of 4 wheels."/>
+                    <CheckBox x:Name="ChkRake"       Content="Rake"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Rake lane: rear axle ride height minus front axle (positive = nose down)."/>
+                    <CheckBox x:Name="ChkRhSmooth"   Content="Smooth"      IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Moving average (0.25 s) on the ride height and rake lanes. Display only: CSV and saved laps stay raw."/>
                 </WrapPanel>
                 <WrapPanel x:Name="StintOptionsPanel" Visibility="Collapsed">
                     <TextBlock Text="Stint metrics:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>

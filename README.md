@@ -20,7 +20,7 @@ computation.
 - Session header showing detected track name, date and car name
 
 ### Four-tab layout
-- **Car**: speed, throttle, brake, steering, RPM, hide shift cuts, SoC, ERS power, ride height (per wheel)
+- **Car**: speed, throttle, brake, steering, RPM, hide shift cuts, SoC, ERS power, ride height (per wheel or per axle), rake
 - **Tyres**: four compound lanes (one per wheel), each with a temperature
   panel (carcass + inner/centre/outer zones + rim temp) and a pressure/wear panel
 - **Brakes**: per-wheel brake temp and brake wear

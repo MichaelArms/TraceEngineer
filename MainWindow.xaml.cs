@@ -296,6 +296,8 @@ public partial class MainWindow : Window
         { Name = name; Sel = sel; }
         public string Name { get; }
         public Func<TelemetryPoint, double> Sel { get; }
+        // Colore proprio della serie (es. assi Front/Rear); null = colore della ruota
+        public Color? Color { get; init; }
     }
 
     // Colori standard per ruota (FL/FR/RL/RR)
@@ -315,6 +317,24 @@ public partial class MainWindow : Window
             Wheel = new List<WheelSeries>
             {
                 new("FL", fl), new("FR", fr), new("RL", rl), new("RR", rr)
+            }
+        };
+
+    // Colori per asse (Front/Rear), distinti da quelli delle singole ruote
+    private static readonly (string Name, Color Color)[] AxleKey =
+    {
+        ("Front", Color.FromRgb(255, 167, 38)),
+        ("Rear",  Color.FromRgb(66, 165, 245)),
+    };
+
+    private static Lane AxleLane(string name, string unit,
+        Func<TelemetryPoint, double> front, Func<TelemetryPoint, double> rear)
+        => new Lane(name, unit, front, AxleKey[0].Color)
+        {
+            Wheel = new List<WheelSeries>
+            {
+                new(AxleKey[0].Name, front) { Color = AxleKey[0].Color },
+                new(AxleKey[1].Name, rear)  { Color = AxleKey[1].Color }
             }
         };
 
@@ -424,6 +444,8 @@ public partial class MainWindow : Window
         ChkSoC.IsEnabled       = _reader.AvailableChannels.Contains("SoC");
         ChkErs.IsEnabled       = _reader.AvailableChannels.Contains("ERS");
         ChkRideHeight.IsEnabled = _reader.AvailableChannels.Contains("RideHeight");
+        ChkRhAxles.IsEnabled    = ChkRideHeight.IsEnabled;
+        ChkRake.IsEnabled       = ChkRideHeight.IsEnabled;
         ChkRhSmooth.IsEnabled   = ChkRideHeight.IsEnabled;
         bool tyreAvail = _reader.AvailableChannels.Contains("TyrePress")
                     || _reader.AvailableChannels.Contains("TyreZones")
