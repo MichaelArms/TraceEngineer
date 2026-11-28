@@ -142,7 +142,7 @@ public partial class MainWindow : Window
                 string sname = hi.Lane.Wheel != null ? hi.Lane.Wheel[w].Name : "";
                 Color col = _hoverCompare
                     ? LapColors[gi]
-                    : (hi.Lane.Wheel != null ? WheelKey[w].Color : hi.Lane.Color);
+                    : (hi.Lane.Wheel != null ? (hi.Lane.Wheel[w].Color ?? WheelKey[w].Color) : hi.Lane.Color);
 
                 double v = sel(p);
                 double py = hi.TraceTop + hi.TraceH - ((v - hi.VMin) / hi.VSpan) * hi.TraceH;

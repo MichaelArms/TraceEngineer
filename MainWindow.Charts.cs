@@ -63,8 +63,20 @@ public partial class MainWindow : Window
             if (ChkErs.IsChecked == true)
                 lanes.Add(new Lane("ERS power", "%/s", p => p.ErsPower, Color.FromRgb(0, 230, 118)));
             if (ChkRideHeight.IsChecked == true)
-                lanes.Add(WheelLane("Ride height", "mm",
-                    p => p.RideHeightFL, p => p.RideHeightFR, p => p.RideHeightRL, p => p.RideHeightRR));
+            {
+                if (ChkRhAxles.IsChecked == true)
+                    lanes.Add(AxleLane("Ride height", "mm",
+                        p => (p.RideHeightFL + p.RideHeightFR) / 2.0,
+                        p => (p.RideHeightRL + p.RideHeightRR) / 2.0));
+                else
+                    lanes.Add(WheelLane("Ride height", "mm",
+                        p => p.RideHeightFL, p => p.RideHeightFR, p => p.RideHeightRL, p => p.RideHeightRR));
+            }
+            // Rake = altezza posteriore - anteriore (positivo = muso piu' basso)
+            if (ChkRake.IsChecked == true)
+                lanes.Add(new Lane("Rake (rear - front)", "mm",
+                    p => (p.RideHeightRL + p.RideHeightRR) / 2.0 - (p.RideHeightFL + p.RideHeightFR) / 2.0,
+                    Color.FromRgb(255, 121, 198)));
         }
         else if (_activeTab == "tyres")
         {
@@ -418,7 +430,7 @@ public partial class MainWindow : Window
                     for (int w = 0; w < lane.Wheel.Count; w++)
                     {
                         var ws = lane.Wheel[w];
-                        var col = compareMode ? LapColors[gi] : WheelKey[w].Color;
+                        var col = compareMode ? LapColors[gi] : (ws.Color ?? WheelKey[w].Color);
                         var brush = new SolidColorBrush(Color.FromArgb(200, col.R, col.G, col.B));
 
                         var poly = new Polyline
@@ -531,21 +543,28 @@ public partial class MainWindow : Window
         // e le etichette a inizio riga identificano la ruota.
         if (!compareMode && lanes.Any(l => l.Wheel != null))
         {
-            for (int w = 0; w < 4; w++)
+            var legendItems = new List<(string Name, Color Color)>();
+            if (lanes.Any(l => l.Wheel != null && l.Wheel.Any(ser => ser.Color == null)))
+                legendItems.AddRange(WheelKey);
+            foreach (var ser in lanes.Where(l => l.Wheel != null).SelectMany(l => l.Wheel!))
+                if (ser.Color.HasValue && !legendItems.Any(it => it.Name == ser.Name))
+                    legendItems.Add((ser.Name, ser.Color.Value));
+
+            foreach (var (lgName, lgColor) in legendItems)
             {
                 var sw2 = new Line
                 {
                     X1 = lx, Y1 = legendY + 7, X2 = lx + 18, Y2 = legendY + 7,
-                    Stroke = new SolidColorBrush(WheelKey[w].Color), StrokeThickness = 1.0
+                    Stroke = new SolidColorBrush(lgColor), StrokeThickness = 1.0
                 };
                 ChartCanvas.Children.Add(sw2);
 
-                var t2 = Label(WheelKey[w].Name, 11, WheelKey[w].Color);
+                var t2 = Label(lgName, 11, lgColor);
                 Canvas.SetLeft(t2, lx + 22);
                 Canvas.SetTop(t2, legendY);
                 ChartCanvas.Children.Add(t2);
 
-                lx += 22 + WheelKey[w].Name.Length * 6.3 + 24;
+                lx += 22 + lgName.Length * 6.3 + 24;
             }
         }
 
