@@ -34,6 +34,7 @@ Vehicle dynamics and powertrain channels:
 - **Hide shift cuts** (on by default): removes gear-shift throttle cuts and
   downshift blips for readability
 - **SoC** (State of Charge) and **ERS power** (deploy/regen) for hybrid analysis
+- **Ride height** (per wheel, mm): front/rear ride height, useful for aero platform and bottoming analysis
 
 ### Tyres tab
 Automatically shows **four compound lanes**, one per wheel (FL, FR, RL, RR).
@@ -184,7 +185,7 @@ Move the mouse over any lane to see the exact value for that lap, including:
 
 Click "Export Session (CSV)" in the toolbar to export the entire session as a semicolon-separated CSV file, optimized for Excel in European locales.
 
-### Column structure (45 columns total)
+### Column structure (49 columns total)
 
 | Group | Columns |
 |-------|---------|
@@ -198,6 +199,7 @@ Click "Export Session (CSV)" in the toolbar to export the entire session as a se
 | Tyre wear | `TyreWearFL/FR/RL/RR` |
 | Brake temp | `BrakeTempFL/FR/RL/RR` |
 | Brake wear | `BrakeWearFL/FR/RL/RR` |
+| Ride height | `RideHeightFL/FR/RL/RR_mm` |
 
 ### Excel usage
 

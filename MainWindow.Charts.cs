@@ -62,6 +62,9 @@ public partial class MainWindow : Window
                 lanes.Add(new Lane("SoC", "%", p => p.SoC, Color.FromRgb(186, 104, 255)));
             if (ChkErs.IsChecked == true)
                 lanes.Add(new Lane("ERS power", "%/s", p => p.ErsPower, Color.FromRgb(0, 230, 118)));
+            if (ChkRideHeight.IsChecked == true)
+                lanes.Add(WheelLane("Ride height", "mm",
+                    p => p.RideHeightFL, p => p.RideHeightFR, p => p.RideHeightRL, p => p.RideHeightRR));
         }
         else if (_activeTab == "tyres")
         {

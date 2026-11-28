@@ -66,7 +66,13 @@ public class TelemetryPoint
     public double TyreOtRR { get; set; }
     // Coordinate mondo proiettabili sulla track map (popolate dal reader)
     public double MapX { get; set; }
-    public double MapY { get; set; }    
+    public double MapY { get; set; }
+
+    // Altezza da terra per ruota, normalizzata in mm dal reader
+    public double RideHeightFL { get; set; }
+    public double RideHeightFR { get; set; }
+    public double RideHeightRL { get; set; }
+    public double RideHeightRR { get; set; }
 }
 
 public class LapMarker
@@ -140,7 +146,12 @@ public class SavedPoint
     public double Zo1 { get; set; }
     public double Zo2 { get; set; }
     public double Zo3 { get; set; }
-    public double Zo4 { get; set; }       
+    public double Zo4 { get; set; }
+    // Altezza da terra (mm). I giri salvati in precedenza non hanno questi campi: restano a 0.
+    public double Rh1 { get; set; }
+    public double Rh2 { get; set; }
+    public double Rh3 { get; set; }
+    public double Rh4 { get; set; }
 }
 public class ComparisonEntry
 {

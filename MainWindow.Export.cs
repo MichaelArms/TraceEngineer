@@ -94,7 +94,13 @@ public partial class MainWindow : Window
                 ("BrakeWearFL",  p => p.BrakeWearFL * 100, "0.##"),
                 ("BrakeWearFR",  p => p.BrakeWearFR * 100, "0.##"),
                 ("BrakeWearRL",  p => p.BrakeWearRL * 100, "0.##"),
-                ("BrakeWearRR",  p => p.BrakeWearRR * 100, "0.##")
+                ("BrakeWearRR",  p => p.BrakeWearRR * 100, "0.##"),
+
+                // Chassis
+                ("RideHeightFL_mm", p => p.RideHeightFL, "0.##"),
+                ("RideHeightFR_mm", p => p.RideHeightFR, "0.##"),
+                ("RideHeightRL_mm", p => p.RideHeightRL, "0.##"),
+                ("RideHeightRR_mm", p => p.RideHeightRR, "0.##")
             };
 
             // Header
