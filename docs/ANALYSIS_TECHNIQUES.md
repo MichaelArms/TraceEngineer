@@ -53,3 +53,28 @@ distance axis (limited to the shorter lap's length).
 - The **final sample** gives the total lap-time gap.
 
 The delta is drawn as a dedicated lane with a zero reference line.
+
+## 5. Ride height normalisation
+
+`RideHeights` is a full-rate, four-wheel table (`value1..value4` = FL/FR/RL/RR).
+Its unit is not documented, so the tool reads it from `channelsList`. If the unit
+is missing or unknown, values whose maximum is below 1 are assumed to be metres
+and converted to millimetres. Everything downstream (lane, saved laps, CSV) is
+in mm. The unit that was used is written to the log file
+(`%APPDATA%\TraceEngineer\TraceEngineer.log`).
+
+## 6. Ride height smoothing and rake
+
+Ride height is a noisy signal (kerbs, bumps), and min/max bucketing would draw
+all that noise as a thick envelope. For the ride height and rake lanes the tool
+applies a **centred moving average over a 0.25 s window**:
+
+smooth[i] = mean(x[j]) for all j with |t[j] - t[i]| <= 0.125 s
+
+The window is defined in time, not in samples, so it behaves the same on session
+laps (~100 Hz) and on saved laps (fewer points). It is display-only: CSV export
+and saved laps keep the raw data.
+
+The two axle averages are `front = (FL + FR) / 2` and `rear = (RL + RR) / 2`.
+**Rake** is `rear - front`: positive values mean the nose is lower than the
+tail. Rake is computed from the already smoothed wheel values.

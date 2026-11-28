@@ -130,7 +130,9 @@ The track profile is built from the longest complete lap in the session (excludi
 3. Confirm/edit track, car, class, date and notes, then click **Save**.
 4. The lap is stored as JSON in `%APPDATA%/TraceEngineer/SavedLaps/` and appears
    in the **Saved laps** list, filtered to the current track. All channels
-   (including hybrid, tyre and brake data) are preserved in the saved file.
+   (including hybrid, tyre, brake and ride height data) are preserved in the saved file.
+   Laps saved with an earlier version lack ride height and tyre rim/zone
+   temperatures: save them again from the session to get these channels.
 
 ## Deleting a saved lap
 
@@ -242,3 +244,11 @@ management and the Car tab (SoC/ERS) to compare deployment strategy.
 In the Car tab enable SoC and ERS power: see where you deploy (positive ERS,
 SoC dropping) and where you regen (negative ERS, SoC rising). Compare laps to
 optimize deployment strategy and avoid running out of battery before the finish.
+
+### Aero platform and rake
+In the Car tab enable **Ride height** to see all four wheels, or add **Axles** to
+reduce it to the front and rear averages. Enable **Rake** for a single line with
+rear minus front ride height. Compare two laps in Distance mode to see where the
+car runs lower (bottoming, kerbs) or where the platform pitches under braking and
+acceleration. Leave **Smooth** on for readable traces, and switch it off to see
+the raw signal.
