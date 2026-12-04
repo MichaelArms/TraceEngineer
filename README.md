@@ -20,13 +20,15 @@ computation.
 - Session header showing detected track name, date and car name
 
 ### Four-tab layout
-- **Car**: speed, throttle, brake, steering, RPM, hide shift cuts, SoC, ERS power, ride height (per wheel or per axle), rake
+- **Car**: channels grouped in four sub-tabs (Driver, Energy, Chassis, Dynamics), each with only its own checkboxes:
+  speed, throttle, brake, steering, RPM, gear, traction control, SoC, ERS power, regen rate, fuel, virtual energy,
+  suspension travel, ride height (per wheel or per axle), rake, G-force, wheel speed
 - **Tyres**: four compound lanes (one per wheel), each with a temperature
   panel (carcass + inner/centre/outer zones + rim temp) and a pressure/wear panel
-- **Brakes**: per-wheel brake temp and brake wear
+- **Brakes**: per-wheel brake temp, brake wear and brake force
 - **Stint**: lap-by-lap analysis across the entire session (Lap time, Tyre temp, 
   Tyre pressure, Tyre wear, SoC, Brake temp, Speed, Fuel used,
-  Virtual energy used)
+  Virtual energy used), with the same sub-tab layout as Car (Driver, Energy, Tyres, Brakes)
 - Tabs with unavailable channels are automatically disabled
 
 ### Visualization
@@ -37,7 +39,7 @@ computation.
   braking points and corner exits across laps
 - **Vertical cursor**: slider-driven reference line across all lanes with
   metres and lap-time readout for precise event alignment
-- **Track map**: GPS-based track reconstruction in the top-right corner with
+- **Track map**: GPS-based track reconstruction in the top-right corner (fixed-size box, circuit scaled to fill it) with
   colored dots (one per compared lap) that move along the track in sync with
   the cursor. Automatic detection of GPS tables (lat/lon or multi-axis).
   Fallback to session lap profile when comparing saved laps (no GPS available)
