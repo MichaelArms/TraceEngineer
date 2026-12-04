@@ -49,6 +49,37 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Variante ridotta di TabButton per i sotto-tab -->
+        <Style x:Key="SubTabButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Margin" Value="0,0,3,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="#252528" BorderBrush="#3A3A3E"
+                                BorderThickness="1" Padding="10,2" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3A3106"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFCD3C"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="1.5"/>
+                                <Setter Property="Foreground" Value="#FFE28A"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#303038"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#6A6A70"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!-- Bottone neutro: sfondo scuro, bordo sottile, hover che schiarisce -->
         <Style x:Key="ToolButton" TargetType="Button">
             <Setter Property="Foreground" Value="#E8E8EE"/>
@@ -359,11 +390,21 @@
 
                 </StackPanel>
 
-                <!-- Quattro sezioni, una per riga: le opzioni non vanno a capo con la mappa visibile.
+                <!-- Sotto-tab del tab Car: si vedono solo le caselle del gruppo selezionato (default Driver).
+                     Le corsie spuntate negli altri gruppi restano attive; il numero tra parentesi nel titolo le conta.
                      Axles/Smooth/Hide shift cuts sono modificatori: si attivano solo con le corsie a cui si applicano. -->
                 <StackPanel x:Name="OptionsPanel">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Driver:" Width="70" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                        <RadioButton x:Name="RbSubDriver" Content="Driver" GroupName="SubTabs" IsChecked="True"
+                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"/>
+                        <RadioButton x:Name="RbSubEnergy" Content="Energy" GroupName="SubTabs"
+                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"/>
+                        <RadioButton x:Name="RbSubChassis" Content="Chassis" GroupName="SubTabs"
+                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"/>
+                        <RadioButton x:Name="RbSubDynamics" Content="Dynamics" GroupName="SubTabs"
+                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PanelDriver" Orientation="Horizontal">
                         <CheckBox x:Name="ChkSpeed"    Content="Speed"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkThrottle" Content="Throttle" IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkBrake"    Content="Brake"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
@@ -371,22 +412,19 @@
                         <CheckBox x:Name="ChkRpm"      Content="RPM"      IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkHideShifts" Content="Hide shift cuts" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Energy:" Width="70" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                    <StackPanel x:Name="PanelEnergy" Orientation="Horizontal" Visibility="Collapsed">
                         <CheckBox x:Name="ChkSoC"       Content="SoC"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkErs"       Content="ERS power"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkFuel" Content="Fuel" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkVE"   Content="Virtual energy" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Chassis:" Width="70" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                    <StackPanel x:Name="PanelChassis" Orientation="Horizontal" Visibility="Collapsed">
                         <CheckBox x:Name="ChkRideHeight" Content="Ride height" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkRhAxles"    Content="Axles"       IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Ride height as front/rear axle average (2 traces) instead of 4 wheels."/>
                         <CheckBox x:Name="ChkRake"       Content="Rake"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Rake lane: rear axle ride height minus front axle (positive = nose down)."/>
                         <CheckBox x:Name="ChkRhSmooth"   Content="Smooth"      IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Moving average (0.25 s) on the ride height and rake lanes. Display only: CSV and saved laps stay raw."/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Dynamics:" Width="70" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                    <StackPanel x:Name="PanelDynamics" Orientation="Horizontal" Visibility="Collapsed">
                         <CheckBox x:Name="ChkGLat"  Content="G lat"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkGLong" Content="G long" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkGVert" Content="G vert" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
