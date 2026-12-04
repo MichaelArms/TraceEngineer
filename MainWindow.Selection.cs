@@ -131,7 +131,7 @@ public partial class MainWindow : Window
                 {
                     Label = $"L{li.LapNumber} • {li.LapTimeFormatted}",
                     TrackName = _currentTrackName,
-                    CarName = "sessione corrente",
+                    CarName = "current session",
                     Points = pts,
                     IsSaved = false,
                     SourceItem = li
@@ -221,7 +221,7 @@ public partial class MainWindow : Window
             {
                 Label = $"L{li.LapNumber} • {li.LapTimeFormatted}",
                 TrackName = _currentTrackName,
-                CarName = "sessione corrente",
+                CarName = "current session",
                 Points = pts,
                 IsSaved = false,
                 SourceItem = li
