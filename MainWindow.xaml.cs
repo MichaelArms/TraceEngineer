@@ -338,7 +338,21 @@ public partial class MainWindow : Window
             }
         };
 
-    private void Channel_Click(object sender, RoutedEventArgs e) => ApplyComparisonState();
+    private void Channel_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateModifierOptions();
+        ApplyComparisonState();
+    }
+
+    // I modificatori (Axles, Smooth, Hide shift cuts) hanno senso solo con le corsie a cui si applicano:
+    // restano disabilitati (grigi) se nessuna di quelle corsie è selezionata o se il canale manca nel file.
+    private void UpdateModifierOptions()
+    {
+        bool rhAvail = _reader.AvailableChannels.Contains("RideHeight");
+        ChkRhAxles.IsEnabled  = rhAvail && ChkRideHeight.IsChecked == true;
+        ChkRhSmooth.IsEnabled = rhAvail && (ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true);
+        ChkHideShifts.IsEnabled = ChkThrottle.IsChecked == true || ChkBrake.IsChecked == true;
+    }
     private void ChartCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyComparisonState();
    
     private static SolidColorBrush Brush(string hex) =>
@@ -449,9 +463,7 @@ public partial class MainWindow : Window
         ChkSoC.IsEnabled       = _reader.AvailableChannels.Contains("SoC");
         ChkErs.IsEnabled       = _reader.AvailableChannels.Contains("ERS");
         ChkRideHeight.IsEnabled = _reader.AvailableChannels.Contains("RideHeight");
-        ChkRhAxles.IsEnabled    = ChkRideHeight.IsEnabled;
         ChkRake.IsEnabled       = ChkRideHeight.IsEnabled;
-        ChkRhSmooth.IsEnabled   = ChkRideHeight.IsEnabled;
         ChkGLat.IsEnabled = ChkGLong.IsEnabled = ChkGVert.IsEnabled = _reader.AvailableChannels.Contains("GForce");
         ChkWheelSpeed.IsEnabled = _reader.AvailableChannels.Contains("WheelSpeed");
         ChkFuel.IsEnabled       = _reader.AvailableChannels.Contains("Fuel");
@@ -466,6 +478,8 @@ public partial class MainWindow : Window
         bool brakeAvail = _reader.AvailableChannels.Contains("BrakeTemp")
                     || _reader.AvailableChannels.Contains("BrakeWear");
         RbTabBrakes.IsEnabled = brakeAvail;
+
+        UpdateModifierOptions();
     }
 
     private void ChartCanvas_MouseLeave(object sender, MouseEventArgs e) => HideHover();
