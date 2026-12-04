@@ -103,7 +103,7 @@ The Stint tab provides a lap-by-lap view of the entire session, ideal for analyz
 
 ### Export
 ![Entire Session Export](docs/gifs/export-session.gif)
-- **Export Session (CSV)**: exports the entire session with 49 columns
+- **Export Session (CSV)**: exports the entire session with 50 columns
 - Correct column alignment (Lap, Time, Speed, Throttle, Brake, Steering, RPM, SoC, ERS, then all tyre/brake data grouped by metric)
 - Semicolon-separated for Excel compatibility in European locales
 - UTF-8 encoding with proper formatting (0.## for most values, 0.#### for time/steering)

@@ -191,7 +191,7 @@ Move the mouse over any lane to see the exact value for that lap, including:
 
 Click "Export Session (CSV)" in the toolbar to export the entire session as a semicolon-separated CSV file, optimized for Excel in European locales.
 
-### Column structure (49 columns total)
+### Column structure (50 columns total)
 
 | Group | Columns |
 |-------|---------|
@@ -206,6 +206,7 @@ Click "Export Session (CSV)" in the toolbar to export the entire session as a se
 | Brake temp | `BrakeTempFL/FR/RL/RR` |
 | Brake wear | `BrakeWearFL/FR/RL/RR` |
 | Ride height | `RideHeightFL/FR/RL/RR_mm` |
+| Rake | `Rake_mm` (rear minus front axle average) |
 
 ### Excel usage
 
