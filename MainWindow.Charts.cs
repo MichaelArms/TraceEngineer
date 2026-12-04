@@ -57,10 +57,22 @@ public partial class MainWindow : Window
                 lanes.Add(new Lane("Steering", "raw", p => p.Steering, Color.FromRgb(150, 255, 130)));
             if (ChkRpm.IsChecked == true)
                 lanes.Add(new Lane("Engine RPM", "rpm", p => p.RPM, Color.FromRgb(255, 205, 60)));
+            // Marcia (valori interi: -1 retro, 0 folle) e controllo di trazione (0/1)
+            if (ChkGear.IsChecked == true)
+                lanes.Add(new Lane("Gear", "gear", p => p.Gear, Color.FromRgb(255, 241, 118)));
+            if (ChkTc.IsChecked == true)
+                lanes.Add(new Lane("Traction control", "0/1", p => p.Tc, Color.FromRgb(240, 98, 146)));
             if (ChkSoC.IsChecked == true)
                 lanes.Add(new Lane("SoC", "%", p => p.SoC, Color.FromRgb(186, 104, 255)));
             if (ChkErs.IsChecked == true)
                 lanes.Add(new Lane("ERS power", "%/s", p => p.ErsPower, Color.FromRgb(0, 230, 118)));
+            if (ChkRegen.IsChecked == true)
+                lanes.Add(new Lane("Regen rate", _reader.ChannelUnits.GetValueOrDefault("Regen", ""),
+                    p => p.Regen, Color.FromRgb(105, 240, 174)));
+            // Corsa delle sospensioni (4 ruote, mm)
+            if (ChkSusp.IsChecked == true)
+                lanes.Add(WheelLane("Susp. travel", "mm",
+                    p => p.SuspFL, p => p.SuspFR, p => p.SuspRL, p => p.SuspRR));
             if (ChkRideHeight.IsChecked == true)
             {
                 if (ChkRhAxles.IsChecked == true)
@@ -106,6 +118,12 @@ public partial class MainWindow : Window
                 p => p.BrakeTempFL, p => p.BrakeTempFR, p => p.BrakeTempRL, p => p.BrakeTempRR));
             lanes.Add(WheelLane("Brake wear", "mm",
                 p => p.BrakeWearFL, p => p.BrakeWearFR, p => p.BrakeWearRL, p => p.BrakeWearRR));
+            // Forza frenante: solo se il canale esiste (sessione corrente o giri salvati con dati)
+            bool hasBrakeForce = _reader.AvailableChannels.Contains("BrakeForce")
+                || entries.Any(en => en.Points.Any(p => p.BrakeForceFL != 0 || p.BrakeForceFR != 0));
+            if (hasBrakeForce)
+                lanes.Add(WheelLane("Brake force", _reader.ChannelUnits.GetValueOrDefault("BrakeForce", "N"),
+                    p => p.BrakeForceFL, p => p.BrakeForceFR, p => p.BrakeForceRL, p => p.BrakeForceRR));
         }
 
 

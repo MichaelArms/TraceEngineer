@@ -113,7 +113,20 @@ public partial class MainWindow : Window
                 ("WheelSpeedRL_kmh", p => p.WheelSpeedRL, "0.##"),
                 ("WheelSpeedRR_kmh", p => p.WheelSpeedRR, "0.##"),
                 ("Fuel_L",          p => p.Fuel,          "0.###"),
-                ("VirtualEnergy_pct", p => p.VirtualEnergy, "0.##")
+                ("VirtualEnergy_pct", p => p.VirtualEnergy, "0.##"),
+
+                // Sospensioni, forza frenante, regen, TC, marcia
+                ("SuspFL_mm",       p => p.SuspFL,        "0.##"),
+                ("SuspFR_mm",       p => p.SuspFR,        "0.##"),
+                ("SuspRL_mm",       p => p.SuspRL,        "0.##"),
+                ("SuspRR_mm",       p => p.SuspRR,        "0.##"),
+                ("BrakeForceFL",    p => p.BrakeForceFL,  "0.##"),
+                ("BrakeForceFR",    p => p.BrakeForceFR,  "0.##"),
+                ("BrakeForceRL",    p => p.BrakeForceRL,  "0.##"),
+                ("BrakeForceRR",    p => p.BrakeForceRR,  "0.##"),
+                ("RegenRate",       p => p.Regen,         "0.###"),
+                ("TC_active",       p => p.Tc,            "0"),
+                ("Gear",            p => p.Gear,          "0")
             };
 
             // Header

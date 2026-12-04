@@ -28,12 +28,20 @@ The chart area is organized in four tabs, each focused on one subsystem or
 analysis mode:
 
 ### Car tab (default)
-Vehicle dynamics and powertrain channels:
+Vehicle dynamics and powertrain channels, grouped in four sub-tabs (**Driver**, **Energy**,
+**Chassis**, **Dynamics**): only the checkboxes of the selected group are shown. The number in
+brackets in a sub-tab title is how many lanes are active in that group, so nothing stays on by
+accident in a group you are not looking at. Option checkboxes (Axles, Smooth, Hide shift cuts)
+appear only when a lane they apply to is selected.
 - **Speed, Throttle, Brake** (on by default)
 - **Steering, RPM** (optional)
+- **Gear**: step lane with the selected gear (R = reverse, N = neutral)
+- **TC**: traction control activity, high while it is intervening
 - **Hide shift cuts** (on by default): removes gear-shift throttle cuts and
   downshift blips for readability
 - **SoC** (State of Charge) and **ERS power** (deploy/regen) for hybrid analysis
+- **Regen rate**: hybrid energy recovery rate (unit as declared in the file)
+- **Susp. travel** (mm): suspension travel per wheel
 - **Ride height** (mm): per wheel by default, useful for aero platform and bottoming analysis
   - **Axles**: shows the front and rear axle averages (2 traces) instead of 4 wheels
   - **Rake**: separate lane with rear minus front ride height (positive = nose down)
@@ -59,6 +67,7 @@ In comparison mode (2 laps) the top panel shows carcass for both laps
 ### Brakes tab
 - **Brake temp** per wheel (FL/FR/RL/RR, 4 overlapping lines)
 - **Brake wear** per wheel (only when LMU logs dynamic wear)
+- **Brake force** per wheel (only when the file contains the channel)
 
 Tabs that have no data in the current session are automatically disabled
 (greyed out).
@@ -136,7 +145,8 @@ cursor label and in the hover probe.
    in the **Saved laps** list, filtered to the current track. All channels
    (including hybrid, tyre, brake and ride height data) are preserved in the saved file.
    Laps saved with an earlier version lack the channels added since (ride height,
-   G-force, wheel speed, fuel, virtual energy, tyre rim/zone temperatures): save
+   G-force, wheel speed, fuel, virtual energy, tyre rim/zone temperatures, suspension travel,
+   brake force, regen, TC, gear): save
    them again from the session to get these channels.
 
 ## Deleting a saved lap
@@ -198,7 +208,7 @@ Move the mouse over any lane to see the exact value for that lap, including:
 
 Click "Export Session (CSV)" in the toolbar to export the entire session as a semicolon-separated CSV file, optimized for Excel in European locales.
 
-### Column structure (59 columns total)
+### Column structure (70 columns total)
 
 | Group | Columns |
 |-------|---------|
@@ -217,6 +227,9 @@ Click "Export Session (CSV)" in the toolbar to export the entire session as a se
 | G-force | `GLat_g`, `GLong_g`, `GVert_g` |
 | Wheel speed | `WheelSpeedFL/FR/RL/RR_kmh` |
 | Energy | `Fuel_L`, `VirtualEnergy_pct` |
+| Suspension | `SuspFL/FR/RL/RR_mm` |
+| Brake force | `BrakeForceFL/FR/RL/RR` (unit as in the file) |
+| Hybrid / driver aids | `RegenRate`, `TC_active` (0/1), `Gear` (-1 = reverse, 0 = neutral) |
 
 ### Excel usage
 

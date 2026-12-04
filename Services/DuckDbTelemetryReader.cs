@@ -164,6 +164,9 @@ public class DuckDbTelemetryReader
 
     public HashSet<string> AvailableChannels { get; } = new();
 
+    // Unità dichiarate nel file per i canali che non normalizziamo (es. "Regen", "BrakeForce")
+    public Dictionary<string, string> ChannelUnits { get; } = new();
+
     // Allinea un canale a frequenza inferiore sulla timeline master
     // tramite interpolazione lineare sull'indice (campionamento uniforme).
     private static double[] Align(List<double> raw, int masterCount)
@@ -242,6 +245,10 @@ public class DuckDbTelemetryReader
         if (points.Count < 2) return;
         string connStr = $"Data Source={filePath}";
         int n = points.Count;
+
+        // Un nuovo file non deve ereditare i canali del precedente
+        AvailableChannels.Clear();
+        ChannelUnits.Clear();
 
         var soc = ReadSingleTable(connStr, "SoC", n);
         if (soc != null)
@@ -433,6 +440,67 @@ public class DuckDbTelemetryReader
             for (int i = 0; i < n; i++) points[i].VirtualEnergy = ve[i] * veScale;
         }
 
+        // Corsa delle sospensioni (portata in mm)
+        var sp = ReadWheelTable(connStr, "Susp Pos", n);
+        if (sp != null)
+        {
+            AvailableChannels.Add("Susp");
+            double spScale = SuspToMmScale(connStr, sp);
+            for (int i = 0; i < n; i++)
+            {
+                points[i].SuspFL = sp[0][i] * spScale; points[i].SuspFR = sp[1][i] * spScale;
+                points[i].SuspRL = sp[2][i] * spScale; points[i].SuspRR = sp[3][i] * spScale;
+            }
+        }
+
+        // Forza frenante per ruota: unità del file (se manca assumiamo N)
+        var bf = ReadWheelTable(connStr, "Brakes Force", n);
+        if (bf != null)
+        {
+            AvailableChannels.Add("BrakeForce");
+            string bfUnit = ReadChannelUnit(connStr, "Brakes Force");
+            if (bfUnit.Length == 0) { bfUnit = "N"; AppLog.Info("Brakes Force unit not declared: assuming N"); }
+            ChannelUnits["BrakeForce"] = bfUnit;
+            for (int i = 0; i < n; i++)
+            {
+                points[i].BrakeForceFL = bf[0][i]; points[i].BrakeForceFR = bf[1][i];
+                points[i].BrakeForceRL = bf[2][i]; points[i].BrakeForceRR = bf[3][i];
+            }
+        }
+
+        // Recupero ibrido (Regen Rate): nessuna conversione, mostriamo l'unità dichiarata nel file
+        var regen = ReadSingleTable(connStr, "Regen Rate", n);
+        if (regen != null)
+        {
+            AvailableChannels.Add("Regen");
+            string rgUnit = ReadChannelUnit(connStr, "Regen Rate");
+            ChannelUnits["Regen"] = rgUnit;
+            AppLog.Info($"Regen Rate unit '{rgUnit}': values used as is (max={regen.Max():0.###})");
+            for (int i = 0; i < n; i++) points[i].Regen = regen[i];
+        }
+
+        // Controllo di trazione: booleano a ~100 Hz (1 = interviene)
+        var tc = ReadSingleTable(connStr, "TC", n);
+        if (tc != null)
+        {
+            AvailableChannels.Add("TC");
+            int active = 0;
+            for (int i = 0; i < n; i++)
+            {
+                points[i].Tc = tc[i] > 0.5 ? 1.0 : 0.0;
+                if (points[i].Tc > 0) active++;
+            }
+            AppLog.Info($"TC: active on {active} of {n} samples");
+        }
+
+        // Marcia: tabella a eventi (ts, value), la trasformiamo in una funzione a gradini sulla timeline master
+        var gear = ReadGearSteps(connStr, points);
+        if (gear != null)
+        {
+            AvailableChannels.Add("Gear");
+            for (int i = 0; i < n; i++) points[i].Gear = gear[i];
+        }
+
         var gps = ReadGps(connStr, n);
         if (gps != null)
         {
@@ -552,6 +620,63 @@ public class DuckDbTelemetryReader
         double scale = max < 1.0 ? 1000.0 : 1.0;
         AppLog.Info($"RideHeights unit '{unit}' unknown: assuming {(scale > 1 ? "metres" : "mm")} from magnitude (max={max:0.####})");
         return scale;
+    }
+
+    // Fattore per portare la corsa delle sospensioni in mm (stessa logica dell'altezza da terra).
+    // Nota: la corsa può essere negativa, quindi si guarda il valore assoluto.
+    private static double SuspToMmScale(string connStr, List<double>[] sp)
+    {
+        string unit = ReadChannelUnit(connStr, "Susp Pos");
+        if (unit.Equals("mm", StringComparison.OrdinalIgnoreCase)) return 1.0;
+        if (unit.Equals("cm", StringComparison.OrdinalIgnoreCase)) return 10.0;
+        if (unit.Equals("m", StringComparison.OrdinalIgnoreCase)) return 1000.0;
+
+        double max = 0;
+        foreach (var col in sp)
+            foreach (var v in col)
+                max = Math.Max(max, Math.Abs(v));
+
+        double scale = max < 1.0 ? 1000.0 : 1.0;
+        AppLog.Info($"Susp Pos unit '{unit}' unknown: assuming {(scale > 1 ? "metres" : "mm")} from magnitude (max={max:0.####})");
+        return scale;
+    }
+
+    // Marcia: la tabella "Gear" ha un evento a ogni cambiata (ts, value). Ogni punto master
+    // prende la marcia dell'ultimo evento con ts <= tempo del punto (prima del primo evento: la prima marcia).
+    private static double[]? ReadGearSteps(string connStr, List<TelemetryPoint> points)
+    {
+        try
+        {
+            using var conn = new DuckDBConnection(connStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT ts, value FROM \"Gear\" ORDER BY ts";
+            using var r = cmd.ExecuteReader();
+
+            var ts = new List<double>(); var gv = new List<double>();
+            while (r.Read())
+            {
+                if (r.IsDBNull(0) || r.IsDBNull(1)) continue;
+                ts.Add(Convert.ToDouble(r.GetValue(0)));
+                gv.Add(Convert.ToDouble(r.GetValue(1)));
+            }
+            if (ts.Count == 0) return null;
+
+            var result = new double[points.Count];
+            int k = 0;
+            for (int i = 0; i < points.Count; i++)
+            {
+                while (k + 1 < ts.Count && ts[k + 1] <= points[i].Time) k++;
+                result[i] = gv[k];
+            }
+            AppLog.Info($"Gear: {ts.Count} events, range {gv.Min():0}..{gv.Max():0}");
+            return result;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Info("Optional table not available: Gear", ex);
+            return null;
+        }
     }
 
     // Legge l'unità dichiarata in channelsList ("" se assente o illeggibile)

@@ -69,8 +69,10 @@ computation.
 **Per-wheel brake channels:**
 - Brake temperature (disc/pad temp, °C) - FL/FR/RL/RR
 - Brake wear (thickness, auto-detected when available) - FL/FR/RL/RR
+- Brake force (unit as declared in the file, typically N) - FL/FR/RL/RR, shown when the channel exists
 
 **Chassis channels:**
+- Suspension travel (mm) - FL/FR/RL/RR
 - Ride height (mm) - FL/FR/RL/RR, or front/rear axle averages with the **Axles** option
 - Rake (rear minus front ride height, mm; positive = nose down) as a separate lane
 
@@ -78,7 +80,12 @@ computation.
 - G-force: lateral / longitudinal / vertical (g)
 - Wheel speed (km/h) - FL/FR/RL/RR, to spot wheelspin and lock-ups against ground speed
 
+**Driver channels:**
+- Gear (step lane; R = reverse, N = neutral)
+- Traction control activity (on/off)
+
 **Energy channels:**
+- Regen rate (hybrid energy recovery, unit as declared in the file)
 - Fuel level (L)
 - Virtual energy (%)
 
@@ -112,7 +119,7 @@ The Stint tab provides a lap-by-lap view of the entire session, ideal for analyz
 
 ### Export
 ![Entire Session Export](docs/gifs/export-session.gif)
-- **Export Session (CSV)**: exports the entire session with 59 columns
+- **Export Session (CSV)**: exports the entire session with 70 columns
 - Correct column alignment (Lap, Time, Speed, Throttle, Brake, Steering, RPM, SoC, ERS, then all tyre/brake data grouped by metric)
 - Semicolon-separated for Excel compatibility in European locales
 - UTF-8 encoding with proper formatting (0.## for most values, 0.#### for time/steering)

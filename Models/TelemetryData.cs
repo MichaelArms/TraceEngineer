@@ -88,6 +88,21 @@ public class TelemetryPoint
     // Carburante (L) ed energia virtuale (%)
     public double Fuel { get; set; }
     public double VirtualEnergy { get; set; }
+
+    // Corsa delle sospensioni (mm), forza frenante per ruota (unità del file, tipicamente N)
+    public double SuspFL { get; set; }
+    public double SuspFR { get; set; }
+    public double SuspRL { get; set; }
+    public double SuspRR { get; set; }
+    public double BrakeForceFL { get; set; }
+    public double BrakeForceFR { get; set; }
+    public double BrakeForceRL { get; set; }
+    public double BrakeForceRR { get; set; }
+
+    // Recupero (Regen Rate, unità del file), controllo di trazione attivo (0/1), marcia (-1 = retro, 0 = folle)
+    public double Regen { get; set; }
+    public double Tc { get; set; }
+    public double Gear { get; set; }
 }
 
 public class LapMarker
@@ -178,6 +193,19 @@ public class SavedPoint
     public double Ws4 { get; set; }
     public double Fuel { get; set; }
     public double VE { get; set; }
+
+    // Sospensioni (mm), forza frenante, regen, TC (0/1), marcia. Nei giri salvati prima restano a 0.
+    public double Sp1 { get; set; }
+    public double Sp2 { get; set; }
+    public double Sp3 { get; set; }
+    public double Sp4 { get; set; }
+    public double Bf1 { get; set; }
+    public double Bf2 { get; set; }
+    public double Bf3 { get; set; }
+    public double Bf4 { get; set; }
+    public double Rg { get; set; }
+    public double Tc { get; set; }
+    public double Gr { get; set; }
 }
 public class ComparisonEntry
 {
