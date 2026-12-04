@@ -118,7 +118,6 @@ computation.
 The Stint tab provides a lap-by-lap view of the entire session, ideal for analyzing degradation, fuel consumption, and strategy.
 
 ### Export
-![Entire Session Export](docs/gifs/export-session.gif)
 - **Export Session (CSV)**: exports the entire session with 70 columns
 - Correct column alignment (Lap, Time, Speed, Throttle, Brake, Steering, RPM, SoC, ERS, then all tyre/brake data grouped by metric)
 - Semicolon-separated for Excel compatibility in European locales

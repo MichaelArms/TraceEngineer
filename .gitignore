@@ -29,3 +29,6 @@ docs/classes_architecture.png
 docs/general_architecture.png
 publish_*/
 *.zip
+
+## Release build output (self-contained publish)
+publish/
