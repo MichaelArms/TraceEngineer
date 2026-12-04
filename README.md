@@ -56,10 +56,13 @@ computation.
 - Brake (%)
 - Steering (raw)
 - RPM
+- Gear (step lane; R = reverse, N = neutral)
+- Traction control activity (on/off, shown as shaded bands in a compact lane)
 
 **Hybrid system (Hypercar only):**
 - SoC (State of Charge, 0–100%)
 - ERS power (derived from SoC slope: positive = deploy, negative = regen)
+- Regen rate (hybrid energy recovery, unit as declared in the file)
 
 **Per-wheel tyre channels:**
 - Tyre temperature (carcass temp, °C) - FL/FR/RL/RR
@@ -82,12 +85,7 @@ computation.
 - G-force: lateral / longitudinal / vertical (g)
 - Wheel speed (km/h) - FL/FR/RL/RR, to spot wheelspin and lock-ups against ground speed
 
-**Driver channels:**
-- Gear (step lane; R = reverse, N = neutral)
-- Traction control activity (on/off, shown as shaded bands in a compact lane)
-
 **Energy channels:**
-- Regen rate (hybrid energy recovery, unit as declared in the file)
 - Fuel level (L)
 - Virtual energy (%)
 
@@ -154,7 +152,7 @@ deployment strategy.
 see where you deploy (positive ERS, SoC dropping) and where you regen
 (negative ERS, SoC rising). Compare laps to optimize deployment strategy.
 
-**Analyse a stint (Stint tab):** load a session, switch to Stint tab, enable "Tyre temp" and "Tyre pressure" to see how temperatures and pressures evolve lap-by-lap. Use "Exclude anomalous" to filter out out-laps and pit stops. Hover over any point to read exact values for that lap.
+**Analyse a stint (Stint tab):** load a session, switch to Stint tab, enable "Tyre temp" and "Tyre pressure" to see how temperatures and pressures evolve lap-by-lap. Use "Trim session" to drop the first and last lap (out-lap / in-lap). Hover over any point to read exact values for that lap.
 
 **Track position analysis:** enable the track map (appears automatically when GPS data is available). Drag the cursor slider to see where each lap is on the circuit. Compare two laps to see if one driver brakes earlier or carries more speed through specific corners.
 

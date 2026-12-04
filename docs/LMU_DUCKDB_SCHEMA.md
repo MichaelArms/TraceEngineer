@@ -248,9 +248,14 @@ Grouped by category. **Rows** are from the sample session above.
 | Pressures | TyresPressure, Turbo Boost | kPa *(assumed)* |
 | Steering | Steering Pos | raw *(assumed rad; unverified)* |
 | Distance | Lap Dist, Total Dist | m *(assumed)* |
+| Suspension travel | Susp Pos | mm *(unit read from `channelsList`; if missing, values below 1 are treated as metres and converted to mm)* |
 | Ride height | RideHeights | mm *(unit read from `channelsList`; if missing, values below 1 are treated as metres and converted to mm)* |
 | Acceleration | G Force Lat / Long / Vert | g *(unit read from `channelsList`; if missing, peaks above 8 are treated as m/s^2 and converted)* |
 | Wheel speed | Wheel Speed | km/h *(unit read from `channelsList`; if missing, calibrated against Ground Speed)* |
+| Brake force | Brakes Force | as declared in `channelsList` *(N assumed if missing)*; shown without conversion |
+| Regen rate | Regen Rate | as declared in `channelsList`; shown without conversion |
+| Traction control | TC | boolean (1 = intervening); drawn as shaded bands |
+| Gear | Gear | -1 = reverse, 0 = neutral, 1..n; event table |
 | Fuel | Fuel Level | L *(assumed)* |
 | Virtual energy | Virtual Energy | % *(values in 0..1 are converted to percent)* |
 | Time / timestamps | GPS Time, ts | s |
@@ -268,8 +273,11 @@ Grouped by category. **Rows** are from the sample session above.
 4. Lower-rate channels (SoC, tyres, brakes, ride height, ...) are stretched onto
    the master timeline with linear interpolation on the row index
    (`Align` in `DuckDbTelemetryReader`).
-5. Lap boundaries from `Lap.ts`.
-6. Distance is then derived by integrating speed (see
+5. Event tables with a `ts` column (e.g. `Gear`) are turned into a step function
+   on the master timeline: each master sample takes the value of the last event
+   with `ts <= GPS Time`.
+6. Lap boundaries from `Lap.ts`.
+7. Distance is then derived by integrating speed (see
    [ANALYSIS_TECHNIQUES.md](ANALYSIS_TECHNIQUES.md)).
 
 ---
