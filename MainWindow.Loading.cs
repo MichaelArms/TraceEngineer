@@ -105,6 +105,7 @@ public partial class MainWindow : Window
             // Costruzione mappa GPS al load
             _sessionMapRaw = null;
             _mapProfile = null;
+            _mapRawSampled = null;
 
             // 1. Trova il giro con la distanza massima (il giro "buono" più completo, esclude in/out-lap)
             var bestLapInfo = _lapInfos.OrderByDescending(l => l.Distance).FirstOrDefault();
@@ -148,32 +149,10 @@ public partial class MainWindow : Window
 
                     if (_mapRawMaxX - _mapRawMinX > 1e-9 && _mapRawMaxY - _mapRawMinY > 1e-9)
                     {
-                        // Dimensioni di riferimento per il calcolo iniziale
-                        double w = 170, h = 120; 
-                        double pad = 6;
-                        double sx = (w - 2 * pad) / (_mapRawMaxX - _mapRawMinX);
-                        double sy = (h - 2 * pad) / (_mapRawMaxY - _mapRawMinY);
-                        double s = Math.Min(sx, sy);
-                        double ox = pad + ((w - 2 * pad) - (_mapRawMaxX - _mapRawMinX) * s) / 2;
-                        double oy = pad + ((h - 2 * pad) - (_mapRawMaxY - _mapRawMinY) * s) / 2;
-
-                        _mapProfile = raw.Select(p => new Point(
-                            ox + (p.X - _mapRawMinX) * s,
-                            oy + (_mapRawMaxY - p.Y) * s  // Y flip: nord in alto
-                        )).ToList();
-                        
-                        _mapOutline = _mapProfile;
-
-                        // Calcola cumLen per PointAtArcFraction
-                        _mapCumLen = new List<double> { 0 };
-                        double acc = 0;
-                        for (int i = 1; i < _mapProfile.Count; i++)
-                        {
-                            acc += Point.Subtract(_mapProfile[i], _mapProfile[i - 1]).Length;
-                            _mapCumLen.Add(acc);
-                        }
-                        _mapTotalLen = acc;
-                        _mapHasGps = true;
+                        // Il profilo viene proiettato sulle dimensioni reali del riquadro (vedi RebuildMapProfile)
+                        _mapRawSampled = raw;
+                        _mapProfW = _mapProfH = 0;   // forza il ricalcolo
+                        RebuildMapProfile();
                     }
                 }
             }    

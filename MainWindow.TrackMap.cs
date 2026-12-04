@@ -12,12 +12,56 @@ namespace TraceEngineer;
 public partial class MainWindow : Window
 {
 
+    // Proietta i punti GPS sulle dimensioni reali del riquadro, così il circuito lo riempie tutto.
+    // Ricalcola solo se le dimensioni sono cambiate.
+    private void RebuildMapProfile()
+    {
+        if (_mapRawSampled == null || _mapRawSampled.Count < 2) return;
+
+        double w = TrackMapCanvas.ActualWidth, h = TrackMapCanvas.ActualHeight;
+        if (w < 40 || h < 40) { w = 218; h = 176; }   // layout non ancora pronto: dimensioni attese
+        if (Math.Abs(w - _mapProfW) < 0.5 && Math.Abs(h - _mapProfH) < 0.5 && _mapProfile != null) return;
+        _mapProfW = w; _mapProfH = h;
+
+        const double pad = 10;
+        double areaH = h - 8;   // spazio in basso riservato all'etichetta della lunghezza
+        double dx = _mapRawMaxX - _mapRawMinX, dy = _mapRawMaxY - _mapRawMinY;
+        double s = Math.Min((w - 2 * pad) / dx, (areaH - 2 * pad) / dy);
+        double ox = pad + ((w - 2 * pad) - dx * s) / 2;
+        double oy = pad + ((areaH - 2 * pad) - dy * s) / 2;
+
+        _mapProfile = _mapRawSampled.Select(p => new Point(
+            ox + (p.X - _mapRawMinX) * s,
+            oy + (_mapRawMaxY - p.Y) * s)).ToList();   // Y flip: nord in alto
+        _mapOutline = _mapProfile;
+
+        // Lunghezze cumulate per PointAtArcFraction
+        _mapCumLen = new List<double> { 0 };
+        double acc = 0;
+        for (int i = 1; i < _mapProfile.Count; i++)
+        {
+            acc += Point.Subtract(_mapProfile[i], _mapProfile[i - 1]).Length;
+            _mapCumLen.Add(acc);
+        }
+        _mapTotalLen = acc;
+        _mapHasGps = true;
+    }
+
+    // Se il riquadro cambia dimensione (es. finestra ridimensionata) riproietta e ridisegna.
+    private void TrackMapCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_mapRawSampled == null) return;
+        RebuildMapProfile();
+        RefreshTrackMap();
+    }
+
     private void RefreshTrackMap()
     {
         if (_activeTab == "stint")
         { TrackMapBorder.Visibility = Visibility.Hidden; return; }        
         TrackMapCanvas.Children.Clear();
         _mapDots.Clear();
+        RebuildMapProfile();
 
         if (_mapProfile == null || _hoverEntries.Count == 0)
         { TrackMapBorder.Visibility = Visibility.Hidden; return; }
@@ -26,7 +70,7 @@ public partial class MainWindow : Window
         var poly = new Polyline
         {
             Stroke = new SolidColorBrush(Color.FromRgb(120, 120, 128)),
-            StrokeThickness = 1.5
+            StrokeThickness = 2
         };
         foreach (var p in _mapProfile) poly.Points.Add(p);
         TrackMapCanvas.Children.Add(poly);
