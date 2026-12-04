@@ -78,3 +78,22 @@ and saved laps keep the raw data.
 The two axle averages are `front = (FL + FR) / 2` and `rear = (RL + RR) / 2`.
 **Rake** is `rear - front`: positive values mean the nose is lower than the
 tail. Rake is computed from the already smoothed wheel values.
+
+## 7. Normalisation of the other channels
+
+The unit of several channels is not documented, so each one is read from
+`channelsList` and converted. The unit that was used is written to the log file.
+
+- **G-force** (`G Force Lat/Long/Vert`): converted to g. If the unit is missing,
+  peaks above 8 are assumed to be m/s^2 and divided by 9.80665.
+- **Wheel speed** (`Wheel Speed`): converted to km/h. If the unit is missing or
+  unknown (for example rad/s), the tool calibrates it against `Ground Speed`: the
+  median ratio between ground speed and the mean wheel speed, over the samples above
+  50 km/h, gives the scale factor (snapped to 1 or 3.6 when very close).
+- **Virtual energy**: values in 0..1 are treated as a fraction and shown as a
+  percentage.
+- **Fuel level**: used as litres (unit assumed).
+
+In the Stint tab, **fuel used** and **virtual energy used** per lap are the sum of
+the decreases of the signal during the lap. Increases (refuelling, refills) are
+ignored, so a pit-stop lap is not reported as negative consumption.

@@ -249,6 +249,10 @@ Grouped by category. **Rows** are from the sample session above.
 | Steering | Steering Pos | raw *(assumed rad; unverified)* |
 | Distance | Lap Dist, Total Dist | m *(assumed)* |
 | Ride height | RideHeights | mm *(unit read from `channelsList`; if missing, values below 1 are treated as metres and converted to mm)* |
+| Acceleration | G Force Lat / Long / Vert | g *(unit read from `channelsList`; if missing, peaks above 8 are treated as m/s^2 and converted)* |
+| Wheel speed | Wheel Speed | km/h *(unit read from `channelsList`; if missing, calibrated against Ground Speed)* |
+| Fuel | Fuel Level | L *(assumed)* |
+| Virtual energy | Virtual Energy | % *(values in 0..1 are converted to percent)* |
 | Time / timestamps | GPS Time, ts | s |
 
 > Units marked *assumed* are inferred, not officially documented.
