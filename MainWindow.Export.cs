@@ -100,7 +100,9 @@ public partial class MainWindow : Window
                 ("RideHeightFL_mm", p => p.RideHeightFL, "0.##"),
                 ("RideHeightFR_mm", p => p.RideHeightFR, "0.##"),
                 ("RideHeightRL_mm", p => p.RideHeightRL, "0.##"),
-                ("RideHeightRR_mm", p => p.RideHeightRR, "0.##")
+                ("RideHeightRR_mm", p => p.RideHeightRR, "0.##"),
+                // Rake = altezza posteriore - anteriore (positivo = muso piu' basso)
+                ("Rake_mm", p => (p.RideHeightRL + p.RideHeightRR) / 2.0 - (p.RideHeightFL + p.RideHeightFR) / 2.0, "0.##")
             };
 
             // Header
