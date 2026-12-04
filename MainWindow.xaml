@@ -395,7 +395,7 @@
 
                 <!-- Sotto-tab del tab Car: si vedono solo le caselle del gruppo selezionato (default Driver).
                      Le corsie spuntate negli altri gruppi restano attive; il numero tra parentesi nel titolo le conta.
-                     Axles/Smooth/Hide shift cuts sono modificatori: si attivano solo con le corsie a cui si applicano. -->
+                     Axles/Smooth/Hide shift cuts sono modificatori: compaiono solo con le corsie a cui si applicano. -->
                 <StackPanel x:Name="OptionsPanel">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                         <RadioButton x:Name="RbSubDriver" Content="Driver" GroupName="SubTabs" IsChecked="True"
