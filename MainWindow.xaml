@@ -359,10 +359,11 @@
 
                 </StackPanel>
 
+                <!-- Quattro sezioni, una per riga: le opzioni non vanno a capo con la mappa visibile.
+                     Axles/Smooth/Hide shift cuts sono modificatori: si attivano solo con le corsie a cui si applicano. -->
                 <StackPanel x:Name="OptionsPanel">
-                    <!-- Una sezione per riga: così le opzioni non vanno a capo con la mappa visibile -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Base:" Width="64" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                        <TextBlock Text="Driver:" Width="70" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
                         <CheckBox x:Name="ChkSpeed"    Content="Speed"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkThrottle" Content="Throttle" IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkBrake"    Content="Brake"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
@@ -371,31 +372,25 @@
                         <CheckBox x:Name="ChkHideShifts" Content="Hide shift cuts" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Hybrid:" Width="64" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                        <TextBlock Text="Energy:" Width="70" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
                         <CheckBox x:Name="ChkSoC"       Content="SoC"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkErs"       Content="ERS power"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <CheckBox x:Name="ChkFuel" Content="Fuel" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <CheckBox x:Name="ChkVE"   Content="Virtual energy" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Chassis:" Width="64" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                        <TextBlock Text="Chassis:" Width="70" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
                         <CheckBox x:Name="ChkRideHeight" Content="Ride height" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkRhAxles"    Content="Axles"       IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Ride height as front/rear axle average (2 traces) instead of 4 wheels."/>
                         <CheckBox x:Name="ChkRake"       Content="Rake"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Rake lane: rear axle ride height minus front axle (positive = nose down)."/>
                         <CheckBox x:Name="ChkRhSmooth"   Content="Smooth"      IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Moving average (0.25 s) on the ride height and rake lanes. Display only: CSV and saved laps stay raw."/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="G-force:" Width="64" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
-                        <CheckBox x:Name="ChkGLat"  Content="Lat"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkGLong" Content="Long" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkGVert" Content="Vert" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Wheels:" Width="64" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                        <TextBlock Text="Dynamics:" Width="70" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
+                        <CheckBox x:Name="ChkGLat"  Content="G lat"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <CheckBox x:Name="ChkGLong" Content="G long" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <CheckBox x:Name="ChkGVert" Content="G vert" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkWheelSpeed" Content="Wheel speed" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="Energy:" Width="64" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#808085"/>
-                        <CheckBox x:Name="ChkFuel" Content="Fuel" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkVE"   Content="Virtual energy" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
                 </StackPanel>
                 <WrapPanel x:Name="StintOptionsPanel" Visibility="Collapsed">
