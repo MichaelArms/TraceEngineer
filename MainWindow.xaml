@@ -418,7 +418,7 @@
                         <CheckBox x:Name="ChkSteering" Content="Steering" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkRpm"      Content="RPM"      IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkGear" Content="Gear" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Selected gear along the lap (R = reverse, N = neutral)."/>
-                        <CheckBox x:Name="ChkTc" Content="TC" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Traction control: high while it is intervening."/>
+                        <CheckBox x:Name="ChkTc" Content="TC" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Traction control: shaded band where it is intervening."/>
                         <CheckBox x:Name="ChkHideShifts" Content="Hide shift cuts" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelEnergy" Orientation="Horizontal" Visibility="Collapsed">

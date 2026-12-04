@@ -82,7 +82,7 @@ computation.
 
 **Driver channels:**
 - Gear (step lane; R = reverse, N = neutral)
-- Traction control activity (on/off)
+- Traction control activity (on/off, shown as shaded bands in a compact lane)
 
 **Energy channels:**
 - Regen rate (hybrid energy recovery, unit as declared in the file)
