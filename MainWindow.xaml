@@ -486,11 +486,11 @@
                  Hidden (non Collapsed) quando non c'è mappa, così lo spazio resta riservato. -->
             <Border Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
                     x:Name="TrackMapBorder" Visibility="Hidden"
-                    Background="#212124" BorderBrush="#3A3A3E" BorderThickness="1"
+                    Background="#2C2C30" BorderBrush="#3F3F44" BorderThickness="1"
                     CornerRadius="4" Width="220" Margin="10,0,0,0"
                     VerticalAlignment="Stretch">
                 <Grid>
-                    <Canvas x:Name="TrackMapCanvas" ClipToBounds="True"/>
+                    <Canvas x:Name="TrackMapCanvas" ClipToBounds="True" SizeChanged="TrackMapCanvas_SizeChanged"/>
                     <TextBlock x:Name="TrackLenText"
                                FontSize="10" FontWeight="SemiBold"
                                Foreground="#B4B4B9"
