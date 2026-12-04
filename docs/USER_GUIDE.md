@@ -74,7 +74,11 @@ Tabs that have no data in the current session are automatically disabled
 
 ### Stint tab
 Lap-by-lap analysis across the entire session, with one lane per metric
-(Lap time, Tyre temp, Tyre pressure, Tyre wear, SoC, Brake temp, Speed).
+(Lap time, Tyre temp, Tyre pressure, Tyre wear, SoC, Brake temp, Speed, Fuel used,
+Virtual energy used). Like the Car tab, the metric checkboxes are grouped in sub-tabs
+(**Driver**: Lap time, Speed; **Energy**: SoC, Fuel used, Virtual energy used;
+**Tyres**: temp, pressure, wear; **Brakes**: temp, wear); **Trim session** is global
+and always visible next to them.
 See the dedicated [Stint Analysis](#stint-analysis-stint-tab) section below
 for full details on metrics, filters and use cases.
 
@@ -100,7 +104,7 @@ Move the mouse over any trace to read the exact value at that point:
 
 ## Track Map
 
-When a session with GPS data is loaded, a small track map appears in the top-right corner of the window. The map shows:
+When a session with GPS data is loaded, a track map appears in the top-right corner of the window, in a box of fixed size (reserved even when empty, so the header never changes height between tabs; the circuit is scaled to fill it). The map is hidden on the Stint tab. It shows:
 
 - **Track profile**: a polyline representing one complete lap, reconstructed from GPS coordinates
 - **Start/Finish marker**: a white dot at the start of the lap
