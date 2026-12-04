@@ -31,7 +31,7 @@ public partial class SaveLapDialog : Window
     {
         if (string.IsNullOrWhiteSpace(TrackName))
         {
-            MessageBox.Show("Inserisci il nome del circuito.", "Campo mancante",
+            MessageBox.Show("Please enter the track name.", "Missing field",
                             MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }

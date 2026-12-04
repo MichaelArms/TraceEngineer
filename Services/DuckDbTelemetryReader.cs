@@ -11,7 +11,7 @@ public class DuckDbTelemetryReader
         var session = new TelemetrySession();
 
         if (!File.Exists(filePath))
-            throw new FileNotFoundException($"Il file non esiste: {filePath}");
+            throw new FileNotFoundException($"File not found: {filePath}");
 
         var connectionString = $"Data Source={filePath}";
 
@@ -27,7 +27,7 @@ public class DuckDbTelemetryReader
             using var cmdCount = connection.CreateCommand();
             cmdCount.CommandText = $"SELECT COUNT(*) FROM \"{table}\"";
             var count = Convert.ToInt64(cmdCount.ExecuteScalar());
-            debugInfo.AppendLine($"{table}: {count} righe");
+            debugInfo.AppendLine($"{table}: {count} rows");
         }
 
         // GPS Time
@@ -43,7 +43,7 @@ public class DuckDbTelemetryReader
                 });
             }
         }
-        debugInfo.AppendLine($"Punti GPS Time caricati: {session.Points.Count}");
+        debugInfo.AppendLine($"GPS Time points loaded: {session.Points.Count}");
 
         // Ground Speed
         var speedValues = new List<double>();
