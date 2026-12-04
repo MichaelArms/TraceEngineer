@@ -5,9 +5,9 @@ using System.Text;
 namespace TraceEngineer.Services;
 
 /// <summary>
-/// Minimal file logger. Writes to %APPDATA%\TraceEngineer\TraceEngineer.log
-/// (rotated to TraceEngineer.log.old above 512 KB) and mirrors to the debugger.
-/// Never throws: logging must not be able to break the app.
+/// Logger minimale su file. Scrive in %APPDATA%\TraceEngineer\TraceEngineer.log
+/// (ruotato in TraceEngineer.log.old oltre i 512 KB) e replica sul debugger.
+/// Non lancia mai eccezioni: il logging non deve poter rompere l'app.
 /// </summary>
 public static class AppLog
 {
@@ -18,10 +18,10 @@ public static class AppLog
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "TraceEngineer", "TraceEngineer.log");
 
-    /// <summary>Expected/benign condition (e.g. an optional channel table is missing).</summary>
+    /// <summary>Condizione prevista e innocua (es. manca una tabella di canale opzionale).</summary>
     public static void Info(string context, Exception? ex = null) => Write("INFO", context, ex);
 
-    /// <summary>Something went wrong but the app carries on (e.g. a corrupt saved lap is skipped).</summary>
+    /// <summary>Qualcosa è andato storto ma l'app prosegue (es. un giro salvato corrotto viene saltato).</summary>
     public static void Warn(string context, Exception? ex = null) => Write("WARN", context, ex);
 
     private static void Write(string level, string context, Exception? ex)
@@ -46,7 +46,7 @@ public static class AppLog
         }
         catch
         {
-            // Intentionally ignored: a failing logger must never affect the app.
+            // Ignorata di proposito: un logger che fallisce non deve mai influire sull'app.
         }
     }
 }
