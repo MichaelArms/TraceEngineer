@@ -25,7 +25,8 @@ computation.
   panel (carcass + inner/centre/outer zones + rim temp) and a pressure/wear panel
 - **Brakes**: per-wheel brake temp and brake wear
 - **Stint**: lap-by-lap analysis across the entire session (Lap time, Tyre temp, 
-  Tyre pressure, Tyre wear, SoC, Brake temp, Speed)
+  Tyre pressure, Tyre wear, SoC, Brake temp, Speed, Fuel used,
+  Virtual energy used)
 - Tabs with unavailable channels are automatically disabled
 
 ### Visualization
@@ -73,6 +74,14 @@ computation.
 - Ride height (mm) - FL/FR/RL/RR, or front/rear axle averages with the **Axles** option
 - Rake (rear minus front ride height, mm; positive = nose down) as a separate lane
 
+**Dynamics channels:**
+- G-force: lateral / longitudinal / vertical (g)
+- Wheel speed (km/h) - FL/FR/RL/RR, to spot wheelspin and lock-ups against ground speed
+
+**Energy channels:**
+- Fuel level (L)
+- Virtual energy (%)
+
 **Display features:**
 - Ride height / rake smoothing: 0.25 s moving average (**Smooth**, on by default), display-only
 - Hide shift cuts filter (removes gear-shift throttle cuts and downshift blips)
@@ -103,7 +112,7 @@ The Stint tab provides a lap-by-lap view of the entire session, ideal for analyz
 
 ### Export
 ![Entire Session Export](docs/gifs/export-session.gif)
-- **Export Session (CSV)**: exports the entire session with 50 columns
+- **Export Session (CSV)**: exports the entire session with 59 columns
 - Correct column alignment (Lap, Time, Speed, Throttle, Brake, Steering, RPM, SoC, ERS, then all tyre/brake data grouped by metric)
 - Semicolon-separated for Excel compatibility in European locales
 - UTF-8 encoding with proper formatting (0.## for most values, 0.#### for time/steering)

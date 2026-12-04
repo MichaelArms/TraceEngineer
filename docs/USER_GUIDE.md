@@ -39,6 +39,10 @@ Vehicle dynamics and powertrain channels:
   - **Rake**: separate lane with rear minus front ride height (positive = nose down)
   - **Smooth** (on by default): 0.25 s moving average on the ride height and rake lanes to tame
     kerb noise; display-only, CSV and saved laps stay raw
+- **G-force** (Lat, Long, Vert): acceleration in g, one lane per component
+- **Wheel speed** (km/h): one trace per wheel; compare it with the Speed lane to spot
+  wheelspin and lock-ups
+- **Fuel** (L) and **Virtual energy** (%): level along the lap
 
 ### Tyres tab
 Automatically shows **four compound lanes**, one per wheel (FL, FR, RL, RR).
@@ -131,8 +135,9 @@ cursor label and in the hover probe.
 4. The lap is stored as JSON in `%APPDATA%/TraceEngineer/SavedLaps/` and appears
    in the **Saved laps** list, filtered to the current track. All channels
    (including hybrid, tyre, brake and ride height data) are preserved in the saved file.
-   Laps saved with an earlier version lack ride height and tyre rim/zone
-   temperatures: save them again from the session to get these channels.
+   Laps saved with an earlier version lack the channels added since (ride height,
+   G-force, wheel speed, fuel, virtual energy, tyre rim/zone temperatures): save
+   them again from the session to get these channels.
 
 ## Deleting a saved lap
 
@@ -155,6 +160,8 @@ Enable one or more metrics with the checkboxes:
 - **SoC**: State of Charge at start and end of lap (purple=start, green=end)
 - **Brake temp**: average brake temperature per lap, one line per wheel
 - **Speed**: average and maximum speed per lap (yellow=avg, cyan=max)
+- **Fuel used**: litres consumed in each lap (refuelling is ignored)
+- **Virtual energy used**: percentage of virtual energy consumed in each lap (refills are ignored)
 
 ### Lane layout
 
@@ -191,7 +198,7 @@ Move the mouse over any lane to see the exact value for that lap, including:
 
 Click "Export Session (CSV)" in the toolbar to export the entire session as a semicolon-separated CSV file, optimized for Excel in European locales.
 
-### Column structure (50 columns total)
+### Column structure (59 columns total)
 
 | Group | Columns |
 |-------|---------|
@@ -207,6 +214,9 @@ Click "Export Session (CSV)" in the toolbar to export the entire session as a se
 | Brake wear | `BrakeWearFL/FR/RL/RR` |
 | Ride height | `RideHeightFL/FR/RL/RR_mm` |
 | Rake | `Rake_mm` (rear minus front axle average) |
+| G-force | `GLat_g`, `GLong_g`, `GVert_g` |
+| Wheel speed | `WheelSpeedFL/FR/RL/RR_kmh` |
+| Energy | `Fuel_L`, `VirtualEnergy_pct` |
 
 ### Excel usage
 
@@ -253,3 +263,9 @@ rear minus front ride height. Compare two laps to see where the
 car runs lower (bottoming, kerbs) or where the platform pitches under braking and
 acceleration. Leave **Smooth** on for readable traces, and switch it off to see
 the raw signal.
+
+### Traction and braking (wheel speed)
+In the Car tab enable **Wheel speed** together with **Speed**: a driven wheel
+running clearly above the ground speed is spinning, and a wheel well below it
+under braking is locking. Add **G-force** (Long) to see how hard the car is
+accelerating or braking at that point.
