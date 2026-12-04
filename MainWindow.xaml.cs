@@ -277,6 +277,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         UpdateSubTabBadges();   // contatori iniziali nei titoli dei sotto-tab
+        UpdateStintSubTabBadges();
         RefreshSavedList();
     }
 
@@ -478,7 +479,31 @@ public partial class MainWindow : Window
     // ---------- HELPERS ----------
 
 
-    private void StintExclude_Changed(object sender, RoutedEventArgs e) => RedrawStint();
+    private void StintExclude_Changed(object sender, RoutedEventArgs e)
+    {
+        UpdateStintSubTabBadges();
+        RedrawStint();
+    }
+
+    // Come per Car: il numero tra parentesi indica quante metriche sono attive nel gruppo.
+    private void UpdateStintSubTabBadges()
+    {
+        static int N(params CheckBox[] c) => c.Count(x => x.IsChecked == true);
+        static string T(string name, int n) => n > 0 ? $"{name} ({n})" : name;
+        RbStSubDriver.Content = T("Driver", N(ChkStLapTime, ChkStSpeed));
+        RbStSubEnergy.Content = T("Energy", N(ChkStSoC, ChkStFuel, ChkStVE));
+        RbStSubTyres.Content  = T("Tyres",  N(ChkStTyreTemp, ChkStTyrePress, ChkStTyreWear));
+        RbStSubBrakes.Content = T("Brakes", N(ChkStBrakeTemp, ChkStBrakeWear));
+    }
+
+    // Cambio di sotto-tab nel tab Stint: mostra solo le caselle del gruppo scelto.
+    private void StintSubTab_Click(object sender, RoutedEventArgs e)
+    {
+        PanelStDriver.Visibility = RbStSubDriver.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PanelStEnergy.Visibility = RbStSubEnergy.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PanelStTyres.Visibility  = RbStSubTyres.IsChecked == true  ? Visibility.Visible : Visibility.Collapsed;
+        PanelStBrakes.Visibility = RbStSubBrakes.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
 
 
     private void RefreshChannelAvailability()
