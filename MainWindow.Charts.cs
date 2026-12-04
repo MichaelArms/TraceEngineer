@@ -61,7 +61,7 @@ public partial class MainWindow : Window
             if (ChkGear.IsChecked == true)
                 lanes.Add(new Lane("Gear", "gear", p => p.Gear, Color.FromRgb(255, 241, 118)));
             if (ChkTc.IsChecked == true)
-                lanes.Add(new Lane("Traction control", "0/1", p => p.Tc, Color.FromRgb(240, 98, 146)));
+                lanes.Add(new Lane("Traction control", "", p => p.Tc, Color.FromRgb(240, 98, 146)) { IsState = true });
             if (ChkSoC.IsChecked == true)
                 lanes.Add(new Lane("SoC", "%", p => p.SoC, Color.FromRgb(186, 104, 255)));
             if (ChkErs.IsChecked == true)
@@ -202,8 +202,22 @@ public partial class MainWindow : Window
         double plotH = H - TopPad - BottomPad;
         if (plotW < 30 || plotH < 30) return;
 
-        int totalLanes = lanes.Count + 2 * compoundWheels.Count + (showDelta ? 1 : 0);
-        double laneH = plotH / totalLanes;
+        // Altezze delle corsie: quelle on/off (stato) pesano meno delle altre
+        var slotW = new List<double>();
+        if (showDelta) slotW.Add(1.0);
+        foreach (var slLane in lanes) slotW.Add(slLane.IsState ? 0.45 : 1.0);
+        for (int sj = 0; sj < 2 * compoundWheels.Count; sj++) slotW.Add(1.0);
+        int totalLanes = slotW.Count;
+        double laneH = plotH / slotW.Sum();          // altezza di una corsia "normale"
+        var slotTop = new double[totalLanes];
+        var slotH = new double[totalLanes];
+        double slotAcc = TopPad;
+        for (int si = 0; si < totalLanes; si++)
+        {
+            slotTop[si] = slotAcc;
+            slotH[si] = laneH * slotW[si];
+            slotAcc += slotH[si];
+        }
         int laneOffset = showDelta ? 1 : 0;   // il delta occupa la corsia 0
 
         // Asse X comune: sempre la distanza percorsa (m)
@@ -225,13 +239,13 @@ public partial class MainWindow : Window
             var bg = new Rectangle
             {
                 Width = plotW,
-                Height = Math.Max(1, laneH - 3),
+                Height = Math.Max(1, slotH[i] - 3),
                 Fill = new SolidColorBrush(i % 2 == 0 ? Color.FromRgb(37, 37, 40) : Color.FromRgb(31, 31, 34)),
                 Stroke = new SolidColorBrush(Color.FromRgb(58, 58, 62)),
                 StrokeThickness = 1
             };
             Canvas.SetLeft(bg, LeftPad);
-            Canvas.SetTop(bg, TopPad + i * laneH);
+            Canvas.SetTop(bg, slotTop[i]);
             ChartCanvas.Children.Add(bg);
         }
 
@@ -366,9 +380,9 @@ public partial class MainWindow : Window
         for (int i = 0; i < lanes.Count; i++)
         {
             var lane = lanes[i];
-            double laneTop = TopPad + (laneOffset + i) * laneH;
+            double laneTop = slotTop[laneOffset + i];
             double traceTop = laneTop + 4;
-            double traceH = Math.Max(6, laneH - 11);
+            double traceH = Math.Max(6, slotH[laneOffset + i] - 11);
 
             // Scala condivisa su tutta la corsia
             double vMin = double.MaxValue, vMax = double.MinValue;
@@ -400,6 +414,7 @@ public partial class MainWindow : Window
             {
                 lane.Unit = vMax < 10 ? "bar" : (vMax < 100 ? "psi" : "kPa");
             }
+            if (!lane.IsState)   // le corsie on/off non hanno tooltip: il valore si legge dalla fascia colorata
             _hoverLanes.Add(new HoverLane
             {
                 Lane = lane,
@@ -454,7 +469,41 @@ public partial class MainWindow : Window
             }
 
 
-            if (lane.Wheel != null)
+            if (lane.IsState)
+            {
+                // Corsia on/off: si colora lo sfondo dove il canale è attivo (> 0.5).
+                // In confronto ogni giro ha la sua fascia (metà altezza) nel colore del giro.
+                int stN = entries.Count;
+                double stStripH = traceH / stN;
+                for (int stG = 0; stG < stN; stG++)
+                {
+                    var stPts = entries[stG].Points;
+                    var stCol = compareMode ? LapColors[stG] : lane.Color;
+                    var stBrush = new SolidColorBrush(Color.FromArgb(215, stCol.R, stCol.G, stCol.B));
+                    bool stOn = false;
+                    double stRun = 0;
+                    for (int stK = 0; stK <= stPts.Count; stK++)
+                    {
+                        bool stCur = stK < stPts.Count && lane.Sel(stPts[stK]) > 0.5;
+                        if (stCur && !stOn) { stOn = true; stRun = selX(stPts[stK]); }
+                        else if (!stCur && stOn)
+                        {
+                            stOn = false;
+                            double stEnd = selX(stPts[stK - 1]);
+                            var stRect = new Rectangle
+                            {
+                                Width = Math.Max(1.5, (stEnd - stRun) / xSpan * plotW),
+                                Height = Math.Max(1, stStripH - (stN > 1 ? 1 : 0)),
+                                Fill = stBrush
+                            };
+                            Canvas.SetLeft(stRect, LeftPad + stRun / xSpan * plotW);
+                            Canvas.SetTop(stRect, traceTop + stG * stStripH);
+                            ChartCanvas.Children.Add(stRect);
+                        }
+                    }
+                }
+            }
+            else if (lane.Wheel != null)
             {
                 // Una serie per giro per ruota: in confronto i colori sono quelli
                 // del giro (ciano/arancio), in singolo quelli della ruota.
@@ -527,7 +576,7 @@ public partial class MainWindow : Window
         for (int i = 0; i < lanes.Count; i++)
         {
             var lane = lanes[i];
-            double laneTop = TopPad + (laneOffset + i) * laneH;
+            double laneTop = slotTop[laneOffset + i];
 
             var name = Label(lane.Name, 11, compareMode ? Color.FromRgb(200, 200, 206) : lane.Color);
             name.FontWeight = FontWeights.SemiBold;
@@ -545,7 +594,7 @@ public partial class MainWindow : Window
         int slotStart = laneOffset + lanes.Count;
         for (int j = 0; j < compoundWheels.Count; j++)
         {
-            double top = TopPad + (slotStart + 2 * j) * laneH;
+            double top = slotTop[slotStart + 2 * j];
             DrawCompoundLane(compoundWheels[j], entries, compareMode, top, laneH,
                             plotW, selX, xSpan);
         }

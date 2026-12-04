@@ -292,6 +292,8 @@ public partial class MainWindow : Window
         public Func<TelemetryPoint, double> Sel { get; }
         public Color Color { get; }
         public List<WheelSeries>? Wheel { get; init; }
+        // Corsia on/off: invece di una linea si colora lo sfondo dove il valore è attivo (e la corsia è più bassa)
+        public bool IsState { get; init; }
     }
 
     private sealed class WheelSeries

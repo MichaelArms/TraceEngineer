@@ -36,7 +36,7 @@ appear only when a lane they apply to is selected.
 - **Speed, Throttle, Brake** (on by default)
 - **Steering, RPM** (optional)
 - **Gear**: step lane with the selected gear (R = reverse, N = neutral)
-- **TC**: traction control activity, high while it is intervening
+- **TC**: traction control activity, drawn as a shaded band where it is intervening (one strip per lap when comparing), in a shorter lane
 - **Hide shift cuts** (on by default): removes gear-shift throttle cuts and
   downshift blips for readability
 - **SoC** (State of Charge) and **ERS power** (deploy/regen) for hybrid analysis

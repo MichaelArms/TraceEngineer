@@ -157,7 +157,6 @@ public partial class MainWindow : Window
                     string wheelTag = sname.Length > 0 ? sname + "  " : "";
                     string xTxt = $"{p.Distance:F0} m · {p.Time:F2} s";
                     string vTxt = hi.Lane.Unit == "gear" ? GearText(v)
-                                : hi.Lane.Unit == "0/1" ? (v > 0.5 ? "ON" : "off")
                                 : hi.Lane.Unit == "g" ? $"{v:F2} g"
                                 : (hi.Lane.Unit.Length > 0 ? $"{v:F1} {hi.Lane.Unit}" : $"{v:F3}");
                     bestText = $"{lapTag}{wheelTag}{hi.Lane.Name}\n{xTxt}    {vTxt}";
