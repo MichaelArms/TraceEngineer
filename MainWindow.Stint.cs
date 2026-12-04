@@ -106,6 +106,17 @@ public partial class MainWindow : Window
                 new StintSeries { Name="max", Color=Color.FromRgb(0,214,255),  Values=stats.Select(s=>s.MaxSpeed).ToList() }
             }});
 
+        if (ChkStFuel.IsChecked == true)
+            lanes.Add(new StintLane { Name = "Fuel used", Unit = "L", Series =
+            {
+                new StintSeries { Name="lap", Color=Color.FromRgb(239,108,0), Values=stats.Select(s=>s.FuelUsed).ToList() }
+            }});
+        if (ChkStVE.IsChecked == true)
+            lanes.Add(new StintLane { Name = "Virtual energy used", Unit = "%", Series =
+            {
+                new StintSeries { Name="lap", Color=Color.FromRgb(38,198,218), Values=stats.Select(s=>s.VeUsed).ToList() }
+            }});
+
         if (lanes.Count == 0)
         {
             Center(ChartCanvas.ActualWidth, ChartCanvas.ActualHeight,
@@ -338,6 +349,8 @@ public partial class MainWindow : Window
                 TyreWearRR = pts[^1].TyreWearRR,
                 SoCStart = pts[0].SoC,
                 SoCEnd = pts[^1].SoC,
+                FuelUsed = SumDecreases(pts, p => p.Fuel),
+                VeUsed = SumDecreases(pts, p => p.VirtualEnergy),
                 BrakeTempFL = pts.Average(p => p.BrakeTempFL),
                 BrakeTempFR = pts.Average(p => p.BrakeTempFR),
                 BrakeTempRL = pts.Average(p => p.BrakeTempRL),
@@ -351,6 +364,18 @@ public partial class MainWindow : Window
 
         // La lunghezza ufficiale del tracciato è la distanza del giro più lungo registrato
         _trackLengthMeters = maxLapDistance;
+    }
+
+    // Somma delle sole diminuzioni del valore nel giro: ignora rifornimenti e ricariche (aumenti)
+    private static double SumDecreases(List<TelemetryPoint> pts, Func<TelemetryPoint, double> get)
+    {
+        double sum = 0;
+        for (int i = 1; i < pts.Count; i++)
+        {
+            double d = get(pts[i - 1]) - get(pts[i]);
+            if (d > 0) sum += d;
+        }
+        return sum;
     }
 
     private static double Median(List<double> v)
