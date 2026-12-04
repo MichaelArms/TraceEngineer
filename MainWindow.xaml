@@ -33,10 +33,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#3A3106"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFCD3C"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2E2508"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#C9970F"/>
                                 <Setter TargetName="Bd" Property="BorderThickness" Value="1.5"/>
-                                <Setter Property="Foreground" Value="#FFE28A"/>
+                                <Setter Property="Foreground" Value="#E8BB45"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#303038"/>
@@ -396,13 +396,17 @@
                 <StackPanel x:Name="OptionsPanel">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                         <RadioButton x:Name="RbSubDriver" Content="Driver" GroupName="SubTabs" IsChecked="True"
-                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"/>
+                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"
+                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
                         <RadioButton x:Name="RbSubEnergy" Content="Energy" GroupName="SubTabs"
-                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"/>
+                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"
+                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
                         <RadioButton x:Name="RbSubChassis" Content="Chassis" GroupName="SubTabs"
-                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"/>
+                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"
+                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
                         <RadioButton x:Name="RbSubDynamics" Content="Dynamics" GroupName="SubTabs"
-                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"/>
+                                     Style="{StaticResource SubTabButton}" Click="SubTab_Click"
+                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelDriver" Orientation="Horizontal">
                         <CheckBox x:Name="ChkSpeed"    Content="Speed"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
@@ -431,36 +435,43 @@
                         <CheckBox x:Name="ChkWheelSpeed" Content="Wheel speed" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
                 </StackPanel>
-                <WrapPanel x:Name="StintOptionsPanel" Visibility="Collapsed">
-                    <TextBlock Text="Stint metrics:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>
-                    <CheckBox x:Name="ChkStLapTime" Content="Lap time" IsChecked="True"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                    <CheckBox x:Name="ChkStTyreTemp" Content="Tyre temp" IsChecked="True"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                    <CheckBox x:Name="ChkStTyrePress" Content="Tyre pressure" IsChecked="True"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                    <CheckBox x:Name="ChkStTyreWear" Content="Tyre wear" IsChecked="True"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                    <CheckBox x:Name="ChkStSoC" Content="SoC" IsChecked="False"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                    <CheckBox x:Name="ChkStBrakeTemp" Content="Brake temp" IsChecked="False"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                    <CheckBox x:Name="ChkStBrakeWear" Content="Brake wear" IsChecked="False"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                    <CheckBox x:Name="ChkStSpeed" Content="Speed" IsChecked="False"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                    <CheckBox x:Name="ChkStFuel" Content="Fuel used" IsChecked="False"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"
-                              ToolTip="Fuel consumed in each lap (litres). Refuelling is ignored."/>
-                    <CheckBox x:Name="ChkStVE" Content="Virtual energy used" IsChecked="False"
-                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"
-                              ToolTip="Virtual energy consumed in each lap (%). Refills are ignored."/>
-
-                    <TextBlock Text="   " VerticalAlignment="Center"/>
-                    <CheckBox x:Name="ChkStintExclude" Content="Trim session" IsChecked="False"
-                            VerticalAlignment="Center" Click="StintExclude_Changed" Foreground="White"
-                            ToolTip="Remove first and last lap (out-lap / in-lap)"/>
-                </WrapPanel>
+                <!-- Sotto-tab del tab Stint (stessa logica di Car): Driver / Energy / Tyres / Brakes.
+                     "Trim session" è globale e resta sempre visibile accanto ai sotto-tab. -->
+                <StackPanel x:Name="StintOptionsPanel" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                        <RadioButton x:Name="RbStSubDriver" Content="Driver" GroupName="StintSubTabs" IsChecked="True"
+                                     Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
+                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                        <RadioButton x:Name="RbStSubEnergy" Content="Energy" GroupName="StintSubTabs"
+                                     Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
+                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                        <RadioButton x:Name="RbStSubTyres" Content="Tyres" GroupName="StintSubTabs"
+                                     Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
+                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                        <RadioButton x:Name="RbStSubBrakes" Content="Brakes" GroupName="StintSubTabs"
+                                     Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
+                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                        <CheckBox Margin="18,0,0,0" x:Name="ChkStintExclude" Content="Trim session" IsChecked="False" VerticalAlignment="Center" Click="StintExclude_Changed" Foreground="White" ToolTip="Remove first and last lap (out-lap / in-lap)"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PanelStDriver" Orientation="Horizontal">
+                        <CheckBox x:Name="ChkStLapTime" Content="Lap time" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                        <CheckBox x:Name="ChkStSpeed" Content="Speed" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PanelStEnergy" Orientation="Horizontal" Visibility="Collapsed">
+                        <CheckBox x:Name="ChkStSoC" Content="SoC" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                        <CheckBox x:Name="ChkStFuel" Content="Fuel used" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White" ToolTip="Fuel consumed in each lap (litres). Refuelling is ignored."/>
+                        <CheckBox x:Name="ChkStVE" Content="Virtual energy used" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White" ToolTip="Virtual energy consumed in each lap (%). Refills are ignored."/>
+                    </StackPanel>
+                    <StackPanel x:Name="PanelStTyres" Orientation="Horizontal" Visibility="Collapsed">
+                        <CheckBox x:Name="ChkStTyreTemp" Content="Tyre temp" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                        <CheckBox x:Name="ChkStTyrePress" Content="Tyre pressure" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                        <CheckBox x:Name="ChkStTyreWear" Content="Tyre wear" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PanelStBrakes" Orientation="Horizontal" Visibility="Collapsed">
+                        <CheckBox x:Name="ChkStBrakeTemp" Content="Brake temp" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                        <CheckBox x:Name="ChkStBrakeWear" Content="Brake wear" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                    </StackPanel>
+                </StackPanel>
             </StackPanel>
 
             <!-- Session info -->
