@@ -5,7 +5,7 @@ Desktop telemetry analysis tool for sim racing.
 It reads DuckDB telemetry logs (as produced by Le Mans Ultimate and other
 simulators), renders lap-by-lap channel traces in MoTeC-style lanes, lets you
 build a personal library of reference laps, and compares laps across sessions
-and cars — either against time or against distance, with automatic time-delta
+and cars — against distance, with automatic time-delta
 computation.
 
 > ⚠️ **Disclaimer:** this is an unofficial, community-made tool.
@@ -32,11 +32,10 @@ computation.
 ![Track map with moving dots](docs/gifs/car-tab.gif)
 - MoTeC-style lane chart drawn with pure WPF — no charting dependencies,
   no native-renderer pitfalls
-- **Time or Distance X-axis**: switch between time-based and distance-based
-  analysis (Distance is the default). Distance mode aligns braking points
-  and corner exits across laps
+- **Distance X-axis**: the X-axis is always the distance travelled, which aligns
+  braking points and corner exits across laps
 - **Vertical cursor**: slider-driven reference line across all lanes with
-  metres/seconds readout for precise event alignment
+  metres and lap-time readout for precise event alignment
 - **Track map**: GPS-based track reconstruction in the top-right corner with
   colored dots (one per compared lap) that move along the track in sync with
   the cursor. Automatic detection of GPS tables (lat/lon or multi-axis).
@@ -84,7 +83,7 @@ computation.
 ### Lap comparison
 ![Two Laps Comparison](docs/gifs/car-comparison.gif)
 - Compare up to 2 laps: session vs session, session vs saved, saved vs saved
-- **Automatic time-delta trace** (distance mode): shows where lap 2 gains or
+- **Automatic time-delta trace**: shows where lap 2 gains or
   loses time relative to lap 1, with final gap readout
 - Track-name validation when mixing laps from different sources
 - Click-to-toggle lap selection with colored bars; a third lap is rejected
@@ -117,7 +116,7 @@ The Stint tab provides a lap-by-lap view of the entire session, ideal for analyz
 ## Typical workflows
 
 **Find where a setup change helped:** save a reference lap with the old setup,
-load the new session, click both laps, stay in Distance mode, and use the
+load the new session, click both laps, and use the
 vertical cursor + hover probe to pinpoint exactly where you gain or lose time.
 
 **Analyse a tyre (Tyres tab):** read one compound lane top-to-bottom.
@@ -129,7 +128,7 @@ excessive carcass heating. Correlate wear with temperature spikes to find
 abusive corners.
 
 **Compare LMH vs LMDh:** save a lap from each class on the same track, click
-both, use Distance mode to see where each prototype is stronger. Use the
+both to see where each prototype is stronger. Use the
 Tyres tab to compare thermal management and the Car tab (SoC/ERS) to compare
 deployment strategy.
 

@@ -22,7 +22,7 @@ dist[i] = dist[i-1] + 0.5 * (speed[i-1] + speed[i]) * dt
 
 
 This yields a per-sample distance accurate to within a few centimetres, used as
-the X-axis in **distance mode**. Distance mode aligns braking points and corner
+the X-axis of every chart. It aligns braking points and corner
 exits across laps even when drivers brake at different spots.
 
 ## 3. Peak-preserving downsampling
@@ -39,7 +39,7 @@ reducing the point count by more than an order of magnitude.
 
 ## 4. Lap time delta
 
-When two laps are compared in distance mode, the tool computes the time delta
+When two laps are compared, the tool computes the time delta
 as a function of distance:
 
 delta(d) = t_lap2(d) - t_lap1(d)

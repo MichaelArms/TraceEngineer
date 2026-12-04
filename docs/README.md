@@ -13,7 +13,7 @@ This folder contains the technical documentation for TraceEngineer.
 - **New to the tool?** Start with the [User Guide](USER_GUIDE.md).
 - **Want to read LMU telemetry yourself** (Python, MATLAB, MoTeC, ...)? The
   [DuckDB schema](LMU_DUCKDB_SCHEMA.md) is what you need.
-- **Curious about the math** behind distance mode and the delta trace? See
+- **Curious about the math** behind the distance axis and the delta trace? See
   [Analysis Techniques](ANALYSIS_TECHNIQUES.md).
 
 > The schema documentation is the result of reverse engineering and is provided

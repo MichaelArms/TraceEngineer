@@ -91,7 +91,7 @@ public partial class MainWindow : Window
                     {
                         cDist = d; cX = px; cY = py; cCol = cd.C;
                         string lapTag = _hoverCompare ? entry.Label + "  " : "";
-                        string xTxt = _axisDistance ? $"{_hoverSelX(p):F0} m" : $"{_hoverSelX(p):F2} s";
+                        string xTxt = $"{p.Distance:F0} m · {p.Time:F2} s";
                         string vTxt = inA ? $"{v:F1} °C" : $"{v:F2}";
                         cText = $"{lapTag}{WheelKey[wi].Name} {cd.N}\n{xTxt}    {vTxt}";
                     }
@@ -115,7 +115,7 @@ public partial class MainWindow : Window
             double py = hi.TraceTop + hi.TraceH - ((dy - hi.VMin) / hi.VSpan) * hi.TraceH;
             if (Math.Abs(py - pos.Y) > 12) { HideHover(); return; }
 
-            string xTxt = _axisDistance ? $"{dx:F0} m" : $"{dx:F2} s";
+            string xTxt = $"{dx:F0} m";
             string sign = dy >= 0 ? "+" : "";
             ShowHover(px, py, Color.FromRgb(255, 77, 210),
                       $"Δ Time (lap2 − lap1)\n{xTxt}    {sign}{dy:F3} s");
@@ -155,7 +155,7 @@ public partial class MainWindow : Window
                     bestCol = col;
                     string lapTag = _hoverCompare ? entry.Label + "  " : "";
                     string wheelTag = sname.Length > 0 ? sname + "  " : "";
-                    string xTxt = _axisDistance ? $"{_hoverSelX(p):F0} m" : $"{_hoverSelX(p):F2} s";
+                    string xTxt = $"{p.Distance:F0} m · {p.Time:F2} s";
                     string vTxt = hi.Lane.Unit.Length > 0 ? $"{v:F1} {hi.Lane.Unit}" : $"{v:F3}";
                     bestText = $"{lapTag}{wheelTag}{hi.Lane.Name}\n{xTxt}    {vTxt}";
                 }
@@ -188,9 +188,21 @@ public partial class MainWindow : Window
         _cursorLine.Y1 = TopPad;
         _cursorLine.Y2 = ChartCanvas.ActualHeight;
 
-        _cursorLabel.Text = _axisDistance
-            ? $"{_cursorFrac * _xSpan:F0} m"
-            : $"{_cursorFrac * _xSpan:F2} s";
+        // Etichetta del cursore: distanza e, per ogni giro, il tempo trascorso a quel punto
+        double cursorDist = _cursorFrac * _xSpan;
+        var cursorText = new System.Text.StringBuilder($"{cursorDist:F0} m");
+        foreach (var entry in _hoverEntries)
+        {
+            int ci = IndexAtX(entry.Points, _hoverSelX, cursorDist);
+            if (ci < 0) continue;
+
+            // Sigla breve del giro (es. "L12") ricavata dall'etichetta
+            int sp = entry.Label.IndexOf(' ');
+            string tag = sp > 0 ? entry.Label[..sp] : entry.Label;
+            cursorText.Append(_hoverEntries.Count > 1 ? $"\n{tag}  " : "  ·  ");
+            cursorText.Append($"{entry.Points[ci].Time:F2} s");
+        }
+        _cursorLabel.Text = cursorText.ToString();
 
         Canvas.SetLeft(_cursorLabel, x + 4);
         Canvas.SetTop(_cursorLabel, TopPad + 2);
