@@ -185,13 +185,11 @@ Each metric gets its own horizontal lane with:
 - Alternating background colors for visual separation
 - Legend at the bottom showing color coding
 
-### Exclude anomalous laps
+### Trim session
 
-Enable "Exclude anomalous" to filter out:
-- Out-laps and in-laps (laps shorter than 50% of median lap time)
-- Pit stops and warmup laps (laps longer than 115% of median lap time)
-
-This leaves only "flying laps" for cleaner trend analysis.
+Enable "Trim session" to drop the first and the last lap of the session
+(out-lap / in-lap / pit entry). It only applies when the session has more
+than 3 laps. This leaves mostly "flying laps" for cleaner trend analysis.
 
 ### Hover probe
 
