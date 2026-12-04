@@ -377,6 +377,18 @@
                     <CheckBox x:Name="ChkRhAxles"    Content="Axles"       IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Ride height as front/rear axle average (2 traces) instead of 4 wheels."/>
                     <CheckBox x:Name="ChkRake"       Content="Rake"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Rake lane: rear axle ride height minus front axle (positive = nose down)."/>
                     <CheckBox x:Name="ChkRhSmooth"   Content="Smooth"      IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Moving average (0.25 s) on the ride height and rake lanes. Display only: CSV and saved laps stay raw."/>
+
+                    <TextBlock Text="   G-force:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>
+                    <CheckBox x:Name="ChkGLat"  Content="Lat"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                    <CheckBox x:Name="ChkGLong" Content="Long" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                    <CheckBox x:Name="ChkGVert" Content="Vert" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+
+                    <TextBlock Text="   Wheels:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>
+                    <CheckBox x:Name="ChkWheelSpeed" Content="Wheel speed" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+
+                    <TextBlock Text="   Energy:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>
+                    <CheckBox x:Name="ChkFuel" Content="Fuel" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                    <CheckBox x:Name="ChkVE"   Content="Virtual energy" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                 </WrapPanel>
                 <WrapPanel x:Name="StintOptionsPanel" Visibility="Collapsed">
                     <TextBlock Text="Stint metrics:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#808085"/>
@@ -396,6 +408,12 @@
                               VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
                     <CheckBox x:Name="ChkStSpeed" Content="Speed" IsChecked="False"
                               VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                    <CheckBox x:Name="ChkStFuel" Content="Fuel used" IsChecked="False"
+                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"
+                              ToolTip="Fuel consumed in each lap (litres). Refuelling is ignored."/>
+                    <CheckBox x:Name="ChkStVE" Content="Virtual energy used" IsChecked="False"
+                              VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"
+                              ToolTip="Virtual energy consumed in each lap (%). Refills are ignored."/>
 
                     <TextBlock Text="   " VerticalAlignment="Center"/>
                     <CheckBox x:Name="ChkStintExclude" Content="Trim session" IsChecked="False"

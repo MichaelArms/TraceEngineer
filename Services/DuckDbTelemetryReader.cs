@@ -385,6 +385,54 @@ public class DuckDbTelemetryReader
             }
         }
 
+        // Accelerazioni (~10 Hz), normalizzate in g
+        var gLat = ReadSingleTable(connStr, "G Force Lat", n);
+        var gLong = ReadSingleTable(connStr, "G Force Long", n);
+        var gVert = ReadSingleTable(connStr, "G Force Vert", n);
+        if (gLat != null || gLong != null || gVert != null)
+        {
+            AvailableChannels.Add("GForce");
+            double gScale = GForceToGScale(connStr, new[] { gLat, gLong, gVert });
+            for (int i = 0; i < n; i++)
+            {
+                if (gLat != null) points[i].GLat = gLat[i] * gScale;
+                if (gLong != null) points[i].GLong = gLong[i] * gScale;
+                if (gVert != null) points[i].GVert = gVert[i] * gScale;
+            }
+        }
+
+        // Velocità delle quattro ruote, normalizzata in km/h
+        var ws = ReadWheelTable(connStr, "Wheel Speed", n);
+        if (ws != null)
+        {
+            AvailableChannels.Add("WheelSpeed");
+            double wsScale = WheelSpeedToKmhScale(connStr, ws, points);
+            for (int i = 0; i < n; i++)
+            {
+                points[i].WheelSpeedFL = ws[0][i] * wsScale; points[i].WheelSpeedFR = ws[1][i] * wsScale;
+                points[i].WheelSpeedRL = ws[2][i] * wsScale; points[i].WheelSpeedRR = ws[3][i] * wsScale;
+            }
+        }
+
+        // Carburante (litri, unità presunta) ed energia virtuale (in %)
+        var fuel = ReadSingleTable(connStr, "Fuel Level", n);
+        if (fuel != null)
+        {
+            AvailableChannels.Add("Fuel");
+            AppLog.Info($"Fuel Level unit '{ReadChannelUnit(connStr, "Fuel Level")}': values used as litres");
+            for (int i = 0; i < n; i++) points[i].Fuel = fuel[i];
+        }
+
+        var ve = ReadSingleTable(connStr, "Virtual Energy", n);
+        if (ve != null)
+        {
+            AvailableChannels.Add("VirtualEnergy");
+            // Se i valori stanno in 0..1 sono una frazione: li portiamo in percentuale
+            double veScale = ve.Max() <= 1.0001 ? 100.0 : 1.0;
+            AppLog.Info($"Virtual Energy unit '{ReadChannelUnit(connStr, "Virtual Energy")}': scale x{veScale:0.#} (max={ve.Max():0.####})");
+            for (int i = 0; i < n; i++) points[i].VirtualEnergy = ve[i] * veScale;
+        }
+
         var gps = ReadGps(connStr, n);
         if (gps != null)
         {
@@ -490,19 +538,7 @@ public class DuckDbTelemetryReader
     // o non è riconosciuta, la deduciamo dall'ordine di grandezza (valori < 1 => metri).
     private static double RideHeightToMmScale(string connStr, List<double>[] rh)
     {
-        string unit = "";
-        try
-        {
-            using var conn = new DuckDBConnection(connStr);
-            conn.Open();
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT unit FROM channelsList WHERE channelName = 'RideHeights' LIMIT 1";
-            unit = cmd.ExecuteScalar()?.ToString()?.Trim() ?? "";
-        }
-        catch (Exception ex)
-        {
-            AppLog.Info("channelsList unit lookup failed for RideHeights", ex);
-        }
+        string unit = ReadChannelUnit(connStr, "RideHeights");
 
         if (unit.Equals("mm", StringComparison.OrdinalIgnoreCase)) return 1.0;
         if (unit.Equals("cm", StringComparison.OrdinalIgnoreCase)) return 10.0;
@@ -515,6 +551,77 @@ public class DuckDbTelemetryReader
 
         double scale = max < 1.0 ? 1000.0 : 1.0;
         AppLog.Info($"RideHeights unit '{unit}' unknown: assuming {(scale > 1 ? "metres" : "mm")} from magnitude (max={max:0.####})");
+        return scale;
+    }
+
+    // Legge l'unità dichiarata in channelsList ("" se assente o illeggibile)
+    private static string ReadChannelUnit(string connStr, string channelName)
+    {
+        try
+        {
+            using var conn = new DuckDBConnection(connStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = $"SELECT unit FROM channelsList WHERE channelName = '{channelName.Replace("'", "''")}' LIMIT 1";
+            return cmd.ExecuteScalar()?.ToString()?.Trim() ?? "";
+        }
+        catch (Exception ex)
+        {
+            AppLog.Info($"channelsList unit lookup failed for {channelName}", ex);
+            return "";
+        }
+    }
+
+    // Fattore per portare le accelerazioni in g. Si usa l'unità di channelsList; se manca,
+    // si deduce dall'ordine di grandezza (picchi oltre 8 => m/s^2).
+    private static double GForceToGScale(string connStr, double[]?[] channels)
+    {
+        string unit = ReadChannelUnit(connStr, "G Force Lat");
+        string u = unit.Replace(" ", "").ToLowerInvariant();
+        if (u == "g") return 1.0;
+        if (u.StartsWith("m/s")) return 1.0 / 9.80665;
+
+        double max = 0;
+        foreach (var ch in channels)
+            if (ch != null)
+                foreach (var v in ch)
+                    max = Math.Max(max, Math.Abs(v));
+
+        double scale = max > 8.0 ? 1.0 / 9.80665 : 1.0;
+        AppLog.Info($"G Force unit '{unit}' unknown: assuming {(scale < 1 ? "m/s^2" : "g")} from magnitude (max={max:0.###})");
+        return scale;
+    }
+
+    // Fattore per portare la velocità delle ruote in km/h. Si usa l'unità di channelsList;
+    // se manca o non è riconosciuta (es. rad/s) si confronta con la velocità a terra:
+    // il rapporto mediano sui campioni oltre 50 km/h dà il fattore di conversione.
+    private static double WheelSpeedToKmhScale(string connStr, List<double>[] ws, List<TelemetryPoint> points)
+    {
+        string unit = ReadChannelUnit(connStr, "Wheel Speed");
+        string u = unit.Replace(" ", "").ToLowerInvariant();
+        if (u == "km/h" || u == "kph") return 1.0;
+        if (u == "m/s") return 3.6;
+
+        var ratios = new List<double>();
+        for (int i = 0; i < points.Count; i += 10)
+        {
+            double mean = (Math.Abs(ws[0][i]) + Math.Abs(ws[1][i]) + Math.Abs(ws[2][i]) + Math.Abs(ws[3][i])) / 4.0;
+            if (points[i].Speed > 50.0 && mean > 1e-3) ratios.Add(points[i].Speed / mean);
+        }
+
+        if (ratios.Count < 20)
+        {
+            AppLog.Info($"Wheel Speed unit '{unit}' unknown and too few samples to calibrate: values used as km/h");
+            return 1.0;
+        }
+
+        ratios.Sort();
+        double scale = ratios[ratios.Count / 2];
+        // Se il rapporto è vicino a un'unità nota, usiamo il valore esatto
+        if (Math.Abs(scale - 1.0) < 0.03) scale = 1.0;
+        else if (Math.Abs(scale - 3.6) < 0.108) scale = 3.6;
+
+        AppLog.Info($"Wheel Speed unit '{unit}' unknown: calibrated against ground speed, scale x{scale:0.###}");
         return scale;
     }
 

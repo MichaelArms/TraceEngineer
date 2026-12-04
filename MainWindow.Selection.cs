@@ -115,7 +115,11 @@ public partial class MainWindow : Window
                         TyreCtFL = p.TyreCtFL, TyreCtFR = p.TyreCtFR, TyreCtRL = p.TyreCtRL, TyreCtRR = p.TyreCtRR,
                         TyreOtFL = p.TyreOtFL, TyreOtFR = p.TyreOtFR, TyreOtRL = p.TyreOtRL, TyreOtRR = p.TyreOtRR,
                         RideHeightFL = p.RideHeightFL, RideHeightFR = p.RideHeightFR,
-                        RideHeightRL = p.RideHeightRL, RideHeightRR = p.RideHeightRR
+                        RideHeightRL = p.RideHeightRL, RideHeightRR = p.RideHeightRR,
+                        GLat = p.GLat, GLong = p.GLong, GVert = p.GVert,
+                        WheelSpeedFL = p.WheelSpeedFL, WheelSpeedFR = p.WheelSpeedFR,
+                        WheelSpeedRL = p.WheelSpeedRL, WheelSpeedRR = p.WheelSpeedRR,
+                        Fuel = p.Fuel, VirtualEnergy = p.VirtualEnergy
                     }).ToList();
 
                 ComputeDistance(pts);
@@ -157,7 +161,10 @@ public partial class MainWindow : Window
                     TyreInFL = sp.Zi1, TyreInFR = sp.Zi2, TyreInRL = sp.Zi3, TyreInRR = sp.Zi4,
                     TyreCtFL = sp.Zc1, TyreCtFR = sp.Zc2, TyreCtRL = sp.Zc3, TyreCtRR = sp.Zc4,
                     TyreOtFL = sp.Zo1, TyreOtFR = sp.Zo2, TyreOtRL = sp.Zo3, TyreOtRR = sp.Zo4,
-                    RideHeightFL = sp.Rh1, RideHeightFR = sp.Rh2, RideHeightRL = sp.Rh3, RideHeightRR = sp.Rh4
+                    RideHeightFL = sp.Rh1, RideHeightFR = sp.Rh2, RideHeightRL = sp.Rh3, RideHeightRR = sp.Rh4,
+                    GLat = sp.GLat, GLong = sp.GLong, GVert = sp.GVert,
+                    WheelSpeedFL = sp.Ws1, WheelSpeedFR = sp.Ws2, WheelSpeedRL = sp.Ws3, WheelSpeedRR = sp.Ws4,
+                    Fuel = sp.Fuel, VirtualEnergy = sp.VE
                 }).ToList();
 
                 ComputeDistance(ptsSaved);
@@ -352,7 +359,11 @@ public partial class MainWindow : Window
                 TyreCtFL = p.TyreCtFL, TyreCtFR = p.TyreCtFR, TyreCtRL = p.TyreCtRL, TyreCtRR = p.TyreCtRR,
                 TyreOtFL = p.TyreOtFL, TyreOtFR = p.TyreOtFR, TyreOtRL = p.TyreOtRL, TyreOtRR = p.TyreOtRR,
                 RideHeightFL = p.RideHeightFL, RideHeightFR = p.RideHeightFR,
-                RideHeightRL = p.RideHeightRL, RideHeightRR = p.RideHeightRR
+                RideHeightRL = p.RideHeightRL, RideHeightRR = p.RideHeightRR,
+                GLat = p.GLat, GLong = p.GLong, GVert = p.GVert,
+                WheelSpeedFL = p.WheelSpeedFL, WheelSpeedFR = p.WheelSpeedFR,
+                WheelSpeedRL = p.WheelSpeedRL, WheelSpeedRR = p.WheelSpeedRR,
+                Fuel = p.Fuel, VirtualEnergy = p.VirtualEnergy
             })
             .ToList();
 

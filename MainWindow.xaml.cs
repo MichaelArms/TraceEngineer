@@ -75,6 +75,7 @@ public partial class MainWindow : Window
         public double TyrePressFL, TyrePressFR, TyrePressRL, TyrePressRR;
         public double TyreWearFL, TyreWearFR, TyreWearRL, TyreWearRR;
         public double SoCStart, SoCEnd;
+        public double FuelUsed, VeUsed;   // consumo nel giro (L, %)
         public double BrakeTempFL, BrakeTempFR, BrakeTempRL, BrakeTempRR;
         public double BrakeWearFL, BrakeWearFR, BrakeWearRL, BrakeWearRR;
         public double Distance;        
@@ -387,6 +388,9 @@ public partial class MainWindow : Window
                 Zc1 = p.TyreCtFL, Zc2 = p.TyreCtFR, Zc3 = p.TyreCtRL, Zc4 = p.TyreCtRR,
                 Zo1 = p.TyreOtFL, Zo2 = p.TyreOtFR, Zo3 = p.TyreOtRL, Zo4 = p.TyreOtRR,
                 Rh1 = p.RideHeightFL, Rh2 = p.RideHeightFR, Rh3 = p.RideHeightRL, Rh4 = p.RideHeightRR,
+                GLat = p.GLat, GLong = p.GLong, GVert = p.GVert,
+                Ws1 = p.WheelSpeedFL, Ws2 = p.WheelSpeedFR, Ws3 = p.WheelSpeedRL, Ws4 = p.WheelSpeedRR,
+                Fuel = p.Fuel, VE = p.VirtualEnergy,
             });
         }
 
@@ -426,6 +430,9 @@ public partial class MainWindow : Window
                 Zc1 = last.TyreCtFL, Zc2 = last.TyreCtFR, Zc3 = last.TyreCtRL, Zc4 = last.TyreCtRR,
                 Zo1 = last.TyreOtFL, Zo2 = last.TyreOtFR, Zo3 = last.TyreOtRL, Zo4 = last.TyreOtRR,
                 Rh1 = last.RideHeightFL, Rh2 = last.RideHeightFR, Rh3 = last.RideHeightRL, Rh4 = last.RideHeightRR,
+                GLat = last.GLat, GLong = last.GLong, GVert = last.GVert,
+                Ws1 = last.WheelSpeedFL, Ws2 = last.WheelSpeedFR, Ws3 = last.WheelSpeedRL, Ws4 = last.WheelSpeedRR,
+                Fuel = last.Fuel, VE = last.VirtualEnergy,
             });
 
         return result;
@@ -445,6 +452,12 @@ public partial class MainWindow : Window
         ChkRhAxles.IsEnabled    = ChkRideHeight.IsEnabled;
         ChkRake.IsEnabled       = ChkRideHeight.IsEnabled;
         ChkRhSmooth.IsEnabled   = ChkRideHeight.IsEnabled;
+        ChkGLat.IsEnabled = ChkGLong.IsEnabled = ChkGVert.IsEnabled = _reader.AvailableChannels.Contains("GForce");
+        ChkWheelSpeed.IsEnabled = _reader.AvailableChannels.Contains("WheelSpeed");
+        ChkFuel.IsEnabled       = _reader.AvailableChannels.Contains("Fuel");
+        ChkVE.IsEnabled         = _reader.AvailableChannels.Contains("VirtualEnergy");
+        ChkStFuel.IsEnabled     = ChkFuel.IsEnabled;
+        ChkStVE.IsEnabled       = ChkVE.IsEnabled;
         bool tyreAvail = _reader.AvailableChannels.Contains("TyrePress")
                     || _reader.AvailableChannels.Contains("TyreZones")
                     || _reader.AvailableChannels.Contains("TyreRim");

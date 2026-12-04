@@ -156,7 +156,7 @@ public partial class MainWindow : Window
                     string lapTag = _hoverCompare ? entry.Label + "  " : "";
                     string wheelTag = sname.Length > 0 ? sname + "  " : "";
                     string xTxt = $"{p.Distance:F0} m · {p.Time:F2} s";
-                    string vTxt = hi.Lane.Unit.Length > 0 ? $"{v:F1} {hi.Lane.Unit}" : $"{v:F3}";
+                    string vTxt = hi.Lane.Unit == "g" ? $"{v:F2} g" : (hi.Lane.Unit.Length > 0 ? $"{v:F1} {hi.Lane.Unit}" : $"{v:F3}");
                     bestText = $"{lapTag}{wheelTag}{hi.Lane.Name}\n{xTxt}    {vTxt}";
                 }
             }

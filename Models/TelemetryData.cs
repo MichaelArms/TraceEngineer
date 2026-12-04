@@ -73,6 +73,21 @@ public class TelemetryPoint
     public double RideHeightFR { get; set; }
     public double RideHeightRL { get; set; }
     public double RideHeightRR { get; set; }
+
+    // Accelerazioni in g (laterale, longitudinale, verticale)
+    public double GLat { get; set; }
+    public double GLong { get; set; }
+    public double GVert { get; set; }
+
+    // Velocità delle ruote in km/h
+    public double WheelSpeedFL { get; set; }
+    public double WheelSpeedFR { get; set; }
+    public double WheelSpeedRL { get; set; }
+    public double WheelSpeedRR { get; set; }
+
+    // Carburante (L) ed energia virtuale (%)
+    public double Fuel { get; set; }
+    public double VirtualEnergy { get; set; }
 }
 
 public class LapMarker
@@ -152,6 +167,17 @@ public class SavedPoint
     public double Rh2 { get; set; }
     public double Rh3 { get; set; }
     public double Rh4 { get; set; }
+    // Accelerazioni (g), velocità ruote (km/h), carburante (L), energia virtuale (%).
+    // I giri salvati in precedenza non hanno questi campi: restano a 0.
+    public double GLat { get; set; }
+    public double GLong { get; set; }
+    public double GVert { get; set; }
+    public double Ws1 { get; set; }
+    public double Ws2 { get; set; }
+    public double Ws3 { get; set; }
+    public double Ws4 { get; set; }
+    public double Fuel { get; set; }
+    public double VE { get; set; }
 }
 public class ComparisonEntry
 {

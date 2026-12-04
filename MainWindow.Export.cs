@@ -102,7 +102,18 @@ public partial class MainWindow : Window
                 ("RideHeightRL_mm", p => p.RideHeightRL, "0.##"),
                 ("RideHeightRR_mm", p => p.RideHeightRR, "0.##"),
                 // Rake = altezza posteriore - anteriore (positivo = muso piu' basso)
-                ("Rake_mm", p => (p.RideHeightRL + p.RideHeightRR) / 2.0 - (p.RideHeightFL + p.RideHeightFR) / 2.0, "0.##")
+                ("Rake_mm", p => (p.RideHeightRL + p.RideHeightRR) / 2.0 - (p.RideHeightFL + p.RideHeightFR) / 2.0, "0.##"),
+
+                // Accelerazioni, velocità ruote, carburante, energia virtuale
+                ("GLat_g",          p => p.GLat,          "0.###"),
+                ("GLong_g",         p => p.GLong,         "0.###"),
+                ("GVert_g",         p => p.GVert,         "0.###"),
+                ("WheelSpeedFL_kmh", p => p.WheelSpeedFL, "0.##"),
+                ("WheelSpeedFR_kmh", p => p.WheelSpeedFR, "0.##"),
+                ("WheelSpeedRL_kmh", p => p.WheelSpeedRL, "0.##"),
+                ("WheelSpeedRR_kmh", p => p.WheelSpeedRR, "0.##"),
+                ("Fuel_L",          p => p.Fuel,          "0.###"),
+                ("VirtualEnergy_pct", p => p.VirtualEnergy, "0.##")
             };
 
             // Header

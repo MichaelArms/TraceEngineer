@@ -76,6 +76,25 @@ public partial class MainWindow : Window
                 lanes.Add(new Lane("Rake (rear - front)", "mm",
                     p => (p.RideHeightRL + p.RideHeightRR) / 2.0 - (p.RideHeightFL + p.RideHeightFR) / 2.0,
                     Color.FromRgb(255, 121, 198)));
+
+            // Accelerazioni (g)
+            if (ChkGLat.IsChecked == true)
+                lanes.Add(new Lane("G lateral", "g", p => p.GLat, Color.FromRgb(79, 195, 247)));
+            if (ChkGLong.IsChecked == true)
+                lanes.Add(new Lane("G longitudinal", "g", p => p.GLong, Color.FromRgb(255, 138, 101)));
+            if (ChkGVert.IsChecked == true)
+                lanes.Add(new Lane("G vertical", "g", p => p.GVert, Color.FromRgb(176, 190, 197)));
+
+            // Velocità delle quattro ruote (km/h)
+            if (ChkWheelSpeed.IsChecked == true)
+                lanes.Add(WheelLane("Wheel speed", "km/h",
+                    p => p.WheelSpeedFL, p => p.WheelSpeedFR, p => p.WheelSpeedRL, p => p.WheelSpeedRR));
+
+            // Carburante e energia virtuale
+            if (ChkFuel.IsChecked == true)
+                lanes.Add(new Lane("Fuel", "L", p => p.Fuel, Color.FromRgb(239, 108, 0)));
+            if (ChkVE.IsChecked == true)
+                lanes.Add(new Lane("Virtual energy", "%", p => p.VirtualEnergy, Color.FromRgb(38, 198, 218)));
         }
         else if (_activeTab == "tyres")
         {
