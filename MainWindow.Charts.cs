@@ -37,7 +37,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        bool useDistance = RbDistance.IsChecked == true;
         // Stile MoTeC: in confronto (2 giri) un colore unico per giro su tutte le corsie.
         // Coppia colorblind-safe ad alto contrasto su sfondo scuro.
         bool compareMode = entries.Count == 2;
@@ -97,9 +96,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Delta: solo in modalità distanza con esattamente 2 giri
+        // Delta: solo con esattamente 2 giri (l'asse X è sempre la distanza)
         var deltaData = new List<(double X, double Y)>();
-        bool showDelta = useDistance && entries.Count == 2;
+        bool showDelta = entries.Count == 2;
         if (showDelta)
         {
             deltaData = ComputeDelta(entries[0].Points, entries[1].Points);
@@ -170,8 +169,8 @@ public partial class MainWindow : Window
         double laneH = plotH / totalLanes;
         int laneOffset = showDelta ? 1 : 0;   // il delta occupa la corsia 0
 
-        // Asse X comune (tempo o distanza)
-        Func<TelemetryPoint, double> selX = useDistance ? (p => p.Distance) : (p => p.Time);
+        // Asse X comune: sempre la distanza percorsa (m)
+        Func<TelemetryPoint, double> selX = p => p.Distance;
         _hoverSelX = selX;
         _hoverCompare = compareMode;
         double xMax = 0;
@@ -212,7 +211,7 @@ public partial class MainWindow : Window
             ChartCanvas.Children.Add(grid);
 
             double xVal = xSpan * s / 10.0;
-            string lab = useDistance ? $"{xVal:F0} m" : $"{xVal:F1} s";
+            string lab = $"{xVal:F0} m";
             var labEl = Label(lab, 10, "#FFFFFF");
             Canvas.SetLeft(labEl, x - 20);
             Canvas.SetTop(labEl, TopPad + plotH + 6);
@@ -583,7 +582,6 @@ public partial class MainWindow : Window
         _plotW = plotW;
         _plotH = plotH;
         _xSpan = xSpan;
-        _axisDistance = RbDistance.IsChecked == true;
 
         if (entries.Count > 0)
         {

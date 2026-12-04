@@ -30,7 +30,6 @@ public partial class MainWindow : Window
     private static readonly SolidColorBrush TransparentBrush = new SolidColorBrush(Colors.Transparent);
 
     private double _plotW, _plotH, _xSpan;
-    private bool _axisDistance;
     private string _activeTab = "car";
     private Line? _cursorLine;
     private TextBlock? _cursorLabel;
@@ -434,7 +433,6 @@ public partial class MainWindow : Window
 
     // ---------- HELPERS ----------
 
-    private void Axis_Click(object sender, RoutedEventArgs e) => ApplyComparisonState();
 
     private void StintExclude_Changed(object sender, RoutedEventArgs e) => RedrawStint();
 

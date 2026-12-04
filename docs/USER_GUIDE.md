@@ -69,8 +69,8 @@ for full details on metrics, filters and use cases.
 
 A slider below the chart controls a vertical cursor line:
 - Drag the slider to move the line across all lanes simultaneously
-- The label at the top shows the exact position in **metres** (Distance mode)
-  or **seconds** (Time mode)
+- The label at the top shows the exact position in **metres** and, for each
+  selected lap, the **time** elapsed at that point
 - Use this to align events (braking points, apexes, gear shifts) across all
   channels at once
 - The cursor appears only when at least one lap is selected
@@ -105,11 +105,11 @@ The track profile is built from the longest complete lap in the session (excludi
 - **Sector comparison**: compare two laps and watch the dots diverge in sectors where one driver is faster
 - **Pit stop detection**: in stint analysis, the dot will disappear during pit laps (if they're filtered out)
 
-## Time vs Distance axis
+## X axis
 
-- **Distance** (default): X-axis is metres from the start/finish line. Aligns
-  braking points and corner exits across laps.
-- **Time**: X-axis is seconds from lap start.
+The X-axis is the distance in metres from the start/finish line. It aligns
+braking points and corner exits across laps. The time elapsed is shown in the
+cursor label and in the hover probe.
 
 ## Comparing two laps
 
@@ -220,7 +220,7 @@ You can then use pivot tables, charts, or conditional formatting to analyze tren
 
 ### Find where a setup change helped
 Save a reference lap with the old setup, load the new-setup session, click both
-laps and stay in Distance mode: the Δ Time lane shows exactly where the new
+laps: the Δ Time lane shows exactly where the new
 setup gains or loses. Use the cursor and the probe to pinpoint the exact corner
 and the exact channel involved.
 
@@ -236,7 +236,7 @@ Open the Tyres tab and read one compound lane top-to-bottom:
   with temperature spikes to find abusive corners.
 
 ### Compare LMH vs LMDh
-Save a lap from each class on the same track, click both, use Distance mode to
+Save a lap from each class on the same track, click both to
 see where each prototype is stronger. Use the Tyres tab to compare thermal
 management and the Car tab (SoC/ERS) to compare deployment strategy.
 
@@ -248,7 +248,7 @@ optimize deployment strategy and avoid running out of battery before the finish.
 ### Aero platform and rake
 In the Car tab enable **Ride height** to see all four wheels, or add **Axles** to
 reduce it to the front and rear averages. Enable **Rake** for a single line with
-rear minus front ride height. Compare two laps in Distance mode to see where the
+rear minus front ride height. Compare two laps to see where the
 car runs lower (bottoming, kerbs) or where the platform pitches under braking and
 acceleration. Leave **Smooth** on for readable traces, and switch it off to see
 the raw signal.
