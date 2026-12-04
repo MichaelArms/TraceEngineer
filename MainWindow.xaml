@@ -400,16 +400,16 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                         <RadioButton x:Name="RbSubDriver" Content="Driver" GroupName="SubTabs" IsChecked="True"
                                      Style="{StaticResource SubTabButton}" Click="SubTab_Click"
-                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                                     ToolTip="The number in brackets is how many lanes are active in this group"/>
                         <RadioButton x:Name="RbSubEnergy" Content="Energy" GroupName="SubTabs"
                                      Style="{StaticResource SubTabButton}" Click="SubTab_Click"
-                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                                     ToolTip="The number in brackets is how many lanes are active in this group"/>
                         <RadioButton x:Name="RbSubChassis" Content="Chassis" GroupName="SubTabs"
                                      Style="{StaticResource SubTabButton}" Click="SubTab_Click"
-                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                                     ToolTip="The number in brackets is how many lanes are active in this group"/>
                         <RadioButton x:Name="RbSubDynamics" Content="Dynamics" GroupName="SubTabs"
                                      Style="{StaticResource SubTabButton}" Click="SubTab_Click"
-                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                                     ToolTip="The number in brackets is how many lanes are active in this group"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelDriver" Orientation="Horizontal">
                         <CheckBox x:Name="ChkSpeed"    Content="Speed"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
@@ -448,16 +448,16 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                         <RadioButton x:Name="RbStSubDriver" Content="Driver" GroupName="StintSubTabs" IsChecked="True"
                                      Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
-                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                                     ToolTip="The number in brackets is how many metrics are active in this group"/>
                         <RadioButton x:Name="RbStSubEnergy" Content="Energy" GroupName="StintSubTabs"
                                      Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
-                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                                     ToolTip="The number in brackets is how many metrics are active in this group"/>
                         <RadioButton x:Name="RbStSubTyres" Content="Tyres" GroupName="StintSubTabs"
                                      Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
-                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                                     ToolTip="The number in brackets is how many metrics are active in this group"/>
                         <RadioButton x:Name="RbStSubBrakes" Content="Brakes" GroupName="StintSubTabs"
                                      Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
-                                     ToolTip="Il numero tra parentesi indica le corsie attive in questo gruppo"/>
+                                     ToolTip="The number in brackets is how many metrics are active in this group"/>
                         <CheckBox Margin="18,0,0,0" x:Name="ChkStintExclude" Content="Trim session" IsChecked="False" VerticalAlignment="Center" Click="StintExclude_Changed" Foreground="White" ToolTip="Remove first and last lap (out-lap / in-lap)"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelStDriver" Orientation="Horizontal">
