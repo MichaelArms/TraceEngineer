@@ -15,12 +15,12 @@ public partial class MainWindow : Window
     private void RefreshTrackMap()
     {
         if (_activeTab == "stint")
-        { TrackMapBorder.Visibility = Visibility.Collapsed; return; }        
+        { TrackMapBorder.Visibility = Visibility.Hidden; return; }        
         TrackMapCanvas.Children.Clear();
         _mapDots.Clear();
 
         if (_mapProfile == null || _hoverEntries.Count == 0)
-        { TrackMapBorder.Visibility = Visibility.Collapsed; return; }
+        { TrackMapBorder.Visibility = Visibility.Hidden; return; }
 
         // Disegna profilo cached
         var poly = new Polyline

@@ -22,7 +22,7 @@ public partial class MainWindow : Window
         if (_activeTab == "stint")
         {
             CursorSlider.Visibility = Visibility.Collapsed;
-            TrackMapBorder.Visibility = Visibility.Collapsed;
+            TrackMapBorder.Visibility = Visibility.Hidden;
             DrawStintChart();
             return;
         }    

@@ -361,10 +361,13 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
+            <!-- Altezza del frontespizio costante: le righe hanno dimensioni minime fisse, così
+                 non cambia passando da un tab all'altro (Tyres/Brakes non hanno sotto-tab)
+                 e la mappa a destra ha uno spazio di dimensioni note. -->
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="46"/>
+                <RowDefinition Height="Auto" MinHeight="96"/>
+                <RowDefinition Height="Auto" MinHeight="36"/>
             </Grid.RowDefinitions>
 
             <!-- Toolbar -->
@@ -479,11 +482,12 @@
                 <TextBlock x:Name="SessionInfo" FontSize="12.5" Foreground="#A0A0A5" TextWrapping="Wrap"/>
             </Border>
 
-            <!-- Track map: colonna destra, attraversa le 3 righe dell'header e si ferma lì -->
+            <!-- Track map: colonna destra a dimensione fissa (220 px, tutta l'altezza del frontespizio).
+                 Hidden (non Collapsed) quando non c'è mappa, così lo spazio resta riservato. -->
             <Border Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
-                    x:Name="TrackMapBorder" Visibility="Collapsed"
+                    x:Name="TrackMapBorder" Visibility="Hidden"
                     Background="#212124" BorderBrush="#3A3A3E" BorderThickness="1"
-                    CornerRadius="4" Width="190" Margin="10,0,0,0"
+                    CornerRadius="4" Width="220" Margin="10,0,0,0"
                     VerticalAlignment="Stretch">
                 <Grid>
                     <Canvas x:Name="TrackMapCanvas" ClipToBounds="True"/>
