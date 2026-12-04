@@ -119,7 +119,11 @@ public partial class MainWindow : Window
                         GLat = p.GLat, GLong = p.GLong, GVert = p.GVert,
                         WheelSpeedFL = p.WheelSpeedFL, WheelSpeedFR = p.WheelSpeedFR,
                         WheelSpeedRL = p.WheelSpeedRL, WheelSpeedRR = p.WheelSpeedRR,
-                        Fuel = p.Fuel, VirtualEnergy = p.VirtualEnergy
+                        Fuel = p.Fuel, VirtualEnergy = p.VirtualEnergy,
+                        SuspFL = p.SuspFL, SuspFR = p.SuspFR, SuspRL = p.SuspRL, SuspRR = p.SuspRR,
+                        BrakeForceFL = p.BrakeForceFL, BrakeForceFR = p.BrakeForceFR,
+                        BrakeForceRL = p.BrakeForceRL, BrakeForceRR = p.BrakeForceRR,
+                        Regen = p.Regen, Tc = p.Tc, Gear = p.Gear
                     }).ToList();
 
                 ComputeDistance(pts);
@@ -164,7 +168,10 @@ public partial class MainWindow : Window
                     RideHeightFL = sp.Rh1, RideHeightFR = sp.Rh2, RideHeightRL = sp.Rh3, RideHeightRR = sp.Rh4,
                     GLat = sp.GLat, GLong = sp.GLong, GVert = sp.GVert,
                     WheelSpeedFL = sp.Ws1, WheelSpeedFR = sp.Ws2, WheelSpeedRL = sp.Ws3, WheelSpeedRR = sp.Ws4,
-                    Fuel = sp.Fuel, VirtualEnergy = sp.VE
+                    Fuel = sp.Fuel, VirtualEnergy = sp.VE,
+                    SuspFL = sp.Sp1, SuspFR = sp.Sp2, SuspRL = sp.Sp3, SuspRR = sp.Sp4,
+                    BrakeForceFL = sp.Bf1, BrakeForceFR = sp.Bf2, BrakeForceRL = sp.Bf3, BrakeForceRR = sp.Bf4,
+                    Regen = sp.Rg, Tc = sp.Tc, Gear = sp.Gr
                 }).ToList();
 
                 ComputeDistance(ptsSaved);
@@ -363,7 +370,11 @@ public partial class MainWindow : Window
                 GLat = p.GLat, GLong = p.GLong, GVert = p.GVert,
                 WheelSpeedFL = p.WheelSpeedFL, WheelSpeedFR = p.WheelSpeedFR,
                 WheelSpeedRL = p.WheelSpeedRL, WheelSpeedRR = p.WheelSpeedRR,
-                Fuel = p.Fuel, VirtualEnergy = p.VirtualEnergy
+                Fuel = p.Fuel, VirtualEnergy = p.VirtualEnergy,
+                SuspFL = p.SuspFL, SuspFR = p.SuspFR, SuspRL = p.SuspRL, SuspRR = p.SuspRR,
+                BrakeForceFL = p.BrakeForceFL, BrakeForceFR = p.BrakeForceFR,
+                BrakeForceRL = p.BrakeForceRL, BrakeForceRR = p.BrakeForceRR,
+                Regen = p.Regen, Tc = p.Tc, Gear = p.Gear
             })
             .ToList();
 

@@ -366,9 +366,9 @@ public partial class MainWindow : Window
     {
         static int N(params CheckBox[] c) => c.Count(x => x.IsChecked == true);
         static string T(string name, int n) => n > 0 ? $"{name} ({n})" : name;
-        RbSubDriver.Content   = T("Driver",   N(ChkSpeed, ChkThrottle, ChkBrake, ChkSteering, ChkRpm));
-        RbSubEnergy.Content   = T("Energy",   N(ChkSoC, ChkErs, ChkFuel, ChkVE));
-        RbSubChassis.Content  = T("Chassis",  N(ChkRideHeight, ChkRake));
+        RbSubDriver.Content   = T("Driver",   N(ChkSpeed, ChkThrottle, ChkBrake, ChkSteering, ChkRpm, ChkGear, ChkTc));
+        RbSubEnergy.Content   = T("Energy",   N(ChkSoC, ChkErs, ChkRegen, ChkFuel, ChkVE));
+        RbSubChassis.Content  = T("Chassis",  N(ChkSusp, ChkRideHeight, ChkRake));
         RbSubDynamics.Content = T("Dynamics", N(ChkGLat, ChkGLong, ChkGVert, ChkWheelSpeed));
     }
 
@@ -432,6 +432,9 @@ public partial class MainWindow : Window
                 GLat = p.GLat, GLong = p.GLong, GVert = p.GVert,
                 Ws1 = p.WheelSpeedFL, Ws2 = p.WheelSpeedFR, Ws3 = p.WheelSpeedRL, Ws4 = p.WheelSpeedRR,
                 Fuel = p.Fuel, VE = p.VirtualEnergy,
+                Sp1 = p.SuspFL, Sp2 = p.SuspFR, Sp3 = p.SuspRL, Sp4 = p.SuspRR,
+                Bf1 = p.BrakeForceFL, Bf2 = p.BrakeForceFR, Bf3 = p.BrakeForceRL, Bf4 = p.BrakeForceRR,
+                Rg = p.Regen, Tc = p.Tc, Gr = p.Gear,
             });
         }
 
@@ -474,6 +477,9 @@ public partial class MainWindow : Window
                 GLat = last.GLat, GLong = last.GLong, GVert = last.GVert,
                 Ws1 = last.WheelSpeedFL, Ws2 = last.WheelSpeedFR, Ws3 = last.WheelSpeedRL, Ws4 = last.WheelSpeedRR,
                 Fuel = last.Fuel, VE = last.VirtualEnergy,
+                Sp1 = last.SuspFL, Sp2 = last.SuspFR, Sp3 = last.SuspRL, Sp4 = last.SuspRR,
+                Bf1 = last.BrakeForceFL, Bf2 = last.BrakeForceFR, Bf3 = last.BrakeForceRL, Bf4 = last.BrakeForceRR,
+                Rg = last.Regen, Tc = last.Tc, Gr = last.Gear,
             });
 
         return result;
@@ -517,6 +523,10 @@ public partial class MainWindow : Window
         ChkRake.IsEnabled       = ChkRideHeight.IsEnabled;
         ChkGLat.IsEnabled = ChkGLong.IsEnabled = ChkGVert.IsEnabled = _reader.AvailableChannels.Contains("GForce");
         ChkWheelSpeed.IsEnabled = _reader.AvailableChannels.Contains("WheelSpeed");
+        ChkGear.IsEnabled       = _reader.AvailableChannels.Contains("Gear");
+        ChkTc.IsEnabled         = _reader.AvailableChannels.Contains("TC");
+        ChkRegen.IsEnabled      = _reader.AvailableChannels.Contains("Regen");
+        ChkSusp.IsEnabled       = _reader.AvailableChannels.Contains("Susp");
         ChkFuel.IsEnabled       = _reader.AvailableChannels.Contains("Fuel");
         ChkVE.IsEnabled         = _reader.AvailableChannels.Contains("VirtualEnergy");
         ChkStFuel.IsEnabled     = ChkFuel.IsEnabled;
@@ -534,6 +544,13 @@ public partial class MainWindow : Window
     }
 
     private void ChartCanvas_MouseLeave(object sender, MouseEventArgs e) => HideHover();
+
+    // Marcia come testo: R = retromarcia (-1), N = folle (0), altrimenti il numero
+    private static string GearText(double v)
+    {
+        int g = (int)Math.Round(v);
+        return g < 0 ? "R" : g == 0 ? "N" : g.ToString();
+    }
 
 
     private static readonly Color[] StintWheelColors =

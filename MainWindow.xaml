@@ -417,15 +417,19 @@
                         <CheckBox x:Name="ChkBrake"    Content="Brake"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkSteering" Content="Steering" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkRpm"      Content="RPM"      IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <CheckBox x:Name="ChkGear" Content="Gear" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Selected gear along the lap (R = reverse, N = neutral)."/>
+                        <CheckBox x:Name="ChkTc" Content="TC" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Traction control: high while it is intervening."/>
                         <CheckBox x:Name="ChkHideShifts" Content="Hide shift cuts" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelEnergy" Orientation="Horizontal" Visibility="Collapsed">
                         <CheckBox x:Name="ChkSoC"       Content="SoC"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkErs"       Content="ERS power"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <CheckBox x:Name="ChkRegen" Content="Regen rate" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Hybrid energy recovery rate (unit as declared in the file)."/>
                         <CheckBox x:Name="ChkFuel" Content="Fuel" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkVE"   Content="Virtual energy" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelChassis" Orientation="Horizontal" Visibility="Collapsed">
+                        <CheckBox x:Name="ChkSusp" Content="Susp. travel" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Suspension travel per wheel (mm)."/>
                         <CheckBox x:Name="ChkRideHeight" Content="Ride height" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
                         <CheckBox x:Name="ChkRhAxles"    Content="Axles"       IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Ride height as front/rear axle average (2 traces) instead of 4 wheels."/>
                         <CheckBox x:Name="ChkRake"       Content="Rake"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Rake lane: rear axle ride height minus front axle (positive = nose down)."/>
