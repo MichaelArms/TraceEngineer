@@ -276,6 +276,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UpdateSubTabBadges();   // contatori iniziali nei titoli dei sotto-tab
         RefreshSavedList();
     }
 
@@ -352,6 +353,28 @@ public partial class MainWindow : Window
         ChkRhAxles.IsEnabled  = rhAvail && ChkRideHeight.IsChecked == true;
         ChkRhSmooth.IsEnabled = rhAvail && (ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true);
         ChkHideShifts.IsEnabled = ChkThrottle.IsChecked == true || ChkBrake.IsChecked == true;
+        UpdateSubTabBadges();
+    }
+
+    // Mostra nei titoli dei sotto-tab quante corsie sono attive (anche in gruppi non visibili).
+    // I modificatori (Axles, Smooth, Hide shift cuts) non contano come corsie.
+    private void UpdateSubTabBadges()
+    {
+        static int N(params CheckBox[] c) => c.Count(x => x.IsChecked == true);
+        static string T(string name, int n) => n > 0 ? $"{name} ({n})" : name;
+        RbSubDriver.Content   = T("Driver",   N(ChkSpeed, ChkThrottle, ChkBrake, ChkSteering, ChkRpm));
+        RbSubEnergy.Content   = T("Energy",   N(ChkSoC, ChkErs, ChkFuel, ChkVE));
+        RbSubChassis.Content  = T("Chassis",  N(ChkRideHeight, ChkRake));
+        RbSubDynamics.Content = T("Dynamics", N(ChkGLat, ChkGLong, ChkGVert, ChkWheelSpeed));
+    }
+
+    // Cambio di sotto-tab: mostra solo il pannello di caselle del gruppo scelto.
+    private void SubTab_Click(object sender, RoutedEventArgs e)
+    {
+        PanelDriver.Visibility   = RbSubDriver.IsChecked == true   ? Visibility.Visible : Visibility.Collapsed;
+        PanelEnergy.Visibility   = RbSubEnergy.IsChecked == true   ? Visibility.Visible : Visibility.Collapsed;
+        PanelChassis.Visibility  = RbSubChassis.IsChecked == true  ? Visibility.Visible : Visibility.Collapsed;
+        PanelDynamics.Visibility = RbSubDynamics.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
     private void ChartCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyComparisonState();
    
