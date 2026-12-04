@@ -278,7 +278,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        UpdateSubTabBadges();   // contatori iniziali nei titoli dei sotto-tab
+        UpdateModifierOptions();   // stato iniziale dei modificatori (nascosti finché non servono) e contatori dei sotto-tab
         UpdateStintSubTabBadges();
         RefreshSavedList();
     }
@@ -348,14 +348,15 @@ public partial class MainWindow : Window
         ApplyComparisonState();
     }
 
-    // I modificatori (Axles, Smooth, Hide shift cuts) hanno senso solo con le corsie a cui si applicano:
-    // restano disabilitati (grigi) se nessuna di quelle corsie è selezionata o se il canale manca nel file.
+    // I modificatori (Axles, Smooth, Hide shift cuts) compaiono solo quando c'è una corsia a cui si applicano:
+    // Axles con Ride height, Smooth con Ride height o Rake, Hide shift cuts con Throttle o Brake.
     private void UpdateModifierOptions()
     {
         bool rhAvail = _reader.AvailableChannels.Contains("RideHeight");
-        ChkRhAxles.IsEnabled  = rhAvail && ChkRideHeight.IsChecked == true;
-        ChkRhSmooth.IsEnabled = rhAvail && (ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true);
-        ChkHideShifts.IsEnabled = ChkThrottle.IsChecked == true || ChkBrake.IsChecked == true;
+        static Visibility V(bool show) => show ? Visibility.Visible : Visibility.Collapsed;
+        ChkRhAxles.Visibility    = V(rhAvail && ChkRideHeight.IsChecked == true);
+        ChkRhSmooth.Visibility   = V(rhAvail && (ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true));
+        ChkHideShifts.Visibility = V(ChkThrottle.IsChecked == true || ChkBrake.IsChecked == true);
         UpdateSubTabBadges();
     }
 
