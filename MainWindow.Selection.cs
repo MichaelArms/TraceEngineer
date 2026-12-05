@@ -503,6 +503,10 @@ public partial class MainWindow : Window
         var visible = _savedLaps
             .Where(x => string.IsNullOrWhiteSpace(_currentTrackName)
                         || SavedLapStore.SameTrack(_currentTrackName, x.Lap.TrackName))
+            // Dal più veloce al più lento; i giri senza tempo valido in fondo, a parità prima il più recente
+            .OrderBy(x => x.Lap.LapTimeSeconds <= 0)
+            .ThenBy(x => x.Lap.LapTimeSeconds)
+            .ThenByDescending(x => x.Lap.LapDateIso)
             .Select(x => new SavedLapListItem
             {
                 FilePath = x.Path,
