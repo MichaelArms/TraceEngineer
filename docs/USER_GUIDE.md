@@ -146,7 +146,7 @@ cursor label and in the hover probe.
 2. Click **Save selected lap**.
 3. Confirm/edit track, car, class, date and notes, then click **Save**.
 4. The lap is stored as JSON in `%APPDATA%/TraceEngineer/SavedLaps/` and appears
-   in the **Saved laps** list, filtered to the current track. All channels
+   in the **Saved laps** list, filtered to the current track and sorted from fastest to slowest. All channels
    (including hybrid, tyre, brake and ride height data) are preserved in the saved file.
    Laps saved with an earlier version lack the channels added since (ride height,
    G-force, wheel speed, fuel, virtual energy, tyre rim/zone temperatures, suspension travel,

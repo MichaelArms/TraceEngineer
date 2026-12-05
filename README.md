@@ -108,7 +108,7 @@ computation.
 ### Reference lap library
 - Save reference laps to a local JSON library with track / car / class / date
   metadata
-- Saved-laps list automatically filtered to the current track
+- Saved-laps list automatically filtered to the current track and sorted from fastest to slowest
 - Delete saved laps you no longer need
 - Saved laps are stored in `%APPDATA%\TraceEngineer\SavedLaps` and are
   **automatically migrated** from the previous location on first launch
