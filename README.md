@@ -42,7 +42,8 @@ computation.
 - **Track map**: GPS-based track reconstruction in the top-right corner (fixed-size box, circuit scaled to fill it) with
   colored dots (one per compared lap) that move along the track in sync with
   the cursor. Automatic detection of GPS tables (lat/lon or multi-axis).
-  Fallback to session lap profile when comparing saved laps (no GPS available)
+  Each circuit's map is stored in `%APPDATA%\TraceEngineer\TrackMaps`, so it is also
+  shown when you analyse saved laps without loading a session
 - **Hover probe**: move the mouse over any trace to read the exact value
   at that point, with a snapping dot and overlay showing lap/wheel/channel
 - Peak-preserving downsampling (min/max bucketing): brake spikes and rev

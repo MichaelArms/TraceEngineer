@@ -114,7 +114,7 @@ When a session with GPS data is loaded, a track map appears in the top-right cor
 
 The app automatically detects GPS tables in the DuckDB file. For Le Mans Ultimate, it reads `GPS Latitude` and `GPS Longitude` tables and applies a `cos(latitude)` correction to make X/Y proportional to metres.
 
-The track profile is built from the longest complete lap in the session (excluding out-laps and pit laps). When comparing saved laps (which don't have GPS), the app uses the session lap profile as a fallback and positions the dots based on distance fraction.
+The track profile is built from the longest complete lap in the session (excluding out-laps and pit laps). Saved laps don't contain GPS data, so the map of each circuit is stored the first time a session on that track is loaded, in `%APPDATA%\TraceEngineer\TrackMaps` (one small file per circuit). When you select saved laps without loading a session, the app uses the stored map of their circuit and positions the dots based on distance fraction. A stored map is replaced only when a later session gives a longer lap (by more than 0.5%); if no map has been stored yet for a circuit, load one session on it once.
 
 ### Use cases
 

@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;       // Polyline, Ellipse per la mappa
 using TraceEngineer.Models;
+using TraceEngineer.Services;
 
 namespace TraceEngineer;
 
@@ -55,10 +56,43 @@ public partial class MainWindow : Window
         RefreshTrackMap();
     }
 
+    // Senza una mappa della sessione corrente, usa quella archiviata per il circuito dei giri selezionati
+    // (permette di vedere la mappa analizzando giri salvati senza caricare una sessione).
+    private void EnsureStoredTrackMap()
+    {
+        string track = CurrentRefTrack();
+
+        if (_mapStoreTrack != null)
+        {
+            // La mappa attuale viene dall'archivio: vale solo per quel circuito
+            if (SavedLapStore.SameTrack(track, _mapStoreTrack)) return;
+            _mapRawSampled = null; _mapProfile = null; _mapStoreTrack = null; _mapHasGps = false;
+        }
+        else if (_mapRawSampled != null) return;   // c'è già la mappa della sessione
+
+        if (string.IsNullOrWhiteSpace(track)) return;
+        var d = _mapStore.Load(track);
+        if (d == null) return;
+
+        var raw = d.Xs.Zip(d.Ys, (x, y) => (X: x, Y: y)).ToList();
+        double minX = raw.Min(p => p.X), maxX = raw.Max(p => p.X);
+        double minY = raw.Min(p => p.Y), maxY = raw.Max(p => p.Y);
+        if (maxX - minX <= 1e-9 || maxY - minY <= 1e-9) return;
+
+        _mapRawSampled = raw;
+        _mapRawMinX = minX; _mapRawMaxX = maxX; _mapRawMinY = minY; _mapRawMaxY = maxY;
+        _mapStoreTrack = track;
+        if (_trackLengthMeters <= 0) _trackLengthMeters = d.LengthMeters;
+        _mapProfW = _mapProfH = 0;   // forza la proiezione sul riquadro
+        _mapProfile = null;
+        RebuildMapProfile();
+    }
+
     private void RefreshTrackMap()
     {
         if (_activeTab == "stint")
-        { TrackMapBorder.Visibility = Visibility.Hidden; return; }        
+        { TrackMapBorder.Visibility = Visibility.Hidden; return; }
+        EnsureStoredTrackMap();
         TrackMapCanvas.Children.Clear();
         _mapDots.Clear();
         RebuildMapProfile();
