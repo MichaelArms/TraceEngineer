@@ -106,6 +106,7 @@ public partial class MainWindow : Window
             _sessionMapRaw = null;
             _mapProfile = null;
             _mapRawSampled = null;
+            _mapStoreTrack = null;
 
             // 1. Trova il giro con la distanza massima (il giro "buono" più completo, esclude in/out-lap)
             var bestLapInfo = _lapInfos.OrderByDescending(l => l.Distance).FirstOrDefault();
@@ -162,6 +163,10 @@ public partial class MainWindow : Window
             if (meta is null) meta = new Dictionary<string, string>();
             _currentTrackName = DetectTrackName(meta, filePath);
             _currentSessionDate = DetectDate(meta, filePath);
+
+            // Archivia la mappa del circuito (se manca o questa è più completa): servirà per i giri salvati senza sessione
+            if (_mapRawSampled != null)
+                _mapStore.SaveIfBetter(_currentTrackName, _trackLengthMeters, _mapRawSampled);
 
             TrackRefText.Text = _currentTrackName != ""
                 ? $"Reference track: {_currentTrackName}"

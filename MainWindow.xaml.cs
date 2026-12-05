@@ -42,6 +42,8 @@ public partial class MainWindow : Window
     private bool _mapHasGps;
     private List<Ellipse> _mapDots = new();
     private List<TelemetryPoint>? _sessionMapRaw;
+    private readonly TrackMapStore _mapStore = new();
+    private string? _mapStoreTrack;   // se non nullo, la mappa attuale viene dall'archivio (valida solo per questo circuito)
     private List<(double X, double Y)>? _mapRawSampled;   // Punti GPS campionati (coordinate grezze)
     private double _mapProfW, _mapProfH;                   // Dimensioni del riquadro usate per l'ultima proiezione
     private List<Point>? _mapProfile;   // Profilo già proiettato su canvas
