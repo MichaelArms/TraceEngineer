@@ -50,6 +50,11 @@ computation.
 
 ### Telemetry channels
 
+Units are read from the file's channel registry (`channelsList`) when available and
+otherwise deduced from the values (e.g. ride height in metres, G-force in m/s²); every
+decision is written to the log (see [Diagnostics](#diagnostics)). Channels sampled at a
+lower rate than the master clock are aligned to it with linear interpolation.
+
 **Standard channels:**
 - Speed (km/h)
 - Throttle (%)
@@ -115,18 +120,35 @@ computation.
 
 ## Stint Analysis (Stint tab)
 ![Stint analysis with multiple metrics](docs/gifs/stint-tab.gif)
-The Stint tab provides a lap-by-lap view of the entire session, ideal for analyzing degradation, fuel consumption, and strategy.
+Lap-by-lap view of the entire session, ideal for analyzing degradation, fuel consumption and strategy.
+- One lane per metric, with the checkboxes grouped in sub-tabs like in the Car tab:
+  **Driver** (Lap time, Speed), **Energy** (SoC, Fuel used, Virtual energy used),
+  **Tyres** (temp, pressure, wear), **Brakes** (temp, wear)
+- Fuel and virtual energy are shown as consumption per lap (refuelling and refills are ignored)
+- **Trim session** drops the first and last lap (out-lap / in-lap) when the session has more than 3 laps
+- Hover over a point to read the exact value for that lap
 
-### Export
-- **Export Session (CSV)**: exports the entire session with 70 columns
-- Correct column alignment (Lap, Time, Speed, Throttle, Brake, Steering, RPM, SoC, ERS, then all tyre/brake data grouped by metric)
+## Export
+- **Export Session (CSV)**: the entire session with 70 columns: lap and time, driver inputs
+  (speed, throttle, brake, steering, RPM, gear, traction control), hybrid (SoC, ERS, regen rate),
+  all per-wheel tyre and brake data (including brake force), suspension travel, ride height, rake,
+  G-force, wheel speed, fuel and virtual energy. The full column list is in the
+  [User guide](docs/USER_GUIDE.md)
 - Semicolon-separated for Excel compatibility in European locales
 - UTF-8 encoding with proper formatting (0.## for most values, 0.#### for time/steering)
 
-### UI polish
+## UI polish
+- Channel checkboxes grouped in small sub-tabs with an active-lane counter; option
+  checkboxes (Axles, Smooth, Hide shift cuts) appear only when they apply
+- Fixed-height header, so the layout never jumps between tabs
 - Thin (6px) scrollbars that appear on hover over lap lists, invisible at rest for a cleaner UI
 - Custom dark theme matching the app's palette
-- Stint metrics use checkbox selection instead of dropdown for faster toggling
+
+## Diagnostics
+TraceEngineer writes a small log file to `%APPDATA%\TraceEngineer\TraceEngineer.log`
+(rotated at 512 KB). It records which optional channels were found, the units that were
+read from the file or deduced from the values, and any read error. If a lane looks
+wrong, attach this file when reporting an issue.
 
 ## Typical workflows
 
@@ -147,9 +169,20 @@ both to see where each prototype is stronger. Use the
 Tyres tab to compare thermal management and the Car tab (SoC/ERS) to compare
 deployment strategy.
 
-**Energy management (Hypercar):** enable SoC and ERS power in the Car tab to
-see where you deploy (positive ERS, SoC dropping) and where you regen
-(negative ERS, SoC rising). Compare laps to optimize deployment strategy.
+**Energy management (Hypercar):** in the Car tab, open the **Energy** sub-tab and
+enable SoC, ERS power and Regen rate to see where you deploy (positive ERS, SoC dropping)
+and where you regen (negative ERS, SoC rising). Compare laps to optimize deployment strategy.
+
+**Traction and braking:** in the Car tab enable **Wheel speed** next to **Speed** (Dynamics
+sub-tab): a driven wheel faster than the ground speed is wheelspin, a wheel slower than it
+under braking is a lock-up. Add **TC** (Driver sub-tab) to see where the traction control
+steps in, shown as shaded bands, and **Brake force** in the Brakes tab to compare braking
+effort per wheel.
+
+**Check the car platform:** in the **Chassis** sub-tab combine **Ride height** (try **Axles**
+for a cleaner front/rear view), **Rake** and **Susp. travel** to see how the car pitches under
+braking and acceleration and where the floor gets close to the ground. Compare two laps to
+see the effect of a setup change.
 
 **Analyse a stint (Stint tab):** load a session, switch to Stint tab, enable "Tyre temp" and "Tyre pressure" to see how temperatures and pressures evolve lap-by-lap. Use "Trim session" to drop the first and last lap (out-lap / in-lap). Hover over any point to read exact values for that lap.
 
