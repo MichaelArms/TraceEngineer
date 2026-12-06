@@ -232,8 +232,7 @@ public partial class MainWindow : Window
         double lo = _xLo + (a - LeftPad) / _plotW * _xSpan;
         double hi = _xLo + (b - LeftPad) / _plotW * _xSpan;
         if (hi - lo < 5) return;
-        _viewLo = lo; _viewHi = hi;
-        RedrawAfterZoom();
+        SetZoom(lo, hi);
     }
 
     private void ChartCanvas_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
@@ -245,7 +244,19 @@ public partial class MainWindow : Window
     private void ResetZoom()
     {
         if (_viewHi <= _viewLo) return;
-        _viewLo = _viewHi = 0;
+        SetZoom(0, 0);
+    }
+
+    // Cambia la finestra di zoom (lo = hi = 0: vista intera) lasciando il cursore
+    // sulla stessa posizione in metri; se cade fuori dalla nuova finestra va sul bordo.
+    private void SetZoom(double lo, double hi)
+    {
+        double cursorM = _xLo + CursorSlider.Value / 1000.0 * _xSpan;
+        double newLo = hi > lo ? lo : 0;
+        double newSpan = hi > lo ? hi - lo : _xFull;
+        _viewLo = lo; _viewHi = hi;
+        if (newSpan > 0)
+            CursorSlider.Value = Math.Clamp((cursorM - newLo) / newSpan, 0, 1) * 1000.0;
         RedrawAfterZoom();
     }
 

@@ -679,15 +679,18 @@ public partial class MainWindow : Window
         }
 
 
-        // Nota di zoom attivo (in basso a destra, riga della legenda)
-        if (xSpan < xMax - 1)
-        {
-            var zn = Label($"Zoom {xLo:F0}–{xHi:F0} m   ·   double-click or right-click to reset",
-                           10, Color.FromRgb(255, 205, 60));
-            Canvas.SetLeft(zn, LeftPad + plotW - 360);
-            Canvas.SetTop(zn, TopPad + plotH + 26);
-            ChartCanvas.Children.Add(zn);
-        }
+        // Suggerimento zoom (in basso a destra, riga della legenda): sempre visibile,
+        // in giallo con l'intervallo quando lo zoom è attivo
+        bool zoomOn = xSpan < xMax - 1;
+        var zn = Label(zoomOn
+                ? $"Zoom {xLo:F0}–{xHi:F0} m  ·  double-click or right-click to reset"
+                : "Drag on the chart to zoom into a range",
+            10, zoomOn ? Color.FromRgb(255, 205, 60) : Color.FromRgb(140, 140, 145));
+        zn.Width = 380;
+        zn.TextAlignment = TextAlignment.Right;
+        Canvas.SetLeft(zn, LeftPad + plotW - 380);
+        Canvas.SetTop(zn, TopPad + plotH + 26);
+        ChartCanvas.Children.Add(zn);
 
         // ---- CURSORE VERTICALE ----
         _plotW = plotW;
