@@ -102,7 +102,10 @@ selected section fills the whole width:
 - The part of the circuit contained in the zoom is **highlighted in yellow** on the
   track map
 - You can zoom again inside a zoom. **Double-click** or **right-click** on the chart
-  to go back to the full lap; a note at the bottom right shows the visible range
+  to go back to the full lap. A hint at the bottom right of the chart always explains
+  how to zoom (and how to reset, with the visible range, while zoomed)
+- The cursor keeps its position in metres when you enter or leave a zoom (it moves to
+  the nearest edge if it falls outside the zoomed range)
 - The cursor slider, the cursor label and the hover probe work on the zoomed range
 - Zoom is available on the Car, Tyres and Brakes tabs (not on Stint) and is reset when
   you select laps of a different length
