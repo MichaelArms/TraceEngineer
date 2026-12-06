@@ -172,7 +172,7 @@ public partial class MainWindow : Window
             {
                 var poly = new Polyline
                 {
-                    Points = BuildTrace(entries[gi].Points, selX, Carcass(wi), 0, xSpan, aMin, aSpan, plotW, aH, 6000),
+                    Points = BuildTrace(entries[gi].Points, selX, Carcass(wi), _xLo, xSpan, aMin, aSpan, plotW, aH, 6000),
                     Stroke = new SolidColorBrush(LapColors[gi]),
                     StrokeThickness = 1.2,
                     RenderTransform = new TranslateTransform(LeftPad, aTop)
@@ -186,7 +186,7 @@ public partial class MainWindow : Window
             {
                 var poly = new Polyline
                 {
-                    Points = BuildTrace(entries[0].Points, selX, s.S, 0, xSpan, aMin, aSpan, plotW, aH, 6000),
+                    Points = BuildTrace(entries[0].Points, selX, s.S, _xLo, xSpan, aMin, aSpan, plotW, aH, 6000),
                     Stroke = new SolidColorBrush(s.C),
                     StrokeThickness = s.Th,
                     StrokeDashArray = s.Dash ? new DoubleCollection { 4, 3 } : null,
@@ -231,7 +231,7 @@ public partial class MainWindow : Window
             var colW = compareMode ? LapColors[gi] : Color.FromRgb(255, 77, 210);
             var polyP = new Polyline
             {
-                Points = BuildTrace(entries[gi].Points, selX, Press(wi), 0, xSpan, pMin, pSpan, plotW, bH, 6000),
+                Points = BuildTrace(entries[gi].Points, selX, Press(wi), _xLo, xSpan, pMin, pSpan, plotW, bH, 6000),
                 Stroke = new SolidColorBrush(colP),
                 StrokeThickness = 1.1,
                 RenderTransform = new TranslateTransform(LeftPad, bTop)
@@ -240,7 +240,7 @@ public partial class MainWindow : Window
 
             var polyW = new Polyline
             {
-                Points = BuildTrace(entries[gi].Points, selX, TWear(wi), 0, xSpan, wMin, wSpan, plotW, bH, 6000),
+                Points = BuildTrace(entries[gi].Points, selX, TWear(wi), _xLo, xSpan, wMin, wSpan, plotW, bH, 6000),
                 Stroke = new SolidColorBrush(colW),
                 StrokeThickness = 1.0,
                 StrokeDashArray = new DoubleCollection { 4, 3 },

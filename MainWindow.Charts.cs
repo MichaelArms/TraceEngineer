@@ -231,7 +231,18 @@ public partial class MainWindow : Window
             double last = selX(e.Points[^1]);
             if (last > xMax) xMax = last;
         }
-        double xSpan = Math.Max(1e-6, xMax);
+        // Zoom: intervallo visibile scelto dall'utente (m). Se cambia la lunghezza dei giri
+        // (altra sessione / altro circuito) lo zoom si azzera.
+        if (Math.Abs(xMax - _xFull) > 0.05 * Math.Max(xMax, 1)) { _viewLo = _viewHi = 0; }
+        _xFull = xMax;
+        double xLo = 0, xHi = xMax;
+        if (_viewHi - _viewLo > 5 && _viewLo < xMax)
+        {
+            xLo = Math.Max(0, _viewLo);
+            xHi = Math.Min(xMax, _viewHi);
+        }
+        double xSpan = Math.Max(1e-6, xHi - xLo);
+        _xLo = xLo;
 
         // ---- Sfondo corsie ----
         for (int i = 0; i < totalLanes; i++)
@@ -261,8 +272,8 @@ public partial class MainWindow : Window
             };
             ChartCanvas.Children.Add(grid);
 
-            double xVal = xSpan * s / 10.0;
-            string lab = $"{xVal:F0} m";
+            double xVal = xLo + xSpan * s / 10.0;
+            string lab = xSpan < 300 ? $"{xVal:F1} m" : $"{xVal:F0} m";
             var labEl = Label(lab, 10, "#FFFFFF");
             Canvas.SetLeft(labEl, x - 20);
             Canvas.SetTop(labEl, TopPad + plotH + 6);
@@ -308,9 +319,10 @@ public partial class MainWindow : Window
             {
                 foreach (var (startDist, endDist, sectorDelta, speedDiff) in microsectors)
                 {
-                    double cx1 = LeftPad + (startDist / xSpan) * plotW;
-                    double cx2 = LeftPad + (endDist / xSpan) * plotW;
+                    double cx1 = Math.Max(LeftPad, LeftPad + ((startDist - xLo) / xSpan) * plotW);
+                    double cx2 = Math.Min(LeftPad + plotW, LeftPad + ((endDist - xLo) / xSpan) * plotW);
                     double width = cx2 - cx1;
+                    if (width <= 0) continue;   // fuori dalla finestra di zoom
                     
                     if (Math.Abs(sectorDelta) < 0.01) continue;
                     
@@ -345,7 +357,7 @@ public partial class MainWindow : Window
             // traccia delta
             var poly = new Polyline
             {
-                Points = BuildTraceXY(deltaData, 0, xSpan, dMin, dSpan, plotW, traceH, 2000),
+                Points = BuildTraceXY(deltaData, xLo, xSpan, dMin, dSpan, plotW, traceH, 2000),
                 Stroke = new SolidColorBrush(Color.FromRgb(255, 77, 210)),
                 StrokeThickness = 1.1,
                 RenderTransform = new TranslateTransform(LeftPad, traceTop)
@@ -430,9 +442,10 @@ public partial class MainWindow : Window
                 foreach (var (startDist, endDist, sectorDelta, speedDiff) in microsectors)
                 {
                     // Coordinate canvas
-                    double cx1 = LeftPad + (startDist / xSpan) * plotW;
-                    double cx2 = LeftPad + (endDist / xSpan) * plotW;
+                    double cx1 = Math.Max(LeftPad, LeftPad + ((startDist - xLo) / xSpan) * plotW);
+                    double cx2 = Math.Min(LeftPad + plotW, LeftPad + ((endDist - xLo) / xSpan) * plotW);
                     double width = cx2 - cx1;
+                    if (width <= 0) continue;   // fuori dalla finestra di zoom
                     
                     // Ignora settori con delta trascurabile
                     if (Math.Abs(sectorDelta) < 0.01) continue;
@@ -490,13 +503,15 @@ public partial class MainWindow : Window
                         {
                             stOn = false;
                             double stEnd = selX(stPts[stK - 1]);
+                            if (stEnd < xLo || stRun > xHi) continue;   // fuori dalla finestra di zoom
+                            double stA = Math.Max(stRun, xLo), stB = Math.Min(stEnd, xHi);
                             var stRect = new Rectangle
                             {
-                                Width = Math.Max(1.5, (stEnd - stRun) / xSpan * plotW),
+                                Width = Math.Max(1.5, (stB - stA) / xSpan * plotW),
                                 Height = Math.Max(1, stStripH - (stN > 1 ? 1 : 0)),
                                 Fill = stBrush
                             };
-                            Canvas.SetLeft(stRect, LeftPad + stRun / xSpan * plotW);
+                            Canvas.SetLeft(stRect, LeftPad + (stA - xLo) / xSpan * plotW);
                             Canvas.SetTop(stRect, traceTop + stG * stStripH);
                             ChartCanvas.Children.Add(stRect);
                         }
@@ -520,7 +535,7 @@ public partial class MainWindow : Window
 
                         var poly = new Polyline
                         {
-                            Points = BuildTrace(entry.Points, selX, ws.Sel, 0, xSpan, vMin, vSpan, plotW, traceH, buckets),
+                            Points = BuildTrace(entry.Points, selX, ws.Sel, xLo, xSpan, vMin, vSpan, plotW, traceH, buckets),
                             Stroke = brush,
                             StrokeThickness = 1.0,
                             RenderTransform = new TranslateTransform(LeftPad, traceTop)
@@ -546,7 +561,7 @@ public partial class MainWindow : Window
                     int buckets = entry.Points.Count <= 15000 ? entry.Points.Count : 6000;
                     var poly = new Polyline
                     {
-                        Points = BuildTrace(entry.Points, selX, lane.Sel, 0, xSpan, vMin, vSpan, plotW, traceH, buckets),
+                        Points = BuildTrace(entry.Points, selX, lane.Sel, xLo, xSpan, vMin, vSpan, plotW, traceH, buckets),
                         Stroke = new SolidColorBrush(baseCol),
                         StrokeThickness = 1.0,
                         RenderTransform = new TranslateTransform(LeftPad, traceTop)
@@ -664,6 +679,16 @@ public partial class MainWindow : Window
         }
 
 
+        // Nota di zoom attivo (in basso a destra, riga della legenda)
+        if (xSpan < xMax - 1)
+        {
+            var zn = Label($"Zoom {xLo:F0}–{xHi:F0} m   ·   double-click or right-click to reset",
+                           10, Color.FromRgb(255, 205, 60));
+            Canvas.SetLeft(zn, LeftPad + plotW - 360);
+            Canvas.SetTop(zn, TopPad + plotH + 26);
+            ChartCanvas.Children.Add(zn);
+        }
+
         // ---- CURSORE VERTICALE ----
         _plotW = plotW;
         _plotH = plotH;
@@ -692,6 +717,22 @@ public partial class MainWindow : Window
     }
 
 
+    // Indici [first, last] dei punti con X nella finestra [lo, hi], più un punto per lato
+    // (così la linea arriva fino al bordo). X crescente: ricerca binaria.
+    private static void VisibleRange(int count, Func<int, double> x, double lo, double hi,
+                                     out int first, out int last)
+    {
+        first = 0; last = count - 1;
+        if (count < 3) return;
+        int a = 0, b = count - 1;
+        while (a < b) { int m = (a + b) / 2; if (x(m) < lo) a = m + 1; else b = m; }
+        first = Math.Max(0, a - 1);
+        a = 0; b = count - 1;
+        while (a < b) { int m = (a + b + 1) / 2; if (x(m) > hi) b = m - 1; else a = m; }
+        last = Math.Min(count - 1, a + 1);
+        if (last < first) last = first;
+    }
+
     private PointCollection BuildTrace(
         List<TelemetryPoint> points,
         Func<TelemetryPoint, double> selX,
@@ -701,25 +742,27 @@ public partial class MainWindow : Window
         double width, double height,
         int buckets)
     {
-        int n = points.Count;
+        // Solo i punti visibili nella finestra di zoom: con lo zoom il dettaglio aumenta
+        VisibleRange(points.Count, vi => selX(points[vi]), xMin, xMin + xSpan, out int first, out int last);
+        int n = last - first + 1;
         var pc = new PointCollection(Math.Min(n, buckets * 2) + 4);
 
-        double MapX(double x) => (x - xMin) / xSpan * width;
+        double MapX(double x) => Math.Clamp((x - xMin) / xSpan * width, 0, width);
         double MapY(double v) => height - ((v - vMin) / vSpan) * height;
 
         if (n <= buckets)
         {
-            foreach (var p in points)
-                pc.Add(new Point(MapX(selX(p)), MapY(selY(p))));
+            for (int pi = first; pi <= last; pi++)
+                pc.Add(new Point(MapX(selX(points[pi])), MapY(selY(points[pi]))));
             return pc;
         }
 
         double step = (double)n / buckets;
         for (int b = 0; b < buckets; b++)
         {
-            int i0 = (int)(b * step);
-            int i1 = (int)((b + 1) * step);
-            if (i1 > n) i1 = n;
+            int i0 = first + (int)(b * step);
+            int i1 = first + (int)((b + 1) * step);
+            if (i1 > last + 1) i1 = last + 1;
             if (i1 <= i0) continue;
 
             int iLo = i0, iHi = i0;
@@ -754,25 +797,26 @@ public partial class MainWindow : Window
         double width, double height,
         int buckets)
     {
-        int n = data.Count;
+        VisibleRange(data.Count, vi => data[vi].X, xMin, xMin + xSpan, out int first, out int last);
+        int n = last - first + 1;
         var pc = new PointCollection(Math.Min(n, buckets * 2) + 4);
 
-        double MapX(double x) => (x - xMin) / xSpan * width;
+        double MapX(double x) => Math.Clamp((x - xMin) / xSpan * width, 0, width);
         double MapY(double y) => height - ((y - yMin) / ySpan) * height;
 
         if (n <= buckets)
         {
-            foreach (var p in data)
-                pc.Add(new Point(MapX(p.X), MapY(p.Y)));
+            for (int pi = first; pi <= last; pi++)
+                pc.Add(new Point(MapX(data[pi].X), MapY(data[pi].Y)));
             return pc;
         }
 
         double step = (double)n / buckets;
         for (int b = 0; b < buckets; b++)
         {
-            int i0 = (int)(b * step);
-            int i1 = (int)((b + 1) * step);
-            if (i1 > n) i1 = n;
+            int i0 = first + (int)(b * step);
+            int i1 = first + (int)((b + 1) * step);
+            if (i1 > last + 1) i1 = last + 1;
             if (i1 <= i0) continue;
 
             int iLo = i0, iHi = i0;

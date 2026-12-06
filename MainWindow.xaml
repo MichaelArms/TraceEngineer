@@ -624,6 +624,9 @@
                     <Canvas Grid.Row="0" x:Name="ChartCanvas" Background="#1E1E20" ClipToBounds="True"
                         SizeChanged="ChartCanvas_SizeChanged"
                         MouseMove="ChartCanvas_MouseMove"
+                        MouseLeftButtonDown="ChartCanvas_MouseLeftButtonDown"
+                        MouseLeftButtonUp="ChartCanvas_MouseLeftButtonUp"
+                        MouseRightButtonUp="ChartCanvas_MouseRightButtonUp"
                         MouseLeave="ChartCanvas_MouseLeave"/>
 
                     <Ellipse Grid.Row="0" x:Name="HoverDot" Width="7" Height="7"

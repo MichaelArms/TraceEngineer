@@ -44,6 +44,9 @@ computation.
   the cursor. Automatic detection of GPS tables (lat/lon or multi-axis).
   Each circuit's map is stored in `%APPDATA%\TraceEngineer\TrackMaps`, so it is also
   shown when you analyse saved laps without loading a session
+- **X-axis zoom**: drag on the chart to select a range and zoom into it; the
+  selected section is highlighted on the track map (double-click or right-click
+  to reset)
 - **Hover probe**: move the mouse over any trace to read the exact value
   at that point, with a snapping dot and overlay showing lap/wheel/channel
 - Peak-preserving downsampling (min/max bucketing): brake spikes and rev
