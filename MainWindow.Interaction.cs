@@ -19,7 +19,12 @@ public partial class MainWindow : Window
         {
             HandleStintProbe(e.GetPosition(ChartCanvas));
             return;
-        }        
+        }
+        if (_zoomDrag)
+        {
+            UpdateZoomSelection(e.GetPosition(ChartCanvas).X);
+            return;
+        }
         if ((_hoverLanes.Count == 0 && _hoverCompound.Count == 0) || _hoverEntries.Count == 0 || _plotW <= 0)
         { HideHover(); return; }
 
@@ -42,7 +47,7 @@ public partial class MainWindow : Window
 
             double cfrac = (pos.X - LeftPad) / _plotW;
             if (cfrac < 0 || cfrac > 1) { HideHover(); return; }
-            double cxVal = cfrac * _xSpan;
+            double cxVal = _xLo + cfrac * _xSpan;
 
             int wi = hc.WheelIndex;
             double cDist = double.MaxValue;
@@ -56,7 +61,7 @@ public partial class MainWindow : Window
                 int idx = IndexAtX(entry.Points, _hoverSelX, cxVal);
                 if (idx < 0) continue;
                 var p = entry.Points[idx];
-                double px = LeftPad + (_hoverSelX(p) / _xSpan) * _plotW;
+                double px = LeftPad + ((_hoverSelX(p) - _xLo) / _xSpan) * _plotW;
 
                 var candidates = new List<(string N, Func<TelemetryPoint, double> S, Color C)>();
                 if (inA)
@@ -105,13 +110,13 @@ public partial class MainWindow : Window
 
         double frac = (pos.X - LeftPad) / _plotW;
         if (frac < 0 || frac > 1) { HideHover(); return; }
-        double xVal = frac * _xSpan;
+        double xVal = _xLo + frac * _xSpan;
 
         if (hi.IsDelta && hi.Delta != null && hi.Delta.Count > 1)
         {
             int di = IndexAtDeltaX(hi.Delta, xVal);
             var (dx, dy) = hi.Delta[di];
-            double px = LeftPad + (dx / _xSpan) * _plotW;
+            double px = LeftPad + ((dx - _xLo) / _xSpan) * _plotW;
             double py = hi.TraceTop + hi.TraceH - ((dy - hi.VMin) / hi.VSpan) * hi.TraceH;
             if (Math.Abs(py - pos.Y) > 12) { HideHover(); return; }
 
@@ -133,7 +138,7 @@ public partial class MainWindow : Window
             int idx = IndexAtX(entry.Points, _hoverSelX, xVal);
             if (idx < 0) continue;
             var p = entry.Points[idx];
-            double px = LeftPad + (_hoverSelX(p) / _xSpan) * _plotW;
+            double px = LeftPad + ((_hoverSelX(p) - _xLo) / _xSpan) * _plotW;
 
             int seriesCount = hi.Lane.Wheel != null ? hi.Lane.Wheel.Count : 1;
             for (int w = 0; w < seriesCount; w++)
@@ -170,6 +175,86 @@ public partial class MainWindow : Window
     }
 
 
+    // ---- Zoom sull'asse X: trascina sul grafico per scegliere l'intervallo ----
+    private double _xLo, _xFull;            // inizio della finestra visibile e lunghezza completa (m)
+    private double _viewLo, _viewHi;        // zoom richiesto (m); _viewHi <= _viewLo = nessuno zoom
+    private bool _zoomDrag;
+    private double _zoomX0, _zoomX1;        // estremi della selezione (px sul canvas)
+    private Rectangle? _zoomSelRect;
+
+    private double ClampPlotX(double x) => Math.Clamp(x, LeftPad, LeftPad + _plotW);
+
+    private void ChartCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_activeTab == "stint" || _plotW <= 0 || _hoverEntries.Count == 0) return;
+        var pos = e.GetPosition(ChartCanvas);
+
+        if (e.ClickCount == 2) { ResetZoom(); return; }
+        if (pos.X < LeftPad || pos.X > LeftPad + _plotW || pos.Y < TopPad || pos.Y > TopPad + _plotH) return;
+
+        _zoomDrag = true;
+        _zoomX0 = _zoomX1 = pos.X;
+        HideHover();
+        ChartCanvas.CaptureMouse();
+        _zoomSelRect = new Rectangle
+        {
+            Height = _plotH,
+            Fill = new SolidColorBrush(Color.FromArgb(55, 255, 205, 60)),
+            Stroke = new SolidColorBrush(Color.FromRgb(255, 205, 60)),
+            StrokeThickness = 1,
+            IsHitTestVisible = false
+        };
+        Canvas.SetTop(_zoomSelRect, TopPad);
+        ChartCanvas.Children.Add(_zoomSelRect);
+        UpdateZoomSelection(pos.X);
+    }
+
+    private void UpdateZoomSelection(double x)
+    {
+        if (_zoomSelRect == null) return;
+        _zoomX1 = ClampPlotX(x);
+        double a = Math.Min(_zoomX0, _zoomX1), b = Math.Max(_zoomX0, _zoomX1);
+        Canvas.SetLeft(_zoomSelRect, a);
+        _zoomSelRect.Width = Math.Max(0, b - a);
+    }
+
+    private void ChartCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_zoomDrag) return;
+        _zoomDrag = false;
+        ChartCanvas.ReleaseMouseCapture();
+
+        double a = Math.Min(_zoomX0, _zoomX1), b = Math.Max(_zoomX0, _zoomX1);
+        if (_zoomSelRect != null) { ChartCanvas.Children.Remove(_zoomSelRect); _zoomSelRect = null; }
+        if (b - a < 8) return;   // un semplice click non è una selezione
+
+        // pixel -> metri sulla finestra attuale (permette zoom successivi)
+        double lo = _xLo + (a - LeftPad) / _plotW * _xSpan;
+        double hi = _xLo + (b - LeftPad) / _plotW * _xSpan;
+        if (hi - lo < 5) return;
+        _viewLo = lo; _viewHi = hi;
+        RedrawAfterZoom();
+    }
+
+    private void ChartCanvas_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_activeTab == "stint") return;
+        ResetZoom();
+    }
+
+    private void ResetZoom()
+    {
+        if (_viewHi <= _viewLo) return;
+        _viewLo = _viewHi = 0;
+        RedrawAfterZoom();
+    }
+
+    private void RedrawAfterZoom()
+    {
+        DrawChart(_hoverEntries);
+        RefreshTrackMap();   // aggiorna anche il tratto evidenziato sul tracciato
+    }
+
     private void CursorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         _cursorFrac = CursorSlider.Value / 1000.0;   // sempre, anche senza linea
@@ -191,7 +276,7 @@ public partial class MainWindow : Window
         _cursorLine.Y2 = ChartCanvas.ActualHeight;
 
         // Etichetta del cursore: distanza e, per ogni giro, il tempo trascorso a quel punto
-        double cursorDist = _cursorFrac * _xSpan;
+        double cursorDist = _xLo + _cursorFrac * _xSpan;
         var cursorText = new System.Text.StringBuilder($"{cursorDist:F0} m");
         foreach (var entry in _hoverEntries)
         {
@@ -215,7 +300,7 @@ public partial class MainWindow : Window
             {
                 var entry = _hoverEntries[i];
                 if (entry.Points.Count == 0) continue;
-                int idx = IndexAtX(entry.Points, _hoverSelX, _cursorFrac * _xSpan);
+                int idx = IndexAtX(entry.Points, _hoverSelX, _xLo + _cursorFrac * _xSpan);
                 if (idx < 0) continue;
                 double f = entry.Points.Count > 1
                     ? (double)idx / (entry.Points.Count - 1) : 0;

@@ -92,6 +92,21 @@ A slider below the chart controls a vertical cursor line:
   channels at once
 - The cursor appears only when at least one lap is selected
 
+## Zoom on the X axis
+
+Drag with the left mouse button across the chart to select a range of the lap
+(a yellow band shows the selection); on release the chart zooms in so that the
+selected section fills the whole width:
+- The axis labels, all lanes, the delta and the corner bands are redrawn for the
+  visible range only, so you see the real sampled detail of that section
+- The part of the circuit contained in the zoom is **highlighted in yellow** on the
+  track map
+- You can zoom again inside a zoom. **Double-click** or **right-click** on the chart
+  to go back to the full lap; a note at the bottom right shows the visible range
+- The cursor slider, the cursor label and the hover probe work on the zoomed range
+- Zoom is available on the Car, Tyres and Brakes tabs (not on Stint) and is reset when
+  you select laps of a different length
+
 ## Hover probe
 
 Move the mouse over any trace to read the exact value at that point:
@@ -109,6 +124,7 @@ When a session with GPS data is loaded, a track map appears in the top-right cor
 - **Track profile**: a polyline representing one complete lap, reconstructed from GPS coordinates
 - **Start/Finish marker**: a white dot at the start of the lap
 - **Lap position dots**: colored dots (one per compared lap) that move along the track in sync with the cursor slider
+- **Zoom highlight**: when the chart is zoomed on a range, that part of the circuit is drawn in yellow
 
 ### How it works
 

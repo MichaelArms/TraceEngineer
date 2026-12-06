@@ -88,6 +88,43 @@ public partial class MainWindow : Window
         RebuildMapProfile();
     }
 
+    private Polyline? _mapZoomPoly;
+
+    // Evidenzia sul tracciato il tratto visibile nello zoom. La posizione sulla mappa si ricava
+    // come per i pallini: frazione dell'indice dei punti del primo giro lungo il profilo.
+    private void UpdateMapZoomHighlight()
+    {
+        if (_mapZoomPoly != null) { TrackMapCanvas.Children.Remove(_mapZoomPoly); _mapZoomPoly = null; }
+
+        bool zoomed = _xFull > 0 && _xSpan < _xFull - 1;
+        if (!zoomed || _mapOutline == null || _mapOutline.Count < 2 || _hoverEntries.Count == 0) return;
+        var pts = _hoverEntries[0].Points;
+        if (pts.Count < 2) return;
+
+        int iLo = IndexAtX(pts, _hoverSelX, _xLo);
+        int iHi = IndexAtX(pts, _hoverSelX, _xLo + _xSpan);
+        double fLo = (double)iLo / (pts.Count - 1), fHi = (double)iHi / (pts.Count - 1);
+        if (fHi <= fLo) return;
+
+        var pc = new PointCollection { PointAtArcFraction(fLo) };
+        double a = fLo * _mapTotalLen, b = fHi * _mapTotalLen;
+        for (int i = 0; i < _mapOutline.Count; i++)
+            if (_mapCumLen[i] > a && _mapCumLen[i] < b) pc.Add(_mapOutline[i]);
+        pc.Add(PointAtArcFraction(fHi));
+
+        _mapZoomPoly = new Polyline
+        {
+            Points = pc,
+            Stroke = new SolidColorBrush(Color.FromRgb(255, 205, 60)),
+            StrokeThickness = 4,
+            StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round
+        };
+        // subito sopra il profilo base: start/finish e pallini restano in primo piano
+        TrackMapCanvas.Children.Insert(Math.Min(1, TrackMapCanvas.Children.Count), _mapZoomPoly);
+    }
+
     private void RefreshTrackMap()
     {
         if (_activeTab == "stint")
@@ -95,6 +132,7 @@ public partial class MainWindow : Window
         EnsureStoredTrackMap();
         TrackMapCanvas.Children.Clear();
         _mapDots.Clear();
+        _mapZoomPoly = null;
         RebuildMapProfile();
 
         if (_mapProfile == null || _hoverEntries.Count == 0)
@@ -137,6 +175,7 @@ public partial class MainWindow : Window
         // Aggiorna etichetta lunghezza (forza refresh quando la mappa diventa visibile)
         TrackLenText.Text = $"{_trackLengthMeters:F0} m";
         TrackMapBorder.Visibility = Visibility.Visible;
+        UpdateMapZoomHighlight();
         UpdateCursorVisual();
     }
 
