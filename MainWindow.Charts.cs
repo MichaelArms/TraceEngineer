@@ -812,22 +812,35 @@ public partial class MainWindow : Window
         }
     }
 
-    // Finestra (s) della media mobile sull'altezza da terra. Aumenta per levigare di piu'.
+    // Finestra (s) della media mobile su altezza da terra e corsa delle sospensioni. Aumenta per levigare di piu'.
     private const double RideHeightSmoothSec = 0.25;
 
-    // Media mobile centrata su finestra temporale, applicata alle 4 altezze da terra.
+    // Levigatura delle 4 altezze da terra
+    private static void SmoothRideHeight(List<TelemetryPoint> pts, double windowSec) =>
+        SmoothWheelSeries(pts, windowSec,
+            new Func<TelemetryPoint, double>[]
+                { p => p.RideHeightFL, p => p.RideHeightFR, p => p.RideHeightRL, p => p.RideHeightRR },
+            new Action<TelemetryPoint, double>[]
+                { (p, v) => p.RideHeightFL = v, (p, v) => p.RideHeightFR = v,
+                  (p, v) => p.RideHeightRL = v, (p, v) => p.RideHeightRR = v });
+
+    // Levigatura delle 4 corse delle sospensioni (segnale a 100 Hz, rumoroso sui cordoli come l'altezza da terra)
+    private static void SmoothSuspension(List<TelemetryPoint> pts, double windowSec) =>
+        SmoothWheelSeries(pts, windowSec,
+            new Func<TelemetryPoint, double>[]
+                { p => p.SuspFL, p => p.SuspFR, p => p.SuspRL, p => p.SuspRR },
+            new Action<TelemetryPoint, double>[]
+                { (p, v) => p.SuspFL = v, (p, v) => p.SuspFR = v,
+                  (p, v) => p.SuspRL = v, (p, v) => p.SuspRR = v });
+
+    // Media mobile centrata su finestra temporale, applicata a 4 serie (una per ruota).
     // Basata sul tempo (non sul numero di campioni): vale anche per i giri salvati
     // con meno punti. Solo visivo: CSV e salvataggi restano a piena risoluzione.
-    private static void SmoothRideHeight(List<TelemetryPoint> pts, double windowSec)
+    private static void SmoothWheelSeries(List<TelemetryPoint> pts, double windowSec,
+        Func<TelemetryPoint, double>[] get, Action<TelemetryPoint, double>[] set)
     {
         int n = pts.Count;
         if (n < 3 || windowSec <= 0) return;
-
-        var get = new Func<TelemetryPoint, double>[]
-            { p => p.RideHeightFL, p => p.RideHeightFR, p => p.RideHeightRL, p => p.RideHeightRR };
-        var set = new Action<TelemetryPoint, double>[]
-            { (p, v) => p.RideHeightFL = v, (p, v) => p.RideHeightFR = v,
-              (p, v) => p.RideHeightRL = v, (p, v) => p.RideHeightRR = v };
 
         double half = windowSec / 2.0;
         var prefix = new double[n + 1];

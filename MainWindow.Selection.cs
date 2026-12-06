@@ -129,6 +129,8 @@ public partial class MainWindow : Window
                 ComputeDistance(pts);
                 if ((ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true) && ChkRhSmooth.IsChecked == true)
                     SmoothRideHeight(pts, RideHeightSmoothSec);
+                if (ChkSusp.IsChecked == true && ChkRhSmooth.IsChecked == true)
+                    SmoothSuspension(pts, RideHeightSmoothSec);
                 if (ChkHideShifts.IsChecked == true)
                 {
                     MedianFilter(pts, p => p.Throttle * 100.0, (p, v) => p.Throttle = v / 100.0, 0.30);
@@ -177,6 +179,8 @@ public partial class MainWindow : Window
                 ComputeDistance(ptsSaved);
                 if ((ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true) && ChkRhSmooth.IsChecked == true)
                     SmoothRideHeight(ptsSaved, RideHeightSmoothSec);
+                if (ChkSusp.IsChecked == true && ChkRhSmooth.IsChecked == true)
+                    SmoothSuspension(ptsSaved, RideHeightSmoothSec);
                 if (ChkHideShifts.IsChecked == true)
                 {
                     MedianFilter(ptsSaved, p => p.Throttle * 100.0, (p, v) => p.Throttle = v / 100.0, 0.30);

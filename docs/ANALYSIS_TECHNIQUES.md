@@ -66,7 +66,8 @@ in mm. The unit that was used is written to the log file
 ## 6. Ride height smoothing and rake
 
 Ride height is a noisy signal (kerbs, bumps), and min/max bucketing would draw
-all that noise as a thick envelope. For the ride height and rake lanes the tool
+all that noise as a thick envelope. Suspension travel (also sampled at ~100 Hz) behaves
+the same way. For the ride height, rake and suspension travel lanes the tool
 applies a **centred moving average over a 0.25 s window**:
 
 smooth[i] = mean(x[j]) for all j with |t[j] - t[i]| <= 0.125 s
