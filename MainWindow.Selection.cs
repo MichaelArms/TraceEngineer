@@ -392,10 +392,11 @@ public partial class MainWindow : Window
         var filePath = _selectedFile ?? "";
 
         var meta = _reader.ReadMetadata(filePath);
+        string carName = DetectCarName(meta);
         var dlg = new SaveLapDialog(
             track: _currentTrackName,
-            car: DetectCarName(meta),
-            carClass: "",
+            car: carName,
+            carClass: SuggestCarClass(carName, lapPoints),
             date: DetectDate(meta, filePath),
             lapInfo: $"Lap {lapInfo.LapNumber}   •   " + TimeSpan.FromSeconds(lapInfo.LapTime).ToString(@"hh\:mm\:ss\.fff")
         );
@@ -488,6 +489,40 @@ public partial class MainWindow : Window
     {
         if (src is LapInfo l) l.RowBg = brush;
         else if (src is SavedLapListItem s) s.RowBg = brush;
+    }
+
+    // Propone la classe della vettura: il file telemetrico non la contiene, quindi la si deduce.
+    // 1) stessa vettura già salvata in libreria: riusa l'ultima classe scelta dall'utente;
+    // 2) altrimenti dai dati: SoC che varia = ibrido (Hypercar, LMH/LMDh dal costruttore nel nome);
+    //    senza ibrido ma con energia virtuale = GT3; negli altri casi "Other".
+    // È solo un suggerimento: l'utente può cambiarlo nella finestra di salvataggio.
+    private string SuggestCarClass(string carName, List<TelemetryPoint> pts)
+    {
+        var known = _savedLaps
+            .Where(x => !string.IsNullOrWhiteSpace(x.Lap.CarClass)
+                        && string.Equals(x.Lap.CarName, carName, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(x => x.Lap.SavedAtIso)
+            .FirstOrDefault();
+        if (known.Lap != null)
+        {
+            AppLog.Info($"Car class for '{carName}': '{known.Lap.CarClass}' (from saved library)");
+            return known.Lap.CarClass;
+        }
+
+        bool hybrid = pts.Count > 1 && pts.Max(p => p.SoC) - pts.Min(p => p.SoC) > 1e-4;
+        bool hasVe = pts.Count > 1 && pts.Max(p => p.VirtualEnergy) - pts.Min(p => p.VirtualEnergy) > 1e-4;
+
+        string cls;
+        if (hybrid)
+        {
+            string n = carName.ToLowerInvariant();
+            string[] lmdh = { "porsche", "cadillac", "bmw", "alpine", "acura", "lamborghini", "genesis" };
+            cls = lmdh.Any(n.Contains) ? "Hypercar LMDh" : "Hypercar LMH";
+        }
+        else cls = hasVe ? "GT3" : "Other";
+
+        AppLog.Info($"Car class for '{carName}': '{cls}' (deduced: hybrid={hybrid}, virtualEnergy={hasVe})");
+        return cls;
     }
 
     private string CurrentRefTrack()
