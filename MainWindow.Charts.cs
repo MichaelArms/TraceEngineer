@@ -244,6 +244,22 @@ public partial class MainWindow : Window
         double xSpan = Math.Max(1e-6, xHi - xLo);
         _xLo = xLo;
 
+        // Con lo zoom (confronto di 2 giri) tutta l'area visibile diventa un unico microsettore:
+        // delta tempo e differenza di velocità media sono riferiti all'intera area zoomata.
+        bool zoomSector = showDelta && xSpan < xMax - 1 && deltaData.Count > 2;
+        if (zoomSector)
+        {
+            double zsDelta = DeltaAtX(deltaData, xHi) - DeltaAtX(deltaData, xLo);
+            double zsRef = 0, zsCmp = 0; int zsRefN = 0, zsCmpN = 0;
+            foreach (var zp in entries[0].Points)
+                if (zp.Distance >= xLo && zp.Distance <= xHi) { zsRef += zp.Speed; zsRefN++; }
+            foreach (var zp in entries[1].Points)
+                if (zp.Distance >= xLo && zp.Distance <= xHi) { zsCmp += zp.Speed; zsCmpN++; }
+            double zsSpeed = (zsRefN > 0 && zsCmpN > 0) ? zsCmp / zsCmpN - zsRef / zsRefN : 0;
+            microsectors.Clear();
+            microsectors.Add((xLo, xHi, zsDelta, zsSpeed));
+        }
+
         // ---- Sfondo corsie ----
         for (int i = 0; i < totalLanes; i++)
         {
@@ -328,7 +344,8 @@ public partial class MainWindow : Window
                     
                     Color baseColor = sectorDelta > 0 ? LapColors[0] : LapColors[1];
                     double maxDelta = 0.5;
-                    double opacity = Math.Min(0.20, Math.Abs(sectorDelta) / maxDelta);
+                    // In zoom lo sfondo è uniforme, nel colore del giro migliore dell'area
+                    double opacity = zoomSector ? 0.20 : Math.Min(0.20, Math.Abs(sectorDelta) / maxDelta);
                     
                     var rect = new Rectangle
                     {
@@ -341,10 +358,12 @@ public partial class MainWindow : Window
                     ChartCanvas.Children.Add(rect);
                     
                     // Etichetta con il delta tempo del microsettore
-                    if (Math.Abs(sectorDelta) >= 0.03)
+                    if (zoomSector || Math.Abs(sectorDelta) >= 0.03)
                     {
-                        string label = sectorDelta > 0 ? $"+{sectorDelta:F2}s" : $"{sectorDelta:F2}s";
-                        var txt = Label(label, 9, Color.FromArgb(240, 255, 255, 255));
+                        string label = zoomSector
+                            ? (sectorDelta > 0 ? $"+{sectorDelta:F3} s" : $"{sectorDelta:F3} s")
+                            : (sectorDelta > 0 ? $"+{sectorDelta:F2}s" : $"{sectorDelta:F2}s");
+                        var txt = Label(label, zoomSector ? 11 : 9, Color.FromArgb(240, 255, 255, 255));
                         txt.FontWeight = FontWeights.SemiBold;
                         double centerX = cx1 + width / 2;
                         Canvas.SetLeft(txt, centerX - 15);
@@ -456,7 +475,8 @@ public partial class MainWindow : Window
                     
                     // Opacità proporzionale all'ampiezza
                     double maxDelta = 0.5; // 0.5 secondi = opacità massima
-                    double opacity = Math.Min(0.20, Math.Abs(sectorDelta) / maxDelta);
+                    // In zoom lo sfondo è uniforme, nel colore del giro migliore dell'area
+                    double opacity = zoomSector ? 0.20 : Math.Min(0.20, Math.Abs(sectorDelta) / maxDelta);
                     
                     var rect = new Rectangle
                     {
@@ -469,10 +489,13 @@ public partial class MainWindow : Window
                     ChartCanvas.Children.Add(rect);
                     
                     // Etichetta con la differenza di velocità media del microsettore
-                    if (Math.Abs(speedDiff) >= 2.0) // soglia minima 2 km/h
+                    if (zoomSector || Math.Abs(speedDiff) >= 2.0) // soglia minima 2 km/h (non in zoom)
                     {
-                        string label = speedDiff > 0 ? $"+{speedDiff:F0} km/h" : $"{speedDiff:F0} km/h";
-                        var txt = Label(label, 8, Color.FromArgb(220, 255, 255, 255));
+                        string label = zoomSector
+                            ? (speedDiff > 0 ? $"+{speedDiff:F1} km/h" : $"{speedDiff:F1} km/h")
+                            : (speedDiff > 0 ? $"+{speedDiff:F0} km/h" : $"{speedDiff:F0} km/h");
+                        var txt = Label(label, zoomSector ? 11 : 8, Color.FromArgb(zoomSector ? (byte)240 : (byte)220, 255, 255, 255));
+                        if (zoomSector) txt.FontWeight = FontWeights.SemiBold;
                         double centerX = cx1 + width / 2;
                         Canvas.SetLeft(txt, centerX - 15);
                         Canvas.SetTop(txt, traceTop + 2);
@@ -963,6 +986,19 @@ public partial class MainWindow : Window
     }
 
     // Calcola il delta temporale tra due giri in funzione della distanza
+    // Delta alla distanza x (interpolazione lineare sulla serie del delta, X crescente)
+    private static double DeltaAtX(List<(double X, double Y)> d, double x)
+    {
+        if (d.Count == 0) return 0;
+        if (x <= d[0].X) return d[0].Y;
+        if (x >= d[^1].X) return d[^1].Y;
+        int lo = 0, hi = d.Count - 1;
+        while (hi - lo > 1) { int m = (lo + hi) / 2; if (d[m].X < x) lo = m; else hi = m; }
+        double span = d[hi].X - d[lo].X;
+        double t = span > 1e-9 ? (x - d[lo].X) / span : 0;
+        return d[lo].Y + (d[hi].Y - d[lo].Y) * t;
+    }
+
     private static List<(double X, double Y)> ComputeDelta(List<TelemetryPoint> refLap, List<TelemetryPoint> cmpLap, int numPoints = 1200)
     {
         var result = new List<(double, double)>();
