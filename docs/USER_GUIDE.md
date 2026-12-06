@@ -104,6 +104,10 @@ selected section fills the whole width:
 - You can zoom again inside a zoom. **Double-click** or **right-click** on the chart
   to go back to the full lap. A hint at the bottom right of the chart always explains
   how to zoom (and how to reset, with the visible range, while zoomed)
+- When comparing two laps, the zoomed range becomes **one microsector**: the Δ Time and
+  Speed lanes get a single uniform background in the colour of the faster lap, with the
+  total time gained/lost (Δ Time lane) and the average speed difference (Speed lane)
+  over the whole zoomed range
 - The cursor keeps its position in metres when you enter or leave a zoom (it moves to
   the nearest edge if it falls outside the zoomed range)
 - The cursor slider, the cursor label and the hover probe work on the zoomed range
