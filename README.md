@@ -113,7 +113,9 @@ lower rate than the master clock are aligned to it with linear interpolation.
 
 ### Reference lap library
 - Save reference laps to a local JSON library with track / car / class / date
-  metadata
+  metadata. The car class is suggested (reused from earlier laps of the same car, otherwise
+  deduced from the data: hybrid = Hypercar, no hybrid but virtual energy = GT3) and can be
+  changed in the save dialog
 - Saved-laps list automatically filtered to the current track and sorted from fastest to slowest
 - Delete saved laps you no longer need
 - Saved laps are stored in `%APPDATA%\TraceEngineer\SavedLaps` and are

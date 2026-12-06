@@ -29,12 +29,12 @@
 
         <TextBlock Grid.Row="2" Grid.Column="0" Text="Class" VerticalAlignment="Center" Margin="0,6"/>
         <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbClass" Margin="0,4" Height="26">
-            <ComboBoxItem Content="Hypercar LMH" IsSelected="True"/>
+            <ComboBoxItem Content="Hypercar LMH"/>
             <ComboBoxItem Content="Hypercar LMDh"/>
             <ComboBoxItem Content="GT3"/>
             <ComboBoxItem Content="LMP2"/>
             <ComboBoxItem Content="LMP1"/>
-            <ComboBoxItem Content="Other"/>
+            <ComboBoxItem Content="Other" IsSelected="True"/>
         </ComboBox>
 
         <TextBlock Grid.Row="3" Grid.Column="0" Text="Date" VerticalAlignment="Center" Margin="0,6"/>
