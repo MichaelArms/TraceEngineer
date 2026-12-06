@@ -45,7 +45,7 @@ appear only when a lane they apply to is selected.
 - **Ride height** (mm): per wheel by default, useful for aero platform and bottoming analysis
   - **Axles**: shows the front and rear axle averages (2 traces) instead of 4 wheels
   - **Rake**: separate lane with rear minus front ride height (positive = nose down)
-  - **Smooth** (on by default): 0.25 s moving average on the ride height and rake lanes to tame
+  - **Smooth** (on by default): 0.25 s moving average on the ride height, rake and suspension travel lanes to tame
     kerb noise; display-only, CSV and saved laps stay raw
 - **G-force** (Lat, Long, Vert): acceleration in g, one lane per component
 - **Wheel speed** (km/h): one trace per wheel; compare it with the Speed lane to spot

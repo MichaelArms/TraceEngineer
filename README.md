@@ -96,7 +96,7 @@ lower rate than the master clock are aligned to it with linear interpolation.
 - Virtual energy (%)
 
 **Display features:**
-- Ride height / rake smoothing: 0.25 s moving average (**Smooth**, on by default), display-only
+- Ride height / rake / suspension travel smoothing: 0.25 s moving average (**Smooth**, on by default), display-only
 - Hide shift cuts filter (removes gear-shift throttle cuts and downshift blips)
 - °C scale on temperature lanes
 - Overlapping wheel traces with color blending (higher saturation = coincident lines)

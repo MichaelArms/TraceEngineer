@@ -353,13 +353,14 @@ public partial class MainWindow : Window
     }
 
     // I modificatori (Axles, Smooth, Hide shift cuts) compaiono solo quando c'è una corsia a cui si applicano:
-    // Axles con Ride height, Smooth con Ride height o Rake, Hide shift cuts con Throttle o Brake.
+    // Axles con Ride height, Smooth con Ride height, Rake o Susp. travel, Hide shift cuts con Throttle o Brake.
     private void UpdateModifierOptions()
     {
         bool rhAvail = _reader.AvailableChannels.Contains("RideHeight");
         static Visibility V(bool show) => show ? Visibility.Visible : Visibility.Collapsed;
         ChkRhAxles.Visibility    = V(rhAvail && ChkRideHeight.IsChecked == true);
-        ChkRhSmooth.Visibility   = V(rhAvail && (ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true));
+        ChkRhSmooth.Visibility   = V((rhAvail && (ChkRideHeight.IsChecked == true || ChkRake.IsChecked == true))
+                                     || (_reader.AvailableChannels.Contains("Susp") && ChkSusp.IsChecked == true));
         ChkHideShifts.Visibility = V(ChkThrottle.IsChecked == true || ChkBrake.IsChecked == true);
         UpdateSubTabBadges();
     }
