@@ -510,7 +510,10 @@ public class DuckDbTelemetryReader
                 points[i].MapX = gps.Value.Xs[i];
                 points[i].MapY = gps.Value.Ys[i];
             }
-        }         
+        }
+
+        // Solo log: statistiche di Track Edge / Path Lateral / SurfaceTypes per la futura mappa dettagliata
+        TrackGeometryDiagnostics.Run(connStr);
 
     }
 
