@@ -206,6 +206,11 @@ public class SavedPoint
     public double Rg { get; set; }
     public double Tc { get; set; }
     public double Gr { get; set; }
+
+    // Posizione GPS (stesse coordinate di TelemetryPoint.MapX/MapY, arrotondate a 7 decimali: circa 1 cm).
+    // Serve a disegnare la traiettoria del giro sulla mappa. Nei giri salvati prima restano a 0 (= nessuna posizione).
+    public double X { get; set; }
+    public double Y { get; set; }
 }
 public class ComparisonEntry
 {

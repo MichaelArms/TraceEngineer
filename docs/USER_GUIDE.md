@@ -183,7 +183,7 @@ cursor label and in the hover probe. Drag on the chart to zoom on a range (see
    (including hybrid, tyre, brake and ride height data) are preserved in the saved file.
    Laps saved with an earlier version lack the channels added since (ride height,
    G-force, wheel speed, fuel, virtual energy, tyre rim/zone temperatures, suspension travel,
-   brake force, regen, TC, gear): save
+   brake force, regen, TC, gear, GPS position): save
    them again from the session to get these channels.
 
 ## Deleting a saved lap

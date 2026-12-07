@@ -173,7 +173,8 @@ public partial class MainWindow : Window
                     Fuel = sp.Fuel, VirtualEnergy = sp.VE,
                     SuspFL = sp.Sp1, SuspFR = sp.Sp2, SuspRL = sp.Sp3, SuspRR = sp.Sp4,
                     BrakeForceFL = sp.Bf1, BrakeForceFR = sp.Bf2, BrakeForceRL = sp.Bf3, BrakeForceRR = sp.Bf4,
-                    Regen = sp.Rg, Tc = sp.Tc, Gear = sp.Gr
+                    Regen = sp.Rg, Tc = sp.Tc, Gear = sp.Gr,
+                    MapX = sp.X, MapY = sp.Y
                 }).ToList();
 
                 ComputeDistance(ptsSaved);
