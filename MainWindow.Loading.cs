@@ -166,7 +166,13 @@ public partial class MainWindow : Window
 
             // Archivia la mappa del circuito (se manca o questa è più completa): servirà per i giri salvati senza sessione
             if (_mapRawSampled != null)
+            {
                 _mapStore.SaveIfBetter(_currentTrackName, _trackLengthMeters, _mapRawSampled);
+
+                // Bordi pista di questa sessione, uniti a quelli già archiviati per il circuito
+                string edgeTrack = _currentTrackName;
+                await Task.Run(() => _mapStore.MergeEdges(edgeTrack, filePath));
+            }
 
             TrackRefText.Text = _currentTrackName != ""
                 ? $"Reference track: {_currentTrackName}"
