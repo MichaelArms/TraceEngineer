@@ -137,7 +137,7 @@ public partial class MainWindow : Window
 
     private void RefreshTrackMap()
     {
-        if (_activeTab == "stint")
+        if (_activeTab == "stint" || _activeTab == "lines")
         { TrackMapBorder.Visibility = Visibility.Hidden; return; }
         EnsureStoredTrackMap();
         TrackMapCanvas.Children.Clear();

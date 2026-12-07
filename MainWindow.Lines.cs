@@ -1,0 +1,974 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Path = System.Windows.Shapes.Path;
+using TraceEngineer.Models;
+using TraceEngineer.Services;
+
+namespace TraceEngineer;
+
+// Scheda "Lines": pista disegnata come nastro (bordi ricostruiti dai dati) con sopra le traiettorie dei giri.
+public partial class MainWindow : Window
+{
+    private const double LnMetersPerDegree = 111195.0;
+
+    private double _lnS, _lnFitS, _lnOx, _lnOy;     // trasformazione mondo (m, Y su) -> schermo
+    private bool _lnFit = true;                       // true: da ricalcolare l'adattamento alla finestra
+    private bool _lnPan;
+    private Point _lnPanStart;
+    private double _lnPanOx, _lnPanOy;
+    private string _lnColorBy = "lap";                // lap | speed | throttle | brake
+    private readonly List<Ellipse> _lnDots = new();
+    private TextBlock? _lnCursorText;
+    private List<List<Point>> _lnTraj = new();        // traiettorie in metri (mondo) per giro
+    private List<List<int>> _lnTrajIdx = new();       // indice del campione per ogni punto di _lnTraj
+    private List<Point> _lnLeftEdge = new(), _lnRightEdge = new();
+    private string _lnTrackShown = "";
+    private TrackMapData? _lnMap;
+    private double[] _lnCx = Array.Empty<double>(), _lnCy = Array.Empty<double>(), _lnNx = Array.Empty<double>(), _lnNy = Array.Empty<double>();
+    private double[] _lnLo = Array.Empty<double>(), _lnRo = Array.Empty<double>();   // scostamenti sinistro/destro (m) dal profilo
+    private double _lnMedW = 12;                                                      // larghezza mediana della pista (m)
+    private const double LnMinRibbonPx = 12;                                          // larghezza minima del nastro a schermo (px) con finestra grande
+    private double _lnK = 1;                                                          // fattore di dimensione della finestra (0.45..1): scala pista e linee
+    private Ellipse? _lnHoverRing;
+    private Border? _lnHoverBox;
+    private TextBlock? _lnHoverText;
+    private double[] _lnPct = new double[2];          // fattore per portare gas/freno in percentuale (dati 0..1 o 0..100)
+    private double _lnSc = 1;                        // conversione coordinate GPS -> metri usata per le traiettorie
+    private double _lnCursorDist = -1;                // posizione del cursore (m); <0 = da ricavare dallo slider
+    private double _lnDLo, _lnDHi = 1;                // tratto di giro coperto dallo slider (tutto il giro, o la parte visibile con lo zoom)
+    private double _cursorRestore = -1;                // >=0: distanza (m) a cui riportare lo slider al prossimo disegno dei grafici
+    private bool _lnSetting;                          // true mentre lo slider viene aggiornato da codice
+
+    private void LinesColor_Click(object sender, RoutedEventArgs e)
+    {
+        _lnColorBy = RbLnSpeed.IsChecked == true ? "speed"
+                   : RbLnThrottle.IsChecked == true ? "throttle"
+                   : RbLnBrake.IsChecked == true ? "brake"
+                   : RbLnPedals.IsChecked == true ? "pedals" : "lap";
+        DrawLines();
+    }
+
+    private void LinesCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_activeTab == "lines") { _lnFit = true; DrawLines(); }
+    }
+
+    // ---------- Nastro della pista ----------
+
+    // Costruisce i due bordi (in metri) dal profilo archiviato; false se non ci sono bordi utilizzabili.
+    private bool BuildRibbon(TrackMapData d, double sc)
+    {
+        _lnLeftEdge = new List<Point>(); _lnRightEdge = new List<Point>();
+        int n = d.Xs.Length;
+        if (n < 20 || d.Lefts.Length != n || d.Rights.Length != n || d.LeftN.Length != n || d.RightN.Length != n) return false;
+
+        var L = new double[n]; var R = new double[n];
+        var hasL = new bool[n]; var hasR = new bool[n];
+        for (int i = 0; i < n; i++)
+        {
+            hasL[i] = d.LeftN[i] > 0; hasR[i] = d.RightN[i] > 0;
+            L[i] = d.Lefts[i]; R[i] = d.Rights[i];
+        }
+        // Larghezze incoerenti: il vertice torna "sconosciuto"
+        for (int i = 0; i < n; i++)
+            if (hasL[i] && hasR[i])
+            {
+                double w = L[i] - R[i];
+                if (w < 5 || w > 22) { hasL[i] = hasR[i] = false; }
+            }
+        var widths = new List<double>();
+        for (int i = 0; i < n; i++) if (hasL[i] && hasR[i]) widths.Add(L[i] - R[i]);
+        if (widths.Count < 10) return false;
+        widths.Sort();
+        double gMed = widths[widths.Count / 2];
+        _lnMedW = gMed;
+
+        // Un solo lato noto: l'altro si ricava dalla larghezza mediana locale
+        var okL = (bool[])hasL.Clone(); var okR = (bool[])hasR.Clone();
+        for (int i = 0; i < n; i++)
+        {
+            if (hasL[i] == hasR[i]) continue;
+            var loc = new List<double>();
+            for (int k = -25; k <= 25; k++)
+            {
+                int j = ((i + k) % n + n) % n;
+                if (hasL[j] && hasR[j]) loc.Add(L[j] - R[j]);
+            }
+            double w = gMed;
+            if (loc.Count >= 3) { loc.Sort(); w = loc[loc.Count / 2]; }
+            if (hasL[i]) { R[i] = L[i] - w; okR[i] = true; } else { L[i] = R[i] + w; okL[i] = true; }
+        }
+        // Vertici senza alcun dato: interpolazione circolare
+        InterpCircular(L, okL); InterpCircular(R, okR);
+        // Lisciatura leggera
+        for (int pass = 0; pass < 3; pass++) { Smooth3(L); Smooth3(R); }
+
+        _lnCx = new double[n]; _lnCy = new double[n]; _lnNx = new double[n]; _lnNy = new double[n];
+        _lnLo = L; _lnRo = R;
+        for (int i = 0; i < n; i++)
+        {
+            int a = (i + n - 1) % n, b = (i + 1) % n;
+            double tx = (d.Xs[b] - d.Xs[a]) * sc, ty = (d.Ys[b] - d.Ys[a]) * sc;
+            double len = Math.Sqrt(tx * tx + ty * ty);
+            if (len < 1e-9) { tx = 1; ty = 0; len = 1; }
+            double nx = -ty / len, ny = tx / len;           // normale sinistra
+            double px = d.Xs[i] * sc, py = d.Ys[i] * sc;
+            _lnCx[i] = px; _lnCy[i] = py; _lnNx[i] = nx; _lnNy[i] = ny;
+            _lnLeftEdge.Add(new Point(px + nx * L[i], py + ny * L[i]));
+            _lnRightEdge.Add(new Point(px + nx * R[i], py + ny * R[i]));
+        }
+        return true;
+    }
+
+    // Ricalcola i bordi con la larghezza moltiplicata per f (>1: pista ingrandita rispetto al vero, centrata sul profilo)
+    private void LnApplyRibbonScale(double f)
+    {
+        int n = _lnCx.Length;
+        if (n == 0 || _lnLeftEdge.Count != n) return;
+        var lx = new double[n]; var ly = new double[n]; var rx = new double[n]; var ry = new double[n];
+        double per = 0;
+        for (int i = 0; i < n; i++)
+        {
+            int j = (i + 1) % n;
+            per += Math.Sqrt((_lnCx[j] - _lnCx[i]) * (_lnCx[j] - _lnCx[i]) + (_lnCy[j] - _lnCy[i]) * (_lnCy[j] - _lnCy[i]));
+            lx[i] = _lnCx[i] + _lnNx[i] * _lnLo[i] * f; ly[i] = _lnCy[i] + _lnNy[i] * _lnLo[i] * f;
+            rx[i] = _lnCx[i] + _lnNx[i] * _lnRo[i] * f; ry[i] = _lnCy[i] + _lnNy[i] * _lnRo[i] * f;
+        }
+        // Da lontano i vertici sono a meno di un pixel l'uno dall'altro e il rumore dei bordi (amplificato dall'ingrandimento)
+        // dà un contorno frastagliato: si media su una finestra di circa 5 px a schermo (nessuna media con lo zoom vicino).
+        double spPx = per / n * _lnS;
+        int r = spPx > 1e-6 && spPx < 5 ? (int)Math.Round(Math.Clamp(5.0 / spPx, 0, 14)) : 0;
+        for (int i = 0; i < n; i++)
+        {
+            if (r == 0) { _lnLeftEdge[i] = new Point(lx[i], ly[i]); _lnRightEdge[i] = new Point(rx[i], ry[i]); continue; }
+            double sax = 0, say = 0, sbx = 0, sby = 0;
+            for (int k = -r; k <= r; k++)
+            {
+                int j = ((i + k) % n + n) % n;
+                sax += lx[j]; say += ly[j]; sbx += rx[j]; sby += ry[j];
+            }
+            double w = 2 * r + 1;
+            _lnLeftEdge[i] = new Point(sax / w, say / w); _lnRightEdge[i] = new Point(sbx / w, sby / w);
+        }
+    }
+
+    private static void InterpCircular(double[] v, bool[] ok)
+    {
+        int n = v.Length;
+        if (!ok.Any(x => x)) return;
+        for (int i = 0; i < n; i++)
+        {
+            if (ok[i]) continue;
+            int p = i, q = i, dp = 0, dq = 0;
+            while (!ok[p]) { p = (p + n - 1) % n; dp++; }
+            while (!ok[q]) { q = (q + 1) % n; dq++; }
+            v[i] = (v[p] * dq + v[q] * dp) / (double)(dp + dq);
+        }
+    }
+
+    private static void Smooth3(double[] v)
+    {
+        int n = v.Length;
+        var c = (double[])v.Clone();
+        for (int i = 0; i < n; i++) v[i] = (c[(i + n - 1) % n] + c[i] + c[(i + 1) % n]) / 3.0;
+    }
+
+    // ---------- Disegno ----------
+
+    private Point LnToScreen(double x, double y) => new(_lnOx + x * _lnS, _lnOy - y * _lnS);
+
+    private static Color LnMetricColor(string mode, double t)
+    {
+        t = Math.Clamp(t, 0, 1);
+        if (mode == "speed")
+        {   // blu (lento) -> verde -> rosso (veloce)
+            if (t < 0.5) { double u = t / 0.5; return Color.FromRgb((byte)(40 * (1 - u)), (byte)(120 + 135 * u), (byte)(255 * (1 - u) + 60 * u)); }
+            else { double u = (t - 0.5) / 0.5; return Color.FromRgb((byte)(40 + 215 * u), (byte)(255 - 175 * u), 60); }
+        }
+        // Gas e freno: dall'asfalto (niente) a un verde / rosso fluorescente (a fondo)
+        var white = Color.FromRgb(108, 108, 116);   // "niente": un po' più scuro dell'asfalto (124,124,132), la traiettoria quasi sparisce
+        var neonGreen = Color.FromRgb(40, 255, 70);
+        var neonRed = Color.FromRgb(255, 25, 70);
+        if (mode == "throttle") return LnLerp(white, neonGreen, t);
+        if (mode == "pedals")
+        {   // t 0..1 = da -1 (freno) a +1 (gas): rosso fluo / asfalto (rilascio) / verde fluo
+            double v = t * 2 - 1;
+            return v < 0 ? LnLerp(white, neonRed, -v) : LnLerp(white, neonGreen, v);
+        }
+        return LnLerp(white, neonRed, t);   // brake
+    }
+
+    // Bandierine nei punti di maggiore differenza fra i due giri rispetto al canale scelto
+    // (velocità, gas, freno; con "Driving line": distanza fra le due traiettorie).
+    private void DrawLinesFlags(List<ComparisonEntry> entries)
+    {
+        var p0 = entries[0].Points; var p1 = entries[1].Points;
+        if (p0.Count < 5 || p1.Count < 5) return;
+        if (_lnColorBy == "brake") { DrawBrakeFlags(entries); return; }
+        double total = Math.Min(p0[^1].Distance, p1[^1].Distance);
+        if (total < 200) return;
+        const double step = 5;
+        int m = (int)(total / step) + 1;
+        double pc0 = _lnPct.Length > 0 ? _lnPct[0] : 100, pc1 = _lnPct.Length > 1 ? _lnPct[1] : 100;
+        string mode = _lnColorBy;
+        var raw = new double[m]; var sgn = new double[m];
+        for (int k = 0; k < m; k++)
+        {
+            double d = k * step;
+            int i0 = IndexAtX(p0, _hoverSelX, d), i1 = IndexAtX(p1, _hoverSelX, d);
+            if (i0 < 0 || i1 < 0) continue;
+            var a = p0[i0]; var b = p1[i1];
+            double v;
+            switch (mode)
+            {
+                case "speed": v = a.Speed - b.Speed; break;
+                case "throttle": v = a.Throttle * pc0 - b.Throttle * pc1; break;
+                case "brake": v = a.Brake * pc0 - b.Brake * pc1; break;
+                case "pedals": v = (a.Throttle * pc0 - a.Brake * pc0) - (b.Throttle * pc1 - b.Brake * pc1); break;
+                default:
+                    double dx = (a.MapX - b.MapX) * _lnSc, dy = (a.MapY - b.MapY) * _lnSc;
+                    v = Math.Sqrt(dx * dx + dy * dy); break;
+            }
+            raw[k] = Math.Abs(v); sgn[k] = v;
+        }
+        // media mobile a 3 punti
+        var dif = new double[m];
+        for (int k = 0; k < m; k++) dif[k] = (raw[Math.Max(k - 1, 0)] + raw[k] + raw[Math.Min(k + 1, m - 1)]) / 3.0;
+
+        double thr = mode == "speed" ? 6 : mode == "lap" ? 1.0 : 20;     // sotto soglia non c'è niente da segnalare
+        int win = (int)(60 / step);                                       // massimo locale su +-60 m
+        var peaks = new List<int>();
+        for (int k = 0; k < m; k++)
+        {
+            if (dif[k] < thr) continue;
+            bool isMax = true;
+            for (int j = Math.Max(0, k - win); j <= Math.Min(m - 1, k + win) && isMax; j++)
+                if (dif[j] > dif[k] || (dif[j] == dif[k] && j < k)) isMax = false;
+            if (isMax) peaks.Add(k);
+        }
+        peaks.Sort((x, y) => dif[y].CompareTo(dif[x]));
+        var chosen = new List<int>();
+        foreach (int k in peaks)
+        {
+            if (chosen.Count >= 6) break;
+            if (chosen.All(c => Math.Abs(c - k) * step >= 150)) chosen.Add(k);
+        }
+
+        double W = LinesCanvas.ActualWidth, H = LinesCanvas.ActualHeight;
+        foreach (int k in chosen)
+        {
+            double d = k * step;
+            int i0 = IndexAtX(p0, _hoverSelX, d), i1 = IndexAtX(p1, _hoverSelX, d);
+            var a = p0[i0]; var b = p1[i1];
+            var sp = LnToScreen((a.MapX + b.MapX) / 2 * _lnSc, (a.MapY + b.MapY) / 2 * _lnSc);
+            if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) continue;
+
+            int hi = sgn[k] >= 0 ? 0 : 1;                                  // giro con il valore maggiore
+            Color col = mode == "lap" ? Color.FromRgb(235, 235, 240) : LapColors[hi];
+            string tag = entries[hi].Label; int sx = tag.IndexOf(' '); if (sx > 0) tag = tag[..sx];
+            string txt = mode == "speed" ? $"{tag} +{dif[k]:F0} km/h"
+                       : mode == "lap" ? $"{dif[k]:F1} m apart"
+                       : mode == "brake" ? $"{tag} braking +{dif[k]:F0}%"
+                       : $"{tag} +{dif[k]:F0}%";
+
+            double hgt = 30;
+            LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = Brushes.White, StrokeThickness = 1.4, IsHitTestVisible = false });
+            var flag = new Polygon
+            {
+                Points = new PointCollection { new Point(sp.X, sp.Y - hgt), new Point(sp.X + 15, sp.Y - hgt + 5.5), new Point(sp.X, sp.Y - hgt + 11) },
+                Fill = new SolidColorBrush(col), Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false
+            };
+            LinesCanvas.Children.Add(flag);
+            var dot = new Ellipse { Width = 6, Height = 6, Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false };
+            Canvas.SetLeft(dot, sp.X - 3); Canvas.SetTop(dot, sp.Y - 3);
+            LinesCanvas.Children.Add(dot);
+            var label = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(225, 24, 24, 26)), CornerRadius = new CornerRadius(3), Padding = new Thickness(5, 1, 5, 1), IsHitTestVisible = false,
+                Child = new TextBlock { Text = txt, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(col) }
+            };
+            label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            double lx = Math.Min(sp.X + 19, W - label.DesiredSize.Width - 4), ly = Math.Max(4, sp.Y - hgt - 3);
+            Canvas.SetLeft(label, Math.Max(4, lx)); Canvas.SetTop(label, ly);
+            LinesCanvas.Children.Add(label);
+        }
+    }
+
+    private sealed class LnBrakeZone { public double StartD, EndD, StartT, EndT, Peak; public double Dur => EndT - StartT; }
+
+    // Zone di frenata di un giro: tratti con freno oltre la soglia (almeno 0,3 s; interruzioni sotto 0,2 s non separano le zone)
+    private static List<LnBrakeZone> LnBrakeZones(List<TelemetryPoint> pts, double thr, double pc)
+    {
+        var zones = new List<LnBrakeZone>();
+        LnBrakeZone? cur = null; double lastOn = 0;
+        foreach (var p in pts)
+        {
+            bool on = p.Brake > thr;
+            if (on)
+            {
+                if (cur == null) cur = new LnBrakeZone { StartD = p.Distance, StartT = p.Time, Peak = 0 };
+                cur.EndD = p.Distance; cur.EndT = p.Time; lastOn = p.Time;
+                cur.Peak = Math.Max(cur.Peak, p.Brake * pc);
+            }
+            else if (cur != null && p.Time - lastOn > 0.2)
+            {
+                if (cur.Dur >= 0.3) zones.Add(cur);
+                cur = null;
+            }
+        }
+        if (cur != null && cur.Dur >= 0.3) zones.Add(cur);
+        return zones;
+    }
+
+    // Canale Brake: una bandierina per ogni staccata confrontabile, con il punto di staccata (m), la durata e l'intensità
+    private void DrawBrakeFlags(List<ComparisonEntry> entries)
+    {
+        var p0 = entries[0].Points; var p1 = entries[1].Points;
+        double pc0 = _lnPct.Length > 0 ? _lnPct[0] : 100, pc1 = _lnPct.Length > 1 ? _lnPct[1] : 100;
+        double maxB = Math.Max(p0.Max(q => q.Brake), p1.Max(q => q.Brake));
+        if (maxB < 1e-9) return;
+        double thr = 0.10 * maxB;
+        var z0 = LnBrakeZones(p0, thr, pc0); var z1 = LnBrakeZones(p1, thr, pc1);
+
+        var pairs = new List<(LnBrakeZone A, LnBrakeZone B, double Score)>();
+        foreach (var a in z0)
+        {
+            LnBrakeZone? best = null;
+            foreach (var b in z1)
+                if (Math.Abs(b.StartD - a.StartD) <= 120 && (best == null || Math.Abs(b.StartD - a.StartD) < Math.Abs(best.StartD - a.StartD))) best = b;
+            if (best == null) continue;
+            double dS = Math.Abs(best.StartD - a.StartD), dP = Math.Abs(best.Peak - a.Peak);
+            if (dS < 3 && dP < 15) continue;                      // differenze trascurabili
+            pairs.Add((a, best, dS + 0.3 * dP));
+        }
+        pairs.Sort((x, y) => y.Score.CompareTo(x.Score));
+        double W = LinesCanvas.ActualWidth, H = LinesCanvas.ActualHeight;
+        string t0 = entries[0].Label; int s0 = t0.IndexOf(' '); if (s0 > 0) t0 = t0[..s0];
+        string t1 = entries[1].Label; int s1 = t1.IndexOf(' '); if (s1 > 0) t1 = t1[..s1];
+        foreach (var (a, b, _) in pairs.Take(6))
+        {
+            double d = Math.Min(a.StartD, b.StartD);
+            int i0 = IndexAtX(p0, _hoverSelX, d), i1 = IndexAtX(p1, _hoverSelX, d);
+            if (i0 < 0 || i1 < 0) continue;
+            var sp = LnToScreen((p0[i0].MapX + p1[i1].MapX) / 2 * _lnSc, (p0[i0].MapY + p1[i1].MapY) / 2 * _lnSc);
+            double diff = b.StartD - a.StartD;                      // >0: il secondo giro frena più tardi
+            int later = diff > 0 ? 1 : 0;
+            string head = Math.Abs(diff) < 1 ? "same brake point" : $"{(later == 1 ? t1 : t0)} brakes {Math.Abs(diff):F0} m later";
+            LnAddFlag(sp, LapColors[later], new[]
+            {
+                head,
+                $"{t0}  {a.Dur:F1} s · peak {a.Peak:F0}%",
+                $"{t1}  {b.Dur:F1} s · peak {b.Peak:F0}%"
+            }, W, H);
+        }
+    }
+
+    // Bandierina con etichetta a più righe (la prima nel colore indicato)
+    private void LnAddFlag(Point sp, Color col, string[] lines, double W, double H)
+    {
+        if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) return;
+        double hgt = 30;
+        LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = Brushes.White, StrokeThickness = 1.4, IsHitTestVisible = false });
+        LinesCanvas.Children.Add(new Polygon
+        {
+            Points = new PointCollection { new Point(sp.X, sp.Y - hgt), new Point(sp.X + 15, sp.Y - hgt + 5.5), new Point(sp.X, sp.Y - hgt + 11) },
+            Fill = new SolidColorBrush(col), Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false
+        });
+        var dot = new Ellipse { Width = 6, Height = 6, Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false };
+        Canvas.SetLeft(dot, sp.X - 3); Canvas.SetTop(dot, sp.Y - 3);
+        LinesCanvas.Children.Add(dot);
+        var panel = new StackPanel();
+        for (int i = 0; i < lines.Length; i++)
+            panel.Children.Add(new TextBlock { Text = lines[i], FontSize = i == 0 ? 11 : 10.5, FontWeight = i == 0 ? FontWeights.SemiBold : FontWeights.Normal, Foreground = i == 0 ? new SolidColorBrush(col) : Brushes.White });
+        var label = new Border { Background = new SolidColorBrush(Color.FromArgb(225, 24, 24, 26)), CornerRadius = new CornerRadius(3), Padding = new Thickness(5, 2, 5, 2), IsHitTestVisible = false, Child = panel };
+        label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double lx = Math.Min(sp.X + 19, W - label.DesiredSize.Width - 4), ly = Math.Max(4, sp.Y - hgt - 3);
+        Canvas.SetLeft(label, Math.Max(4, lx)); Canvas.SetTop(label, ly);
+        LinesCanvas.Children.Add(label);
+    }
+
+    // Sposta una polilinea (coordinate schermo) di d pixel a sinistra del senso di marcia (d<0: a destra)
+    private static List<Point> LnOffset(List<Point> p, double d)
+    {
+        int n = p.Count;
+        var r = new List<Point>(n);
+        for (int i = 0; i < n; i++)
+        {
+            var a = p[Math.Max(i - 3, 0)]; var b = p[Math.Min(i + 3, n - 1)];
+            double tx = b.X - a.X, ty = b.Y - a.Y, len = Math.Sqrt(tx * tx + ty * ty);
+            if (len < 1e-9) { r.Add(p[i]); continue; }
+            r.Add(new Point(p[i].X + d * ty / len, p[i].Y - d * tx / len));   // normale sinistra con Y verso il basso
+        }
+        return r;
+    }
+
+    // Lisciatura leggera delle posizioni GPS (media pesata 1-2-3-2-1) per togliere il rumore del campionamento
+    private static List<Point> LnSmooth(List<Point> p)
+    {
+        int n = p.Count;
+        if (n < 5) return p;
+        var w = new[] { 1.0, 2.0, 3.0, 2.0, 1.0 };
+        var r = new List<Point>(n);
+        for (int i = 0; i < n; i++)
+        {
+            double sx = 0, sy = 0, sw = 0;
+            for (int k = -2; k <= 2; k++)
+            {
+                int j = i + k;
+                if (j < 0 || j >= n) continue;   // ai capi la finestra si accorcia
+                sx += p[j].X * w[k + 2]; sy += p[j].Y * w[k + 2]; sw += w[k + 2];
+            }
+            r.Add(new Point(sx / sw, sy / sw));
+        }
+        return r;
+    }
+
+    // Percorso da disegnare: spline di Catmull-Rom fra i campioni, con più punti dove i segmenti sono lunghi a schermo.
+    // Seg = indice del segmento originale (serve per il colore).
+    private List<(Point P, int Seg)> LnRenderPath(List<Point> pts)
+    {
+        var res = new List<(Point P, int Seg)>();
+        int n = pts.Count;
+        if (n < 2) return res;
+        for (int i = 0; i < n - 1; i++)
+        {
+            var p0 = pts[Math.Max(i - 1, 0)]; var p1 = pts[i]; var p2 = pts[i + 1]; var p3 = pts[Math.Min(i + 2, n - 1)];
+            double len = Math.Sqrt((p2.X - p1.X) * (p2.X - p1.X) + (p2.Y - p1.Y) * (p2.Y - p1.Y)) * _lnS;
+            int steps = Math.Clamp((int)Math.Ceiling(len / 4.0), 1, 8);
+            for (int st = 0; st < steps; st++)
+            {
+                double t = (double)st / steps, t2 = t * t, t3 = t2 * t;
+                double x = 0.5 * (2 * p1.X + (-p0.X + p2.X) * t + (2 * p0.X - 5 * p1.X + 4 * p2.X - p3.X) * t2 + (-p0.X + 3 * p1.X - 3 * p2.X + p3.X) * t3);
+                double y = 0.5 * (2 * p1.Y + (-p0.Y + p2.Y) * t + (2 * p0.Y - 5 * p1.Y + 4 * p2.Y - p3.Y) * t2 + (-p0.Y + 3 * p1.Y - 3 * p2.Y + p3.Y) * t3);
+                res.Add((new Point(x, y), i));
+            }
+        }
+        res.Add((pts[n - 1], n - 2));
+        return res;
+    }
+
+    private static Color LnLerp(Color a, Color b, double t)
+    {
+        t = Math.Clamp(t, 0, 1);
+        return Color.FromRgb((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
+    }
+
+    private void DrawLines()
+    {
+        if (LinesCanvas is null) return;
+        LinesCanvas.Children.Clear();
+        _lnDots.Clear(); _lnCursorText = null;
+        // Il delta richiede due giri
+        ChkLnDelta.IsEnabled = ChkLnFlags.IsEnabled = _hoverEntries != null && _hoverEntries.Count == 2;
+        double W = LinesCanvas.ActualWidth, H = LinesCanvas.ActualHeight;
+        if (W < 80 || H < 80) return;
+        // Con la finestra stretta la mappa è piccola: pista e linee si assottigliano in proporzione (riferimento: altezza ~850 px)
+        _lnK = Math.Clamp(Math.Min(W, H) / 850.0, 0.45, 1.0);
+
+        // Sfondo: texture erba (piastrella) + sfumatura radiale che vira al grigio verso i bordi
+        LinesCanvas.Children.Add(new Rectangle { Width = W, Height = H, Fill = GrassBrush(), IsHitTestVisible = false });
+        var vignette = new RadialGradientBrush
+        {
+            Center = new Point(0.5, 0.5), GradientOrigin = new Point(0.5, 0.5), RadiusX = 0.78, RadiusY = 0.78,
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb(0, 120, 125, 120), 0.0),
+                new GradientStop(Color.FromArgb(0, 120, 125, 120), 0.55),
+                new GradientStop(Color.FromArgb(215, 105, 108, 105), 1.0)
+            }
+        };
+        LinesCanvas.Children.Add(new Rectangle { Width = W, Height = H, Fill = vignette, IsHitTestVisible = false });
+
+        var entries = _hoverEntries ?? new List<ComparisonEntry>();
+        if (entries.Count == 0)
+        {
+            LnMessage(W, H, "Select laps from the session or from the saved library");
+            return;
+        }
+        _hoverSelX = p => p.Distance;
+
+        // Traiettorie (metri); un giro senza GPS (salvato con una versione precedente) non si può disegnare
+        _lnTraj = new List<List<Point>>(); _lnTrajIdx = new List<List<int>>();
+        var missing = new List<string>();
+        double sc = 1.0;
+        bool anyGps = entries.Any(en => en.Points.Any(p => p.MapX != 0 || p.MapY != 0));
+        if (anyGps)
+        {
+            var all = entries.SelectMany(en => en.Points).Where(p => p.MapX != 0 || p.MapY != 0).ToList();
+            double spanX = all.Max(p => p.MapX) - all.Min(p => p.MapX), spanY = all.Max(p => p.MapY) - all.Min(p => p.MapY);
+            sc = (spanX < 1.0 && spanY < 1.0) ? LnMetersPerDegree : 1.0;
+        }
+        _lnSc = sc;
+        foreach (var en in entries)
+        {
+            var pl = new List<Point>(); var ix = new List<int>();
+            for (int i = 0; i < en.Points.Count; i++)
+            {
+                var p = en.Points[i];
+                if (p.MapX == 0 && p.MapY == 0) continue;
+                pl.Add(new Point(p.MapX * sc, p.MapY * sc)); ix.Add(i);
+            }
+            if (pl.Count < 2) missing.Add(en.Label);
+            _lnTraj.Add(LnSmooth(pl)); _lnTrajIdx.Add(ix);
+        }
+        if (missing.Count > 0)
+        {
+            LnMessage(W, H, "No GPS position in: " + string.Join(", ", missing)
+                + "\nLaps saved with an earlier version have none: save them again from the session.");
+            return;
+        }
+
+        // Nastro dal profilo archiviato del circuito (stessa conversione in metri)
+        string track = CurrentRefTrack();
+        bool ribbon = false;
+        if (!string.IsNullOrWhiteSpace(track))
+        {
+            _lnMap = _mapStore.Load(track);
+            if (_lnMap != null && _lnMap.Xs.Length > 2)
+            {
+                double mx = _lnMap.Xs.Max() - _lnMap.Xs.Min(), my = _lnMap.Ys.Max() - _lnMap.Ys.Min();
+                double msc = (mx < 1.0 && my < 1.0) ? LnMetersPerDegree : 1.0;
+                ribbon = BuildRibbon(_lnMap, msc);
+            }
+        }
+        if (!ribbon) { _lnLeftEdge.Clear(); _lnRightEdge.Clear(); }
+
+        // Adattamento alla finestra (alla prima apertura, dopo un cambio di circuito, o doppio clic)
+        if (_lnFit || _lnTrackShown != track || _lnS <= 0)
+        {
+            var bounds = new List<Point>();
+            if (ribbon) { bounds.AddRange(_lnLeftEdge); bounds.AddRange(_lnRightEdge); }
+            else foreach (var t in _lnTraj) bounds.AddRange(t);
+            double minX = bounds.Min(p => p.X), maxX = bounds.Max(p => p.X);
+            double minY = bounds.Min(p => p.Y), maxY = bounds.Max(p => p.Y);
+            const double pad = 24;
+            double bw = Math.Max(maxX - minX, 1), bh = Math.Max(maxY - minY, 1);
+            _lnS = Math.Min((W - 2 * pad) / bw, (H - 2 * pad) / bh);
+            _lnFitS = _lnS;
+            _lnOx = pad + ((W - 2 * pad) - bw * _lnS) / 2 - minX * _lnS;
+            _lnOy = pad + ((H - 2 * pad) - bh * _lnS) / 2 + maxY * _lnS;
+            _lnFit = false; _lnTrackShown = track;
+        }
+        // Larghezza della pista "in scala" con le linee: a vista intera la pista vera sarebbe più sottile delle
+        // traiettorie, quindi si allarga fino a una larghezza minima a schermo; con lo zoom torna alla misura reale.
+        if (ribbon) LnApplyRibbonScale(Math.Max(1.0, LnMinRibbonPx * _lnK / Math.Max(_lnMedW * _lnS, 1e-6)));
+
+        // Asfalto
+        if (ribbon)
+        {
+            var g = new StreamGeometry { FillRule = FillRule.EvenOdd };
+            using (var ctx = g.Open())
+            {
+                foreach (var edge in new[] { _lnLeftEdge, _lnRightEdge })
+                {
+                    ctx.BeginFigure(LnToScreen(edge[0].X, edge[0].Y), true, true);
+                    ctx.PolyLineTo(edge.Skip(1).Select(p => LnToScreen(p.X, p.Y)).ToList(), true, true);
+                }
+            }
+            g.Freeze();
+            LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(Color.FromRgb(124, 124, 132)), IsHitTestVisible = false });
+            bool soft = ChkLnSoft.IsChecked == true;
+            // Bordo: linea sottile, oppure (soft) tre tratti sempre più larghi e trasparenti nel colore dell'asfalto,
+            // che sfumano verso lo sfondo
+            var edgeStyles = soft
+                ? new[] { (T: 11.0 * _lnK, A: (byte)40, C: Color.FromRgb(124, 124, 132)), (T: 6.5 * _lnK, A: (byte)75, C: Color.FromRgb(124, 124, 132)), (T: Math.Max(3.0 * _lnK, 1.8), A: (byte)120, C: Color.FromRgb(124, 124, 132)) }
+                : new[] { (T: Math.Max(1.3 * _lnK, 0.9), A: (byte)230, C: Color.FromRgb(215, 215, 222)) };
+            foreach (var st in edgeStyles)
+                foreach (var edge in new[] { _lnLeftEdge, _lnRightEdge })
+                {
+                    var pl = new Polyline { Stroke = new SolidColorBrush(Color.FromArgb(st.A, st.C.R, st.C.G, st.C.B)), StrokeThickness = st.T, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
+                    foreach (var p in edge) pl.Points.Add(LnToScreen(p.X, p.Y));
+                    pl.Points.Add(LnToScreen(edge[0].X, edge[0].Y));
+                    LinesCanvas.Children.Add(pl);
+                }
+        }
+        else
+        {
+            LnMessage(W, 22, "Track edges not available for this circuit yet: load a session on it to build them");
+        }
+
+        // Sfondo del nastro per microsettori (solo con due giri): colore del giro che guadagna, come nella corsia Delta
+        bool tinted = false;
+        if (ribbon && entries.Count == 2 && ChkLnDelta.IsChecked == true)
+        {
+            var delta = ComputeDelta(entries[0].Points, entries[1].Points);
+            int nv = _lnLeftEdge.Count;
+            if (delta.Count > 2 && delta[^1].X > 50 && nv > 20)
+            {
+                double total = delta[^1].X, secLen = total / 25.0, start = 0, dStart = delta[0].Y;
+                var secs = new List<(double A, double B, double D)>();
+                for (int di = 0; di < delta.Count; di++)
+                {
+                    if (delta[di].X - start >= secLen && di < delta.Count - 1)
+                    { secs.Add((start, delta[di].X, delta[di].Y - dStart)); start = delta[di].X; dStart = delta[di].Y; }
+                }
+                if (start < total) secs.Add((start, total, delta[^1].Y - dStart));
+                foreach (var (a, b, d) in secs)
+                {
+                    if (Math.Abs(d) < 0.01) continue;
+                    int i0 = (int)Math.Round(a / total * nv), i1 = (int)Math.Round(b / total * nv);
+                    if (i1 <= i0) continue;
+                    var gs = new StreamGeometry();
+                    using (var ctx = gs.Open())
+                    {
+                        ctx.BeginFigure(LnToScreen(_lnLeftEdge[i0 % nv].X, _lnLeftEdge[i0 % nv].Y), true, true);
+                        var pts = new List<Point>();
+                        for (int i = i0 + 1; i <= i1; i++) pts.Add(LnToScreen(_lnLeftEdge[i % nv].X, _lnLeftEdge[i % nv].Y));
+                        for (int i = i1; i >= i0; i--) pts.Add(LnToScreen(_lnRightEdge[i % nv].X, _lnRightEdge[i % nv].Y));
+                        ctx.PolyLineTo(pts, false, false);
+                    }
+                    gs.Freeze();
+                    var col = d > 0 ? LapColors[0] : LapColors[1];
+                    byte alpha = (byte)(255 * Math.Clamp(0.14 + Math.Abs(d) / 0.10 * 0.42, 0.14, 0.56));
+                    LinesCanvas.Children.Add(new Path { Data = gs, Fill = new SolidColorBrush(Color.FromArgb(alpha, col.R, col.G, col.B)), IsHitTestVisible = false });
+                    tinted = true;
+                }
+            }
+        }
+
+        // Traiettorie. Con una metrica (velocità, gas, freno) entrambi i giri sono colorati per la metrica e il giro
+        // si riconosce dal contorno (alone) nel suo colore; con "Driving line" ogni giro ha il proprio colore.
+        bool metric = _lnColorBy != "lap";
+        double kk = Math.Max(_lnK, 0.65);
+        var rps = _lnTraj.Select(LnRenderPath).ToList();
+        if (!metric)
+        {
+            for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
+            {
+                var pl = new Polyline { Stroke = new SolidColorBrush(LapColors[gi]), StrokeThickness = (gi == 0 ? 2.6 : 1.8) * kk, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
+                foreach (var rp in rps[gi]) pl.Points.Add(LnToScreen(rp.P.X, rp.P.Y));
+                LinesCanvas.Children.Add(pl);
+            }
+        }
+        else
+        {
+            double core = 2.4 * kk, halo = core + 2.4 * kk;
+            // Posizioni a schermo; con "Side by side" le due linee corrono affiancate (primo giro a sinistra nel senso di marcia,
+            // secondo a destra) di un offset fisso in pixel, così non si coprono anche quando le traiettorie coincidono
+            bool split = ChkLnSplit.IsChecked == true && _lnTraj.Count == 2;
+            var sps = new List<List<Point>>();
+            for (int gi = 0; gi < _lnTraj.Count; gi++)
+            {
+                var scr = rps[gi].Select(q => LnToScreen(q.P.X, q.P.Y)).ToList();
+                sps.Add(split ? LnOffset(scr, (gi == 0 ? 1 : -1) * (halo / 2 + 0.3)) : scr);
+            }
+            // 1) aloni nel colore del giro (il secondo sotto)
+            for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
+            {
+                var pl = new Polyline { Stroke = new SolidColorBrush(LapColors[gi]), StrokeThickness = halo, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false };
+                foreach (var q in sps[gi]) pl.Points.Add(q);
+                LinesCanvas.Children.Add(pl);
+            }
+            // 2) nuclei colorati per metrica, con la stessa scala per i due giri
+            double maxT = 1e-9, maxB = 1e-9;
+            foreach (var en in entries.Take(2)) { maxT = Math.Max(maxT, en.Points.Max(q => q.Throttle)); maxB = Math.Max(maxB, en.Points.Max(q => q.Brake)); }
+            Func<TelemetryPoint, double> f = _lnColorBy == "speed" ? (p => p.Speed)
+                                           : _lnColorBy == "throttle" ? (p => p.Throttle)
+                                           : _lnColorBy == "pedals" ? (p => (p.Brake / maxB > 0.05) ? -(p.Brake / maxB) : p.Throttle / maxT)
+                                           : (p => p.Brake);
+            double lo = double.MaxValue, hi = double.MinValue;
+            for (int gi = 0; gi < _lnTraj.Count && gi < entries.Count; gi++)
+                foreach (int i in _lnTrajIdx[gi]) { double v = f(entries[gi].Points[i]); if (v < lo) lo = v; if (v > hi) hi = v; }
+            if (_lnColorBy == "pedals") { lo = -1; hi = 1; }
+            else if (_lnColorBy != "speed") lo = 0;   // gas/freno: da 0 al massimo (la scala dei dati può essere 0..1 o 0..100)
+            if (hi - lo < 1e-9) hi = lo + 1;
+            const int B = 24;
+            for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
+            {
+                var src = entries[gi].Points; var idx = _lnTrajIdx[gi]; var rp = rps[gi];
+                var geos = new StreamGeometry[B]; var ctxs = new StreamGeometryContext[B];
+                for (int i = 1; i < rp.Count; i++)
+                {
+                    double v = (f(src[idx[Math.Min(rp[i].Seg + 1, idx.Count - 1)]]) - lo) / (hi - lo);
+                    int b = Math.Clamp((int)(v * B), 0, B - 1);
+                    if (geos[b] == null) { geos[b] = new StreamGeometry(); ctxs[b] = geos[b].Open(); }
+                    ctxs[b].BeginFigure(sps[gi][i - 1], false, false);
+                    ctxs[b].LineTo(sps[gi][i], true, false);
+                }
+                for (int b = 0; b < B; b++)
+                {
+                    if (geos[b] == null) continue;
+                    ctxs[b].Close(); geos[b].Freeze();
+                    LinesCanvas.Children.Add(new Path
+                    {
+                        Data = geos[b], StrokeThickness = core, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+                        Stroke = new SolidColorBrush(LnMetricColor(_lnColorBy, (b + 0.5) / B)), IsHitTestVisible = false
+                    });
+                }
+            }
+        }
+
+        if (ChkLnFlags.IsChecked == true && entries.Count == 2) DrawLinesFlags(entries);
+
+        // Legenda
+        var leg = new StackPanel { IsHitTestVisible = false };
+        for (int gi = 0; gi < entries.Count && gi < 2; gi++)
+        {
+            leg.Children.Add(new TextBlock { Text = (metric ? "◯ " : "━ ") + entries[gi].Label, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(LapColors[gi]) });
+        }
+        var noteBrush = new SolidColorBrush(Color.FromRgb(200, 225, 200));
+        if (metric)
+            leg.Children.Add(new TextBlock { Text = (_lnColorBy == "pedals" ? "Line: green = throttle, red = brake · outline = lap colour"
+                                                   : $"Line: {_lnColorBy} · outline = lap colour") + (ChkLnSplit.IsChecked == true && entries.Count == 2 ? " · laps side by side (1st on the left)" : ""), FontSize = 10.5, Foreground = noteBrush });
+        if (tinted)
+            leg.Children.Add(new TextBlock { Text = "Delta time: track tinted by who gains in each microsector", FontSize = 10.5, Foreground = noteBrush });
+        Canvas.SetLeft(leg, 10); Canvas.SetTop(leg, 8);
+        LinesCanvas.Children.Add(leg);
+        var hint = new TextBlock { Text = "Wheel: zoom · drag: pan · double-click: fit", FontSize = 10.5, Foreground = new SolidColorBrush(Color.FromRgb(200, 225, 200)), IsHitTestVisible = false };
+        Canvas.SetLeft(hint, 10); Canvas.SetTop(hint, H - 20);
+        LinesCanvas.Children.Add(hint);
+
+        // Segnaposto e riquadro del passaggio del mouse sulla traiettoria
+        _lnPct = entries.Select(en => en.Points.Count > 0 && en.Points.Max(q => q.Throttle) > 1.5 ? 1.0 : 100.0).ToArray();
+        _lnHoverRing = new Ellipse { Width = 18, Height = 18, Stroke = Brushes.White, StrokeThickness = 2, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+        _lnHoverText = new TextBlock { FontSize = 11.5, Foreground = Brushes.White };
+        _lnHoverBox = new Border { Background = new SolidColorBrush(Color.FromArgb(230, 24, 24, 26)), BorderBrush = new SolidColorBrush(Color.FromRgb(90, 90, 96)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 4, 6, 4), CornerRadius = new CornerRadius(3), Child = _lnHoverText, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+        LinesCanvas.Children.Add(_lnHoverRing); LinesCanvas.Children.Add(_lnHoverBox);
+
+        // Slider adattato allo zoom: copre il tratto visibile del primo giro (tutto il giro senza zoom),
+        // così con la mappa ingrandita lo stesso spostamento corrisponde a pochi metri.
+        double maxDist = entries.Max(en => en.Points.Count > 0 ? en.Points[^1].Distance : 0);
+        if (_lnCursorDist < 0) _lnCursorDist = CursorSlider.Value / 1000.0 * maxDist;
+        _lnCursorDist = Math.Clamp(_lnCursorDist, 0, maxDist);
+        _lnDLo = 0; _lnDHi = Math.Max(maxDist, 1);
+        if (_lnS > _lnFitS * 1.3 && _lnTraj.Count > 0)
+        {
+            var t0 = _lnTraj[0]; var ix0 = _lnTrajIdx[0]; var p0 = entries[0].Points;
+            // tratti consecutivi dentro il riquadro; si sceglie quello col cursore, altrimenti il più lungo
+            double bestLo = 0, bestHi = 0, bestLen = -1; bool bestHasCursor = false;
+            int k = 0;
+            while (k < t0.Count)
+            {
+                var sp0 = LnToScreen(t0[k].X, t0[k].Y);
+                if (sp0.X < 0 || sp0.X > W || sp0.Y < 0 || sp0.Y > H) { k++; continue; }
+                int k1 = k;
+                while (k1 + 1 < t0.Count)
+                {
+                    var q = LnToScreen(t0[k1 + 1].X, t0[k1 + 1].Y);
+                    if (q.X < 0 || q.X > W || q.Y < 0 || q.Y > H) break;
+                    k1++;
+                }
+                double dl = p0[ix0[k]].Distance, dh = p0[ix0[k1]].Distance;
+                bool hasC = _lnCursorDist >= dl && _lnCursorDist <= dh;
+                if ((hasC && !bestHasCursor) || (hasC == bestHasCursor && dh - dl > bestLen))
+                { bestLo = dl; bestHi = dh; bestLen = dh - dl; bestHasCursor = hasC; }
+                k = k1 + 1;
+            }
+            if (bestLen > 1) { _lnDLo = bestLo; _lnDHi = bestHi; }
+        }
+        _lnSetting = true;
+        CursorSlider.Value = Math.Clamp((_lnCursorDist - _lnDLo) / (_lnDHi - _lnDLo), 0, 1) * 1000.0;
+        _lnSetting = false;
+
+        // Cursore: pallini e testo
+        for (int gi = 0; gi < entries.Count && gi < 2; gi++)
+        {
+            double ds = gi == 0 ? 15 : 9;   // il primo giro più grande: i due pallini restano visibili anche sovrapposti
+            var dot = new Ellipse { Width = ds, Height = ds, Fill = new SolidColorBrush(LapColors[gi]), Stroke = Brushes.White, StrokeThickness = 1.5, IsHitTestVisible = false };
+            _lnDots.Add(dot); LinesCanvas.Children.Add(dot);
+        }
+        _lnCursorText = new TextBlock { FontSize = 11.5, Foreground = Brushes.White, IsHitTestVisible = false };
+        var box = new Border { Background = new SolidColorBrush(Color.FromArgb(215, 30, 30, 32)), Padding = new Thickness(6, 3, 6, 3), CornerRadius = new CornerRadius(3), Child = _lnCursorText, IsHitTestVisible = false };
+        Canvas.SetRight(box, 10); Canvas.SetTop(box, 8);
+        LinesCanvas.Children.Add(box);
+        UpdateLinesCursor();
+    }
+
+    private static ImageBrush? _grassBrush;
+
+    // Texture erba generata una volta: rumore di valore (macchie) + grana fine, ripetibile senza giunture
+    private static Brush GrassBrush()
+    {
+        if (_grassBrush != null) return _grassBrush;
+        const int N = 192, G = 12;                       // lato in pixel, celle del rumore a bassa frequenza
+        var rnd = new Random(7);
+        var grid = new double[G, G];
+        for (int i = 0; i < G; i++) for (int j = 0; j < G; j++) grid[i, j] = rnd.NextDouble() * 2 - 1;
+        var px = new byte[N * N * 4];
+        double cell = (double)N / G;
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                double gx = x / cell, gy = y / cell;
+                int x0 = (int)gx % G, y0 = (int)gy % G, x1 = (x0 + 1) % G, y1 = (y0 + 1) % G;
+                double fx = gx - Math.Floor(gx), fy = gy - Math.Floor(gy);
+                fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+                double blotch = grid[x0, y0] * (1 - fx) * (1 - fy) + grid[x1, y0] * fx * (1 - fy)
+                              + grid[x0, y1] * (1 - fx) * fy + grid[x1, y1] * fx * fy;
+                double grain = rnd.NextDouble() * 2 - 1;
+                double k = 1 + 0.16 * blotch + 0.05 * grain;
+                int o = (y * N + x) * 4;
+                px[o] = (byte)Math.Clamp(72 * k, 0, 255);       // B
+                px[o + 1] = (byte)Math.Clamp(118 * k, 0, 255);   // G
+                px[o + 2] = (byte)Math.Clamp(66 * k, 0, 255);   // R
+                px[o + 3] = 255;
+            }
+        var bmp = new System.Windows.Media.Imaging.WriteableBitmap(N, N, 96, 96, PixelFormats.Bgra32, null);
+        bmp.WritePixels(new Int32Rect(0, 0, N, N), px, N * 4, 0);
+        bmp.Freeze();
+        var br = new ImageBrush(bmp)
+        {
+            TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute,
+            Viewport = new Rect(0, 0, N, N), Stretch = Stretch.Fill
+        };
+        br.Freeze();
+        _grassBrush = br;
+        return br;
+    }
+
+    private void LnMessage(double w, double top, string text)
+    {
+        var tb = new TextBlock { Text = text, FontSize = 13, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, MaxWidth = Math.Max(200, w - 40), IsHitTestVisible = false };
+        Canvas.SetLeft(tb, 20); Canvas.SetTop(tb, top > 60 ? top / 2 - 10 : 30);
+        LinesCanvas.Children.Add(tb);
+    }
+
+    // Posiziona i pallini alla distanza indicata dal cursore (frazione del giro più lungo)
+    private void UpdateLinesCursor()
+    {
+        if (_lnDots.Count == 0 || _hoverEntries.Count == 0) return;
+        double dist = _lnCursorDist;
+        var sb = new System.Text.StringBuilder($"{dist:F0} m");
+        for (int gi = 0; gi < _lnDots.Count && gi < _hoverEntries.Count; gi++)
+        {
+            var pts = _hoverEntries[gi].Points;
+            int ci = IndexAtX(pts, _hoverSelX, dist);
+            if (ci < 0 || gi >= _lnTraj.Count) continue;
+            // punto della traiettoria con campione più vicino a ci
+            var ix = _lnTrajIdx[gi]; int lo = 0, hi = ix.Count - 1;
+            while (hi - lo > 1) { int mid = (lo + hi) / 2; if (ix[mid] < ci) lo = mid; else hi = mid; }
+            int k = (ix.Count > 0 && Math.Abs(ix[lo] - ci) <= Math.Abs(ix[hi] - ci)) ? lo : hi;
+            var sp = LnToScreen(_lnTraj[gi][k].X, _lnTraj[gi][k].Y);
+            Canvas.SetLeft(_lnDots[gi], sp.X - _lnDots[gi].Width / 2); Canvas.SetTop(_lnDots[gi], sp.Y - _lnDots[gi].Height / 2);
+            string tag = _hoverEntries[gi].Label; int s = tag.IndexOf(' '); if (s > 0) tag = tag[..s];
+            double pc = pts.Max(q => q.Throttle) > 1.5 ? 1.0 : 100.0;   // scala dei dati 0..100 o 0..1 -> percentuale
+            sb.Append($"\n{tag}  {pts[ci].Speed:F0} km/h  T {pts[ci].Throttle * pc:F0}%  B {pts[ci].Brake * pc:F0}%  {pts[ci].Time:F2} s");
+        }
+        if (_lnCursorText != null) _lnCursorText.Text = sb.ToString();
+    }
+
+    // ---------- Zoom / pan ----------
+
+    private void LinesCanvas_MouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (_lnS <= 0) return;
+        var m = e.GetPosition(LinesCanvas);
+        double wx = (m.X - _lnOx) / _lnS, wy = (_lnOy - m.Y) / _lnS;
+        double f = e.Delta > 0 ? 1.25 : 1 / 1.25;
+        // Non si va oltre la vista iniziale (circuito intero): arrivati lì si ricentra
+        double ns = Math.Clamp(_lnS * f, _lnFitS, _lnFitS * 80);
+        if (ns <= _lnFitS * 1.0001) { _lnFit = true; DrawLines(); return; }
+        _lnS = ns;
+        _lnOx = m.X - wx * _lnS; _lnOy = m.Y + wy * _lnS;
+        DrawLines();
+    }
+
+    private void LinesCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2) { _lnFit = true; DrawLines(); return; }
+        _lnPan = true; _lnPanStart = e.GetPosition(LinesCanvas); _lnPanOx = _lnOx; _lnPanOy = _lnOy;
+        LinesCanvas.CaptureMouse();
+    }
+
+    private void LinesCanvas_MouseLeave(object sender, MouseEventArgs e) => HideLinesHover();
+
+    private void HideLinesHover()
+    {
+        if (_lnHoverRing != null) _lnHoverRing.Visibility = Visibility.Collapsed;
+        if (_lnHoverBox != null) _lnHoverBox.Visibility = Visibility.Collapsed;
+    }
+
+    // Passando sulla traiettoria: dati dei due giri alla distanza del punto più vicino e, con due giri, il distacco
+    private void LinesHover(Point m)
+    {
+        if (_lnHoverRing == null || _lnHoverBox == null || _lnHoverText == null || _lnTraj.Count == 0 || _hoverEntries.Count == 0) return;
+        double best = 14 * 14; int bg = -1, bk = -1;
+        for (int gi = 0; gi < _lnTraj.Count && gi < _hoverEntries.Count; gi++)
+        {
+            var t = _lnTraj[gi];
+            for (int k = 0; k < t.Count; k++)
+            {
+                double dx = _lnOx + t[k].X * _lnS - m.X, dy = _lnOy - t[k].Y * _lnS - m.Y;
+                double d2 = dx * dx + dy * dy;
+                if (d2 < best) { best = d2; bg = gi; bk = k; }
+            }
+        }
+        if (bg < 0) { HideLinesHover(); return; }
+
+        var pts0 = _hoverEntries[bg].Points;
+        double dist = pts0[_lnTrajIdx[bg][bk]].Distance;
+        var sb = new System.Text.StringBuilder($"{dist:F0} m");
+        var tm = new double[_hoverEntries.Count];
+        for (int gi = 0; gi < _hoverEntries.Count && gi < 2; gi++)
+        {
+            var pts = _hoverEntries[gi].Points;
+            int ci = IndexAtX(pts, _hoverSelX, dist);
+            if (ci < 0) continue;
+            var p = pts[ci]; tm[gi] = p.Time;
+            double pc = gi < _lnPct.Length ? _lnPct[gi] : 100.0;
+            string tag = _hoverEntries[gi].Label; int s = tag.IndexOf(' '); if (s > 0) tag = tag[..s];
+            sb.Append($"\n{(gi == bg ? "▶ " : "   ")}{tag}  {p.Speed:F0} km/h  G{p.Gear}  T {p.Throttle * pc:F0}%  B {p.Brake * pc:F0}%  {p.Time:F2} s");
+        }
+        if (_hoverEntries.Count >= 2)
+        {
+            string a = _hoverEntries[0].Label, b = _hoverEntries[1].Label;
+            int sa = a.IndexOf(' '), sb2 = b.IndexOf(' ');
+            sb.Append($"\n   {(sb2 > 0 ? b[..sb2] : b)} vs {(sa > 0 ? a[..sa] : a)}: {tm[1] - tm[0]:+0.000;-0.000} s");
+        }
+        _lnHoverText.Text = sb.ToString();
+
+        var sp = LnToScreen(_lnTraj[bg][bk].X, _lnTraj[bg][bk].Y);
+        Canvas.SetLeft(_lnHoverRing, sp.X - 9); Canvas.SetTop(_lnHoverRing, sp.Y - 9);
+        _lnHoverRing.Visibility = Visibility.Visible;
+        _lnHoverBox.Visibility = Visibility.Visible;
+        _lnHoverBox.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double bw = _lnHoverBox.DesiredSize.Width, bh = _lnHoverBox.DesiredSize.Height;
+        double bx = sp.X + 16, by = sp.Y + 16;
+        if (bx + bw > LinesCanvas.ActualWidth - 4) bx = sp.X - 16 - bw;
+        if (by + bh > LinesCanvas.ActualHeight - 4) by = sp.Y - 16 - bh;
+        Canvas.SetLeft(_lnHoverBox, Math.Max(4, bx)); Canvas.SetTop(_lnHoverBox, Math.Max(4, by));
+    }
+
+    private void LinesCanvas_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_lnPan) { LinesHover(e.GetPosition(LinesCanvas)); return; }
+        HideLinesHover();
+        var p = e.GetPosition(LinesCanvas);
+        _lnOx = _lnPanOx + (p.X - _lnPanStart.X); _lnOy = _lnPanOy + (p.Y - _lnPanStart.Y);
+        DrawLines();
+    }
+
+    private void LinesCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_lnPan) return;
+        _lnPan = false; LinesCanvas.ReleaseMouseCapture();
+
+        // Un clic (senza trascinare) sposta il cursore sul punto di traiettoria più vicino
+        var up = e.GetPosition(LinesCanvas);
+        if (Math.Abs(up.X - _lnPanStart.X) > 4 || Math.Abs(up.Y - _lnPanStart.Y) > 4) return;
+        if (_lnTraj.Count == 0 || _hoverEntries.Count == 0) return;
+        double best = 40 * 40; int bg = -1, bk = -1;
+        for (int gi = 0; gi < _lnTraj.Count && gi < _hoverEntries.Count; gi++)
+        {
+            var t = _lnTraj[gi];
+            for (int k = 0; k < t.Count; k++)
+            {
+                double dx = _lnOx + t[k].X * _lnS - up.X, dy = _lnOy - t[k].Y * _lnS - up.Y;
+                double d2 = dx * dx + dy * dy;
+                if (d2 < best) { best = d2; bg = gi; bk = k; }
+            }
+        }
+        if (bg < 0) return;
+        _lnCursorDist = _hoverEntries[bg].Points[_lnTrajIdx[bg][bk]].Distance;
+        _lnSetting = true;
+        CursorSlider.Value = Math.Clamp((_lnCursorDist - _lnDLo) / Math.Max(_lnDHi - _lnDLo, 1e-6), 0, 1) * 1000.0;
+        _lnSetting = false;
+        UpdateLinesCursor();
+    }
+}

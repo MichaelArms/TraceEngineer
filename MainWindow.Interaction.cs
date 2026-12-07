@@ -269,6 +269,11 @@ public partial class MainWindow : Window
     private void CursorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         _cursorFrac = CursorSlider.Value / 1000.0;   // sempre, anche senza linea
+        if (_activeTab == "lines")
+        {
+            if (!_lnSetting) { _lnCursorDist = _lnDLo + CursorSlider.Value / 1000.0 * (_lnDHi - _lnDLo); UpdateLinesCursor(); }
+            return;
+        }
         if (_cursorLine == null) return;
         UpdateCursorVisual();
     }
@@ -277,6 +282,7 @@ public partial class MainWindow : Window
     private void UpdateCursorVisual()
     {
         _cursorFrac = CursorSlider.Value / 1000.0;
+        if (_activeTab == "lines") return;
         if (_cursorLine == null || _cursorLabel == null || _plotW <= 0) return;
 
         double x = LeftPad + _cursorFrac * _plotW;
