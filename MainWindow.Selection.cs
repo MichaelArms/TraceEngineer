@@ -74,8 +74,15 @@ public partial class MainWindow : Window
         ApplyComparisonState();
     }
 
+    private void ClearSelection_Click(object sender, MouseButtonEventArgs e)
+    {
+        _comparison.Clear();
+        ApplyComparisonState();
+    }
+
     private void ApplyComparisonState()
     {
+        ClearSelText.Visibility = _comparison.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         // Barrette: reset e colori per posizione nel confronto
         foreach (var l in _lapInfos) l.RowBg = TransparentBrush;
         foreach (var s in _savedItems) s.RowBg = TransparentBrush;
@@ -565,18 +572,66 @@ public partial class MainWindow : Window
 
         SavedList.ItemsSource = visible;
         _savedItems = visible;
+        ApplySavedFilter();   // il filtro di ricerca resta attivo dopo l'aggiornamento della lista
         // I giri salvati vengono ricreati: scarta dal confronto quelli non più presenti
         _comparison.RemoveAll(o => o is SavedLapListItem s && !_savedItems.Contains(s));
         ApplyComparisonState();
     }
 
+    // ---- Ricerca nei giri salvati (casella a scomparsa) ----
+    private void SavedSearchIcon_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (SavedSearchBox.Visibility == Visibility.Visible) CloseSavedSearch();
+        else { SavedSearchBox.Visibility = Visibility.Visible; SavedSearchBox.Focus(); }
+    }
+
+    private void CloseSavedSearch()
+    {
+        SavedSearchBox.Text = "";                      // azzera anche il filtro
+        SavedSearchBox.Visibility = Visibility.Collapsed;
+    }
+
+    private void SavedSearchBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Escape) { CloseSavedSearch(); e.Handled = true; }
+    }
+
+    private void SavedSearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplySavedFilter();
+
+    // Il filtro agisce solo sulla vista: l'elenco completo (_savedItems) e i giri già scelti per il confronto restano intatti
+    private void ApplySavedFilter()
+    {
+        if (SavedSearchBox == null || SavedList?.ItemsSource == null) return;
+        var view = System.Windows.Data.CollectionViewSource.GetDefaultView(SavedList.ItemsSource);
+        if (view == null) return;
+        var words = SavedSearchBox.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        view.Filter = words.Length == 0 ? null : o =>
+        {
+            if (o is not SavedLapListItem it) return true;
+            string hay = $"{it.CarName} {it.TrackName} {it.DisplayDate} {it.LapTimeFormatted} L{it.LapNumber}";
+            return words.All(w => hay.Contains(w, StringComparison.OrdinalIgnoreCase));
+        };
+        view.Refresh();
+        SavedSearchIcon.Foreground = words.Length == 0 ? new SolidColorBrush(Color.FromRgb(160, 160, 165))
+                                                       : new SolidColorBrush(Color.FromRgb(255, 205, 60));   // giallo: filtro attivo
+    }
+
     private void Tab_Click(object sender, RoutedEventArgs e)
     {
+        string prevTab = _activeTab;
+        // Il cursore ha un'unica posizione in metri, condivisa fra le schede: la si salva uscendo da un grafico
+        // (lo slider vale rispetto alla finestra di zoom corrente) e la si ripristina entrando in un altro.
+        if (prevTab != "lines" && prevTab != "stint" && _xSpan > 0)
+            _lnCursorDist = _xLo + CursorSlider.Value / 1000.0 * _xSpan;
         _activeTab = RbTabCar.IsChecked == true ? "car"
                    : RbTabTyres.IsChecked == true ? "tyres"
                    : RbTabBrakes.IsChecked == true ? "brakes"
+                   : RbTabLines.IsChecked == true ? "lines"
                    : "stint";
         OptionsPanel.Visibility = _activeTab == "car" ? Visibility.Visible : Visibility.Collapsed;
+        LinesOptionsPanel.Visibility = _activeTab == "lines" ? Visibility.Visible : Visibility.Collapsed;
+        if (_activeTab != "lines" && _activeTab != "stint" && (prevTab == "lines" || prevTab == "stint") && _lnCursorDist >= 0)
+            _cursorRestore = _lnCursorDist;
         StintOptionsPanel.Visibility = _activeTab == "stint" ? Visibility.Visible : Visibility.Collapsed;
         ApplyComparisonState();
     }

@@ -369,7 +369,7 @@ public partial class MainWindow : Window
     // I modificatori (Axles, Smooth, Hide shift cuts) non contano come corsie.
     private void UpdateSubTabBadges()
     {
-        static int N(params CheckBox[] c) => c.Count(x => x.IsChecked == true);
+        static int N(params System.Windows.Controls.Primitives.ToggleButton[] c) => c.Count(x => x.IsChecked == true);
         static string T(string name, int n) => n > 0 ? $"{name} ({n})" : name;
         RbSubDriver.Content   = T("Driver",   N(ChkSpeed, ChkThrottle, ChkBrake, ChkSteering, ChkRpm, ChkGear, ChkTc));
         RbSubEnergy.Content   = T("Energy",   N(ChkSoC, ChkErs, ChkRegen, ChkFuel, ChkVE));
@@ -504,7 +504,7 @@ public partial class MainWindow : Window
     // Come per Car: il numero tra parentesi indica quante metriche sono attive nel gruppo.
     private void UpdateStintSubTabBadges()
     {
-        static int N(params CheckBox[] c) => c.Count(x => x.IsChecked == true);
+        static int N(params System.Windows.Controls.Primitives.ToggleButton[] c) => c.Count(x => x.IsChecked == true);
         static string T(string name, int n) => n > 0 ? $"{name} ({n})" : name;
         RbStSubDriver.Content = T("Driver", N(ChkStLapTime, ChkStSpeed));
         RbStSubEnergy.Content = T("Energy", N(ChkStSoC, ChkStFuel, ChkStVE));

@@ -21,22 +21,22 @@
         </Style>
         <Style x:Key="TabButton" TargetType="RadioButton">
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Margin" Value="0,0,4,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Bd" Background="#252528" BorderBrush="#3A3A3E"
-                                BorderThickness="1" Padding="14,5" CornerRadius="3">
+                                BorderThickness="1" Padding="12,4" CornerRadius="3">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2E2508"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#C9970F"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2206"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A87F0C"/>
                                 <Setter TargetName="Bd" Property="BorderThickness" Value="1.5"/>
-                                <Setter Property="Foreground" Value="#E8BB45"/>
+                                <Setter Property="Foreground" Value="#D9AE34"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#303038"/>
@@ -52,22 +52,52 @@
         <!-- Variante ridotta di TabButton per i sotto-tab -->
         <Style x:Key="SubTabButton" TargetType="RadioButton">
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Margin" Value="0,0,3,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Bd" Background="#252528" BorderBrush="#3A3A3E"
-                                BorderThickness="1" Padding="10,2" CornerRadius="3">
+                                BorderThickness="1" Padding="8,1" CornerRadius="3">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#3A3106"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFCD3C"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#43370A"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#DDAE1C"/>
                                 <Setter TargetName="Bd" Property="BorderThickness" Value="1.5"/>
-                                <Setter Property="Foreground" Value="#FFE28A"/>
+                                <Setter Property="Foreground" Value="#F2CC55"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#303038"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#6A6A70"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ToggleChip" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Margin" Value="0,0,3,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="#252528" BorderBrush="#3A3A3E"
+                                BorderThickness="1" Padding="7,1" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#5E4D0E"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFD84D"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="1.5"/>
+                                <Setter Property="Foreground" Value="#FFF2B8"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#303038"/>
@@ -390,7 +420,30 @@
                                  Style="{StaticResource TabButton}" Click="Tab_Click"/>
                     <RadioButton x:Name="RbTabStint" Content="Stint" GroupName="Tabs"
                                  Style="{StaticResource TabButton}" Click="Tab_Click"/>
+                    <RadioButton x:Name="RbTabLines" Content="Lines" GroupName="Tabs"
+                                 Style="{StaticResource TabButton}" Click="Tab_Click"
+                                 ToolTip="Compare the racing lines of the selected laps on the circuit map"/>
 
+                </StackPanel>
+
+                <!-- Opzioni del tab Lines -->
+                <StackPanel x:Name="LinesOptionsPanel" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,5">
+                    <TextBlock Text="Colour laps by:" Foreground="#A0A0A5" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <RadioButton x:Name="RbLnLap" Content="Driving line" GroupName="LnColor" IsChecked="True" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
+                    <RadioButton x:Name="RbLnSpeed" Content="Speed" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
+                    <RadioButton x:Name="RbLnThrottle" Content="Throttle" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
+                    <RadioButton x:Name="RbLnBrake" Content="Brake" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
+                    <RadioButton x:Name="RbLnPedals" Content="Throttle + Brake" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
+                                 ToolTip="Green = throttle, red = braking, grey = coasting"/>
+                    <Border Width="1" Background="#55555A" Margin="10,2,10,2"/>
+                    <ToggleButton x:Name="ChkLnDelta" Content="Delta time" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
+                                  ToolTip="Tint the track by who gains in each microsector (two laps selected)"/>
+                    <ToggleButton x:Name="ChkLnFlags" Content="Flags" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
+                                  ToolTip="Flags where the two laps differ most in the chosen channel (two laps selected)"/>
+                    <ToggleButton x:Name="ChkLnSplit" Content="Side by side" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
+                                  ToolTip="With two laps coloured by a metric, draw them side by side so they do not cover each other"/>
+                    <ToggleButton x:Name="ChkLnSoft" Content="Soft edge" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
+                                  ToolTip="Track edge fading into the background instead of a thin line"/>
                 </StackPanel>
 
                 <!-- Sotto-tab del tab Car: si vedono solo le caselle del gruppo selezionato (default Driver).
@@ -412,34 +465,34 @@
                                      ToolTip="The number in brackets is how many lanes are active in this group"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelDriver" Orientation="Horizontal">
-                        <CheckBox x:Name="ChkSpeed"    Content="Speed"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkThrottle" Content="Throttle" IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkBrake"    Content="Brake"    IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkSteering" Content="Steering" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkRpm"      Content="RPM"      IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkGear" Content="Gear" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Selected gear along the lap (R = reverse, N = neutral)."/>
-                        <CheckBox x:Name="ChkTc" Content="TC" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Traction control: shaded band where it is intervening."/>
-                        <CheckBox x:Name="ChkHideShifts" Content="Hide shift cuts" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkSpeed"    Content="Speed"    IsChecked="True"  Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkThrottle" Content="Throttle" IsChecked="True"  Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkBrake"    Content="Brake"    IsChecked="True"  Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkSteering" Content="Steering" IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkRpm"      Content="RPM"      IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkGear" Content="Gear" IsChecked="False" Click="Channel_Click" ToolTip="Selected gear along the lap (R = reverse, N = neutral)."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkTc" Content="TC" IsChecked="False" Click="Channel_Click" ToolTip="Traction control: shaded band where it is intervening."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkHideShifts" Content="Hide shift cuts" IsChecked="True" Click="Channel_Click"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelEnergy" Orientation="Horizontal" Visibility="Collapsed">
-                        <CheckBox x:Name="ChkSoC"       Content="SoC"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkErs"       Content="ERS power"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkRegen" Content="Regen rate" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Hybrid energy recovery rate (unit as declared in the file)."/>
-                        <CheckBox x:Name="ChkFuel" Content="Fuel" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkVE"   Content="Virtual energy" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkSoC"       Content="SoC"        IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkErs"       Content="ERS power"  IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkRegen" Content="Regen rate" IsChecked="False" Click="Channel_Click" ToolTip="Hybrid energy recovery rate (unit as declared in the file)."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkFuel" Content="Fuel" IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkVE"   Content="Virtual energy" IsChecked="False" Click="Channel_Click"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelChassis" Orientation="Horizontal" Visibility="Collapsed">
-                        <CheckBox x:Name="ChkSusp" Content="Susp. travel" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Suspension travel per wheel (mm)."/>
-                        <CheckBox x:Name="ChkRideHeight" Content="Ride height" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkRhAxles"    Content="Axles"       IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Ride height as front/rear axle average (2 traces) instead of 4 wheels."/>
-                        <CheckBox x:Name="ChkRake"       Content="Rake"        IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Rake lane: rear axle ride height minus front axle (positive = nose down)."/>
-                        <CheckBox x:Name="ChkRhSmooth"   Content="Smooth"      IsChecked="True"  VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White" ToolTip="Moving average (0.25 s) on the ride height, rake and suspension travel lanes. Display only: CSV and saved laps stay raw."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkSusp" Content="Susp. travel" IsChecked="False" Click="Channel_Click" ToolTip="Suspension travel per wheel (mm)."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkRideHeight" Content="Ride height" IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkRhAxles"    Content="Axles"       IsChecked="False" Click="Channel_Click" ToolTip="Ride height as front/rear axle average (2 traces) instead of 4 wheels."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkRake"       Content="Rake"        IsChecked="False" Click="Channel_Click" ToolTip="Rake lane: rear axle ride height minus front axle (positive = nose down)."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkRhSmooth"   Content="Smooth"      IsChecked="True"  Click="Channel_Click" ToolTip="Moving average (0.25 s) on the ride height, rake and suspension travel lanes. Display only: CSV and saved laps stay raw."/>
                     </StackPanel>
                     <StackPanel x:Name="PanelDynamics" Orientation="Horizontal" Visibility="Collapsed">
-                        <CheckBox x:Name="ChkGLat"  Content="G lat"  IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkGLong" Content="G long" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkGVert" Content="G vert" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
-                        <CheckBox x:Name="ChkWheelSpeed" Content="Wheel speed" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="Channel_Click" Foreground="White"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkGLat"  Content="G lat"  IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkGLong" Content="G long" IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkGVert" Content="G vert" IsChecked="False" Click="Channel_Click"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkWheelSpeed" Content="Wheel speed" IsChecked="False" Click="Channel_Click"/>
                     </StackPanel>
                 </StackPanel>
                 <!-- Sotto-tab del tab Stint (stessa logica di Car): Driver / Energy / Tyres / Brakes.
@@ -458,25 +511,25 @@
                         <RadioButton x:Name="RbStSubBrakes" Content="Brakes" GroupName="StintSubTabs"
                                      Style="{StaticResource SubTabButton}" Click="StintSubTab_Click"
                                      ToolTip="The number in brackets is how many metrics are active in this group"/>
-                        <CheckBox Margin="18,0,0,0" x:Name="ChkStintExclude" Content="Trim session" IsChecked="False" VerticalAlignment="Center" Click="StintExclude_Changed" Foreground="White" ToolTip="Remove first and last lap (out-lap / in-lap)"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" Margin="18,0,3,0" x:Name="ChkStintExclude" Content="Trim session" IsChecked="False" Click="StintExclude_Changed" ToolTip="Remove first and last lap (out-lap / in-lap)"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelStDriver" Orientation="Horizontal">
-                        <CheckBox x:Name="ChkStLapTime" Content="Lap time" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                        <CheckBox x:Name="ChkStSpeed" Content="Speed" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStLapTime" Content="Lap time" IsChecked="True" Click="StintExclude_Changed"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStSpeed" Content="Speed" IsChecked="False" Click="StintExclude_Changed"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelStEnergy" Orientation="Horizontal" Visibility="Collapsed">
-                        <CheckBox x:Name="ChkStSoC" Content="SoC" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                        <CheckBox x:Name="ChkStFuel" Content="Fuel used" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White" ToolTip="Fuel consumed in each lap (litres). Refuelling is ignored."/>
-                        <CheckBox x:Name="ChkStVE" Content="Virtual energy used" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White" ToolTip="Virtual energy consumed in each lap (%). Refills are ignored."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStSoC" Content="SoC" IsChecked="False" Click="StintExclude_Changed"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStFuel" Content="Fuel used" IsChecked="False" Click="StintExclude_Changed" ToolTip="Fuel consumed in each lap (litres). Refuelling is ignored."/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStVE" Content="Virtual energy used" IsChecked="False" Click="StintExclude_Changed" ToolTip="Virtual energy consumed in each lap (%). Refills are ignored."/>
                     </StackPanel>
                     <StackPanel x:Name="PanelStTyres" Orientation="Horizontal" Visibility="Collapsed">
-                        <CheckBox x:Name="ChkStTyreTemp" Content="Tyre temp" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                        <CheckBox x:Name="ChkStTyrePress" Content="Tyre pressure" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                        <CheckBox x:Name="ChkStTyreWear" Content="Tyre wear" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStTyreTemp" Content="Tyre temp" IsChecked="True" Click="StintExclude_Changed"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStTyrePress" Content="Tyre pressure" IsChecked="True" Click="StintExclude_Changed"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStTyreWear" Content="Tyre wear" IsChecked="True" Click="StintExclude_Changed"/>
                     </StackPanel>
                     <StackPanel x:Name="PanelStBrakes" Orientation="Horizontal" Visibility="Collapsed">
-                        <CheckBox x:Name="ChkStBrakeTemp" Content="Brake temp" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
-                        <CheckBox x:Name="ChkStBrakeWear" Content="Brake wear" IsChecked="False" VerticalAlignment="Center" Margin="0,0,14,0" Click="StintExclude_Changed" Foreground="White"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStBrakeTemp" Content="Brake temp" IsChecked="False" Click="StintExclude_Changed"/>
+                        <ToggleButton Style="{StaticResource ToggleChip}" x:Name="ChkStBrakeWear" Content="Brake wear" IsChecked="False" Click="StintExclude_Changed"/>
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
@@ -528,8 +581,14 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Session laps (max 2)" FontSize="13" FontWeight="SemiBold"
-                            Foreground="White" Margin="8,8,8,2"/>
+                    <Grid Grid.Row="0" Margin="8,8,8,2">
+                        <TextBlock Text="Session laps (max 2)" FontSize="13" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"/>
+                        <!-- Deseleziona tutti i giri del confronto (visibile solo se ce n'è almeno uno) -->
+                        <TextBlock x:Name="ClearSelText" Text="✕ Clear selection" FontSize="11" Foreground="#E8BB45"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" Visibility="Collapsed"
+                                   ToolTip="Deselect all the selected laps"
+                                   MouseLeftButtonUp="ClearSelection_Click"/>
+                    </Grid>
 
                     <TextBlock Grid.Row="1" x:Name="SessionHeader" FontSize="11" Foreground="#A0A0A5"
                             TextWrapping="Wrap" Margin="8,0,8,4"/>
@@ -562,8 +621,21 @@
                             Style="{StaticResource ToolButtonSuccess}"
                             Height="34" Margin="8,6" Click="SaveLap_Click" IsEnabled="False"/>
 
-                    <TextBlock Grid.Row="4" Text="Saved laps (library)" FontSize="13" FontWeight="SemiBold"
-                            Foreground="White" Margin="8,10,8,4"/>
+                    <!-- Titolo della libreria con ricerca a scomparsa: la lente mostra/nasconde la casella di filtro -->
+                    <StackPanel Grid.Row="4">
+                        <Grid Margin="8,10,8,4">
+                            <TextBlock Text="Saved laps (library)" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="White" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="SavedSearchIcon" Text="🔍" FontSize="14" Foreground="#A0A0A5"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand"
+                                       ToolTip="Search the saved laps (car, lap time, date...)"
+                                       MouseLeftButtonUp="SavedSearchIcon_Click"/>
+                        </Grid>
+                        <TextBox x:Name="SavedSearchBox" Visibility="Collapsed" Margin="8,0,8,4" Padding="4,2"
+                                 Background="#2C2C30" Foreground="White" CaretBrush="White" BorderBrush="#3F3F44"
+                                 ToolTip="Type to filter (several words = all must match). Esc clears and closes."
+                                 TextChanged="SavedSearchBox_TextChanged" KeyDown="SavedSearchBox_KeyDown"/>
+                    </StackPanel>
 
                     <ListBox Grid.Row="5" x:Name="SavedList"
                             SelectionMode="Single"
@@ -628,6 +700,14 @@
                         MouseLeftButtonUp="ChartCanvas_MouseLeftButtonUp"
                         MouseRightButtonUp="ChartCanvas_MouseRightButtonUp"
                         MouseLeave="ChartCanvas_MouseLeave"/>
+
+                    <Canvas Grid.Row="0" x:Name="LinesCanvas" Background="#44714A" ClipToBounds="True" Visibility="Collapsed"
+                            SizeChanged="LinesCanvas_SizeChanged"
+                            MouseWheel="LinesCanvas_MouseWheel"
+                            MouseLeftButtonDown="LinesCanvas_MouseLeftButtonDown"
+                            MouseLeftButtonUp="LinesCanvas_MouseLeftButtonUp"
+                            MouseMove="LinesCanvas_MouseMove"
+                            MouseLeave="LinesCanvas_MouseLeave"/>
 
                     <Ellipse Grid.Row="0" x:Name="HoverDot" Width="7" Height="7"
                             Fill="White" Stroke="Black" StrokeThickness="1"

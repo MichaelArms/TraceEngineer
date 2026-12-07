@@ -19,6 +19,18 @@ public partial class MainWindow : Window
         _hoverLanes = new List<HoverLane>();
         _hoverCompound = new List<HoverCompound>();
         _hoverEntries = entries ?? new List<ComparisonEntry>();
+
+        // Il tab Lines usa un canvas proprio sopra quello dei grafici
+        bool linesTab = _activeTab == "lines";
+        LinesCanvas.Visibility = linesTab ? Visibility.Visible : Visibility.Collapsed;
+        ChartCanvas.Visibility = linesTab ? Visibility.Hidden : Visibility.Visible;
+        if (linesTab)
+        {
+            TrackMapBorder.Visibility = Visibility.Hidden;
+            HideHover();
+            DrawLines();
+            return;
+        }
         if (_activeTab == "stint")
         {
             CursorSlider.Visibility = Visibility.Collapsed;
@@ -719,6 +731,13 @@ public partial class MainWindow : Window
         _plotW = plotW;
         _plotH = plotH;
         _xSpan = xSpan;
+
+        // Rientro da Lines/Stint: il cursore torna alla distanza che aveva (memoria condivisa fra le schede)
+        if (_cursorRestore >= 0 && xSpan > 0)
+        {
+            CursorSlider.Value = Math.Clamp((_cursorRestore - _xLo) / xSpan, 0, 1) * 1000.0;
+            _cursorRestore = -1;
+        }
 
         if (entries.Count > 0)
         {
