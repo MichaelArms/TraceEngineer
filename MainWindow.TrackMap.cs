@@ -90,8 +90,19 @@ public partial class MainWindow : Window
 
     private Polyline? _mapZoomPoly;
 
-    // Evidenzia sul tracciato il tratto visibile nello zoom. La posizione sulla mappa si ricava
-    // come per i pallini: frazione dell'indice dei punti del primo giro lungo il profilo.
+    // Posizione lungo il profilo della mappa (0..1) alla distanza x del giro: il profilo è
+    // proporzionale alla distanza percorsa, NON all'indice dei campioni (il campionamento è a tempo,
+    // quindi nelle zone lente l'indice avanza più della distanza).
+    private double MapFractionAtDistance(List<TelemetryPoint> pts, double dist)
+    {
+        if (pts.Count < 2) return 0;
+        double d0 = _hoverSelX(pts[0]), d1 = _hoverSelX(pts[^1]);
+        if (d1 - d0 < 1e-6) return 0;
+        return Math.Clamp((dist - d0) / (d1 - d0), 0, 1);
+    }
+
+    // Evidenzia sul tracciato il tratto visibile nello zoom (stessa mappatura dei pallini,
+    // sul primo giro).
     private void UpdateMapZoomHighlight()
     {
         if (_mapZoomPoly != null) { TrackMapCanvas.Children.Remove(_mapZoomPoly); _mapZoomPoly = null; }
@@ -101,9 +112,8 @@ public partial class MainWindow : Window
         var pts = _hoverEntries[0].Points;
         if (pts.Count < 2) return;
 
-        int iLo = IndexAtX(pts, _hoverSelX, _xLo);
-        int iHi = IndexAtX(pts, _hoverSelX, _xLo + _xSpan);
-        double fLo = (double)iLo / (pts.Count - 1), fHi = (double)iHi / (pts.Count - 1);
+        double fLo = MapFractionAtDistance(pts, _xLo);
+        double fHi = MapFractionAtDistance(pts, _xLo + _xSpan);
         if (fHi <= fLo) return;
 
         var pc = new PointCollection { PointAtArcFraction(fLo) };
