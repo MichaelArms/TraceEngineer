@@ -21,6 +21,18 @@ public partial class MainWindow : Window
         }
     }
 
+    // Tra i giri completi (almeno il 90% del più lungo) sceglie quello con distanza più vicina alla mediana:
+    // un giro lanciato normale, senza ingresso ai box né tagli.
+    private LapInfo? PickTypicalLap()
+    {
+        var laps = _lapInfos.Where(l => l.Distance > 0).ToList();
+        if (laps.Count == 0) return null;
+        double max = laps.Max(l => l.Distance);
+        var full = laps.Where(l => l.Distance >= 0.9 * max).OrderBy(l => l.Distance).ToList();
+        double median = full[full.Count / 2].Distance;
+        return full.OrderBy(l => Math.Abs(l.Distance - median)).First();
+    }
+
     private async Task LoadAndAnalyzeAsync(string filePath)
     {
         try
@@ -108,10 +120,12 @@ public partial class MainWindow : Window
             _mapRawSampled = null;
             _mapStoreTrack = null;
 
-            // 1. Trova il giro con la distanza massima (il giro "buono" più completo, esclude in/out-lap)
-            var bestLapInfo = _lapInfos.OrderByDescending(l => l.Distance).FirstOrDefault();
+            // 1. Giro "tipico" per il profilo: il più lungo spesso è un in/out-lap che passa dai box e
+            // porterebbe la corsia box nel profilo (vedi PickTypicalLap)
+            var bestLapInfo = PickTypicalLap();
             if (bestLapInfo != null)
             {
+                _trackLengthMeters = bestLapInfo.Distance;
                 var bestPoints = _allPoints.Where(p => p.Time >= bestLapInfo.StartTime && p.Time < bestLapInfo.EndTime)
                                            .Where(p => p.MapX != 0 || p.MapY != 0)
                                            .ToList();
