@@ -125,7 +125,7 @@ The chart X axis is the distance in metres. Dragging on the chart selects a dist
 
 ## 9. Track map positioning
 
-The track outline is the GPS trace of the longest lap, rotated so that it starts at the
+The track outline is the GPS trace of a typical lap (see section 11), rotated so that it starts at the
 start/finish line and projected on the map box. Its arc length is proportional to the
 distance travelled. A lap dot (or the yellow zoom highlight) is therefore placed at the
 fraction `(d - d_start) / (d_end - d_start)` of the outline length, where `d` is the
@@ -134,8 +134,8 @@ index instead would be wrong: samples are taken at constant time, so in slow zon
 braking the index advances faster than the distance and the dot would lag behind the cursor.
 
 Each circuit's outline is stored in `%APPDATA%\TraceEngineer\TrackMaps` the first time a
-session on that track is loaded, so it can also be shown for saved laps (which contain no
-GPS data).
+session on that track is loaded, so it can also be shown for saved laps without loading a session.
+Laps saved since the Lines tab was added also carry their own GPS position.
 
 ## 10. Car class suggestion
 
@@ -152,3 +152,46 @@ by mistake, and reusing that would repeat the error.
 
 The decision is written to the log file. The suggestion is only a starting point and can be
 changed in the dialog.
+
+## 11. Track edges
+
+The edges of the circuit are reconstructed from the `Track Edge` and `Path Lateral` channels (10 Hz, same row count
+as the GPS position). `Track Edge` is the distance from the centre path to the edge on the side where the car is,
+with the sign of `Path Lateral` (positive = right of travel, calibrated on five circuits by correlating the offset of
+the car from the stored outline with `Path Lateral`). The boundary seen by a sample is at `edge - lateral` from the
+car along the normal to the path, i.e. at an offset `o + sign * (edge - lateral)` from the outline, where `o` is the
+signed offset of the car from the outline.
+
+Each sample is assigned to the nearest segment of the closed outline (samples farther than 20 m, with a step under
+0.8 m, in the pits according to the `In Pits` event table, or with `|edge - lateral| > 30 m` are discarded). The
+boundary offsets are accumulated per outline vertex, the median is taken (at least 3 samples) and the result is stored
+in the circuit file (`Lefts`/`Rights` in metres along the left normal, plus the sample counts) and merged, weighted by
+the counts, with the edges of later sessions (each session is merged once). The outline itself is the typical lap of
+the session (the lap of median length among the laps of at least 90% of the longest), not the longest one, which
+could include the pit lane.
+
+When drawing, missing sides are filled with the local median width (window of +-25 vertices), widths below 5 m or above
+22 m are discarded and interpolated circularly, and the offsets are lightly smoothed.
+
+## 12. Lines tab rendering
+
+- **Frame**: GPS positions are converted to metres (degrees x 111195, with X already scaled by `cos(latitude)`) and
+  drawn north up. The racing lines are smoothed with a 1-2-3-2-1 weighted average on the positions and drawn as a
+  Catmull-Rom spline, subdivided according to the length of the segments on screen.
+- **Track width**: from far away the real width (about 12 m) would be thinner than the lines, so the ribbon is
+  widened around the outline to a minimum width on screen, proportional to the size of the window, and the edges are
+  averaged over about 5 px to avoid jagged outlines; at high zoom the real width is used.
+- **Metric colouring**: both laps are coloured by the same scale (speed from the minimum to the maximum of the two
+  laps; throttle and brake from 0 to the maximum; throttle + brake as a signed value, braking has priority). Side by
+  side shifts each line by a fixed number of pixels along the normal to the line on screen.
+- **Delta tint**: the same ~25 microsectors as the Delta lane, mapped to the outline by the fraction of the lap
+  distance.
+- **Cursor and slider**: the cursor is a distance in metres shared by all tabs; the slider covers the whole lap, or,
+  when the map is zoomed, the stretch of lap 1 that is visible on screen (the longest one, or the one containing the
+  cursor).
+- **Flags**: the two laps are compared every 5 m on the chosen channel (speed, throttle, brake, or the throttle minus
+  brake; for Driving line the distance between the two positions); local maxima over +-60 m above a threshold (6 km/h,
+  20 %, 1 m) are kept, at most 6 and at least 150 m apart. For Brake, braking zones (brake above 10 % of the maximum,
+  at least 0.3 s, gaps under 0.2 s ignored) are paired by the nearest start within 120 m; the flag reports the
+  difference of the braking point, the durations and the peak pressures, and zones with less than 3 m and 15 %
+  of difference are skipped.

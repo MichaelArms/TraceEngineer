@@ -19,7 +19,7 @@ computation.
 - Automatic session parsing with lap list and lap times (`hh:mm:ss.fff`)
 - Session header showing detected track name, date and car name
 
-### Four-tab layout
+### Five-tab layout
 - **Car**: channels grouped in four sub-tabs (Driver, Energy, Chassis, Dynamics), each with only its own checkboxes:
   speed, throttle, brake, steering, RPM, gear, traction control, SoC, ERS power, regen rate, fuel, virtual energy,
   suspension travel, ride height (per wheel or per axle), rake, G-force, wheel speed
@@ -29,6 +29,7 @@ computation.
 - **Stint**: lap-by-lap analysis across the entire session (Lap time, Tyre temp, 
   Tyre pressure, Tyre wear, SoC, Brake temp, Speed, Fuel used,
   Virtual energy used), with the same sub-tab layout as Car (Driver, Energy, Tyres, Brakes)
+- **Lines**: the racing lines of the compared laps on a detailed map of the circuit (see below)
 - Tabs with unavailable channels are automatically disabled
 
 ### Visualization
@@ -119,12 +120,26 @@ lower rate than the master clock are aligned to it with linear interpolation.
 - Click-to-toggle lap selection with colored bars; a third lap is rejected
   with clear feedback (no hidden selection state)
 
+### Lines tab (racing lines on the circuit)
+- The circuit drawn as a **track ribbon with its real edges** (width reconstructed from the `Track Edge` /
+  `Path Lateral` channels and merged over the sessions you load, stored per circuit), on a grass texture
+- The **racing lines** of the two selected laps on top of it, smoothed; wheel zoom, drag to pan, double-click to
+  fit; click on a line to move the cursor, hover a line to read speed, gear, throttle, brake and the gap
+- **Colour laps by** Speed, Throttle, Brake or Throttle + Brake: both laps are coloured by the metric (same scale)
+  and told apart by an outline in their lap colour; **Side by side** draws them next to each other so they do not
+  cover each other
+- **Delta time** tints the track by who gains in each microsector, as in the Delta lane
+- **Flags** mark where the two laps differ most in the chosen channel; with Brake, one flag per braking zone shows
+  the braking point (metres earlier or later), duration and peak pressure
+- The cursor position (in metres) is shared with the other tabs, and the slider follows the zoom of the map
+
 ### Reference lap library
 - Save reference laps to a local JSON library with track / car / class / date
   metadata. The car class is suggested (deduced from the data: hybrid = Hypercar, no hybrid but
   virtual energy = GT3; if the data is inconclusive, reused from earlier laps of the same car)
   and can be changed in the save dialog
 - Saved-laps list automatically filtered to the current track and sorted from fastest to slowest
+- Collapsible search (magnifier next to the title): filter the saved laps by car, track, date, lap time or lap number
 - Delete saved laps you no longer need
 - Saved laps are stored in `%APPDATA%\TraceEngineer\SavedLaps` and are
   **automatically migrated** from the previous location on first launch
@@ -149,8 +164,10 @@ Lap-by-lap view of the entire session, ideal for analyzing degradation, fuel con
 - UTF-8 encoding with proper formatting (0.## for most values, 0.#### for time/steering)
 
 ## UI polish
-- Channel checkboxes grouped in small sub-tabs with an active-lane counter; option
-  checkboxes (Axles, Smooth, Hide shift cuts) appear only when they apply
+- Channels and options are toggle buttons in three shades of yellow (tabs, sub-tabs, options), lit when active;
+  channels are grouped in small sub-tabs with an active-lane counter; option buttons
+  (Axles, Smooth, Hide shift cuts) appear only when they apply
+- "Clear selection" link above the session laps to deselect the compared laps in one click
 - Fixed-height header, so the layout never jumps between tabs
 - Thin (6px) scrollbars that appear on hover over lap lists, invisible at rest for a cleaner UI
 - Custom dark theme matching the app's palette
