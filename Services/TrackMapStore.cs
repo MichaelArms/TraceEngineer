@@ -11,6 +11,15 @@ public class TrackMapData
     public double[] Xs { get; set; } = Array.Empty<double>();
     public double[] Ys { get; set; } = Array.Empty<double>();
     public string SavedAtIso { get; set; } = "";
+
+    // Bordi pista (opzionali), uno per vertice del profilo: scostamento in metri dal vertice lungo la normale
+    // sinistra rispetto al senso di marcia (sinistra positivo, destra negativo) e numero di campioni accumulati.
+    // Dove il numero di campioni è 0 il bordo non è noto.
+    public double[] Lefts { get; set; } = Array.Empty<double>();
+    public double[] Rights { get; set; } = Array.Empty<double>();
+    public int[] LeftN { get; set; } = Array.Empty<int>();
+    public int[] RightN { get; set; } = Array.Empty<int>();
+    public List<string> MergedSessions { get; set; } = new();   // sessioni già unite (evita di contarle due volte)
 }
 
 // Archivio delle mappe dei circuiti in %APPDATA%\TraceEngineer\TrackMaps (un file per circuito).
@@ -58,6 +67,27 @@ public class TrackMapStore
             if (d != null && SavedLapStore.SameTrack(trackName, d.TrackName)) return d;
         }
         return null;
+    }
+
+    // Unisce i bordi pista ricavati da una sessione a quelli archiviati per il circuito.
+    // Va chiamato dopo SaveIfBetter, così il profilo di riferimento è quello archiviato. Mai bloccante.
+    public bool MergeEdges(string trackName, string sessionFile)
+    {
+        try
+        {
+            var data = Load(trackName);
+            if (data == null) return false;
+            if (!TrackEdgeBuilder.Merge($"Data Source={sessionFile}", Path.GetFileName(sessionFile), data)) return false;
+
+            Directory.CreateDirectory(StoreDirectory);
+            File.WriteAllText(PathFor(data.TrackName), JsonSerializer.Serialize(data));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Track edges could not be stored for '{trackName}'", ex);
+            return false;
+        }
     }
 
     // Salva la mappa se per il circuito non ce n'è una, oppure se la nuova è più lunga di almeno lo 0,5%
