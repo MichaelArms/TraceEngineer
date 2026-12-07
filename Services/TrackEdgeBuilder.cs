@@ -17,6 +17,7 @@ public static class TrackEdgeBuilder
     private const double MetersPerDegree = 111195.0;   // 1 grado di latitudine (raggio medio terrestre)
     private const double MaxOutlineDist = 20.0;        // oltre questa distanza dal profilo: corsia box / fuori percorso
     private const double MaxEdgeReach = 30.0;          // |bordo - laterale| oltre questo valore: dato incoerente
+    private const double MinStepMeters = 0.8;          // ~29 km/h a 10 Hz: da fermo o in corsia box i dati non descrivono la pista
     private const int MinSamplesPerVertex = 3;         // meno campioni di così in un vertice: non è affidabile
     private const double MinCorrelation = 0.3;         // sotto: segno di Path Lateral non determinabile
 
@@ -73,8 +74,12 @@ public static class TrackEdgeBuilder
             // Per ogni campione: segmento più vicino, scostamento dal profilo e vertice di riferimento
             var oList = new List<double>(n); var vList = new List<int>(n);
             var lList = new List<double>(n); var eList = new List<double>(n);
-            for (int s = 0; s < n; s++)
+            for (int s = 1; s < n - 1; s++)
             {
+                // Spostamento per campione (tra il precedente e il successivo): scarta auto ferma o lenta
+                double stepX = (lon[s + 1] - lon[s - 1]) * k * scale, stepY = (lat[s + 1] - lat[s - 1]) * scale;
+                if (Math.Sqrt(stepX * stepX + stepY * stepY) / 2.0 < MinStepMeters) continue;
+
                 double e = edge[s], l = pl[s];
                 if (double.IsNaN(e) || double.IsNaN(l) || double.IsNaN(lat[s]) || double.IsNaN(lon[s])) continue;
                 if (Math.Abs(e - l) > MaxEdgeReach) continue;

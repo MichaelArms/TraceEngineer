@@ -6,6 +6,11 @@ namespace TraceEngineer.Services;
 // Mappa di un circuito: punti GPS grezzi già campionati (~600), ruotati in modo che partano dal traguardo
 public class TrackMapData
 {
+    // Versione del metodo con cui è stato scelto il profilo. 2 = giro tipico (mediana); i file
+    // precedenti usavano il giro più lungo, che poteva includere la corsia box, e vengono sostituiti.
+    public const int CurrentVersion = 2;
+    public int Version { get; set; }
+
     public string TrackName { get; set; } = "";
     public double LengthMeters { get; set; }
     public double[] Xs { get; set; } = Array.Empty<double>();
@@ -100,11 +105,13 @@ public class TrackMapStore
 
             string path = PathFor(trackName);
             var existing = File.Exists(path) ? ReadFile(path) : null;
-            if (existing != null && lengthMeters <= existing.LengthMeters * 1.005) return false;
+            if (existing != null && existing.Version >= TrackMapData.CurrentVersion
+                && lengthMeters <= existing.LengthMeters * 1.005) return false;
 
             Directory.CreateDirectory(StoreDirectory);
             var data = new TrackMapData
             {
+                Version = TrackMapData.CurrentVersion,
                 TrackName = trackName,
                 LengthMeters = lengthMeters,
                 Xs = points.Select(p => p.X).ToArray(),
