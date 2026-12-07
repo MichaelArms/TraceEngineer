@@ -311,10 +311,7 @@ public partial class MainWindow : Window
             {
                 var entry = _hoverEntries[i];
                 if (entry.Points.Count == 0) continue;
-                int idx = IndexAtX(entry.Points, _hoverSelX, _xLo + _cursorFrac * _xSpan);
-                if (idx < 0) continue;
-                double f = entry.Points.Count > 1
-                    ? (double)idx / (entry.Points.Count - 1) : 0;
+                double f = MapFractionAtDistance(entry.Points, _xLo + _cursorFrac * _xSpan);
                 Point pt = PointAtArcFraction(f);
                 Canvas.SetLeft(_mapDots[i], pt.X - 3.5);
                 Canvas.SetTop(_mapDots[i], pt.Y - 3.5);
