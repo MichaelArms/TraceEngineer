@@ -379,7 +379,8 @@ public partial class MainWindow : Window
                 SuspFL = p.SuspFL, SuspFR = p.SuspFR, SuspRL = p.SuspRL, SuspRR = p.SuspRR,
                 BrakeForceFL = p.BrakeForceFL, BrakeForceFR = p.BrakeForceFR,
                 BrakeForceRL = p.BrakeForceRL, BrakeForceRR = p.BrakeForceRR,
-                Regen = p.Regen, Tc = p.Tc, Gear = p.Gear
+                Regen = p.Regen, Tc = p.Tc, Gear = p.Gear,
+                MapX = p.MapX, MapY = p.MapY
             })
             .ToList();
 
@@ -499,17 +500,6 @@ public partial class MainWindow : Window
     // È solo un suggerimento: l'utente può cambiarlo nella finestra di salvataggio.
     private string SuggestCarClass(string carName, List<TelemetryPoint> pts)
     {
-        var known = _savedLaps
-            .Where(x => !string.IsNullOrWhiteSpace(x.Lap.CarClass)
-                        && string.Equals(x.Lap.CarName, carName, StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(x => x.Lap.SavedAtIso)
-            .FirstOrDefault();
-        if (known.Lap != null)
-        {
-            AppLog.Info($"Car class for '{carName}': '{known.Lap.CarClass}' (from saved library)");
-            return known.Lap.CarClass;
-        }
-
         bool hybrid = pts.Count > 1 && pts.Max(p => p.SoC) - pts.Min(p => p.SoC) > 1e-4;
         bool hasVe = pts.Count > 1 && pts.Max(p => p.VirtualEnergy) - pts.Min(p => p.VirtualEnergy) > 1e-4;
 
@@ -521,6 +511,22 @@ public partial class MainWindow : Window
             cls = lmdh.Any(n.Contains) ? "Hypercar LMDh" : "Hypercar LMH";
         }
         else cls = hasVe ? "GT3" : "Other";
+
+        // I dati sono più affidabili della libreria: i giri salvati con versioni precedenti hanno quasi tutti
+        // "Hypercar LMH" per errore. La libreria serve solo se dai dati non si capisce (classe "Other").
+        if (cls == "Other")
+        {
+            var known = _savedLaps
+                .Where(x => !string.IsNullOrWhiteSpace(x.Lap.CarClass)
+                            && string.Equals(x.Lap.CarName, carName, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(x => x.Lap.SavedAtIso)
+                .FirstOrDefault();
+            if (known.Lap != null)
+            {
+                AppLog.Info($"Car class for '{carName}': '{known.Lap.CarClass}' (data inconclusive, from saved library)");
+                return known.Lap.CarClass;
+            }
+        }
 
         AppLog.Info($"Car class for '{carName}': '{cls}' (deduced: hybrid={hybrid}, virtualEnergy={hasVe})");
         return cls;
