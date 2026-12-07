@@ -173,9 +173,9 @@ cursor label and in the hover probe. Drag on the chart to zoom on a range (see
    one session lap in the comparison for saving.
 2. Click **Save selected lap**.
 3. Confirm/edit track, car, class, date and notes, then click **Save**. The class is
-   suggested for you: if you already saved a lap of the same car, its class is reused;
-   otherwise it is deduced from the data (a varying battery SoC means a Hypercar, LMH or
-   LMDh by manufacturer; no hybrid but virtual energy means GT3; anything else is "Other").
+   suggested for you, deduced from the data (a varying battery SoC means a Hypercar, LMH or
+   LMDh by manufacturer; no hybrid but virtual energy means GT3); if the data is
+   inconclusive, the class of an earlier saved lap of the same car is reused, otherwise "Other".
    The suggestion can be wrong for unusual cars, so check it before saving. Laps saved with
    an earlier version may carry the wrong class: edit `CarClass` in the JSON file to fix it.
 4. The lap is stored as JSON in `%APPDATA%/TraceEngineer/SavedLaps/` and appears

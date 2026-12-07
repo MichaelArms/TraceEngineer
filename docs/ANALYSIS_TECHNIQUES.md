@@ -141,12 +141,14 @@ GPS data).
 
 The telemetry file does not contain the car class, so the save dialog suggests one:
 
-1. If a saved lap of the same car already exists, its class is reused.
-2. Otherwise, if the state of charge varies during the lap the car is a hybrid and is
+1. If the state of charge varies during the lap the car is a hybrid and is
    labelled Hypercar (LMDh for Porsche, Cadillac, BMW, Alpine, Acura, Lamborghini and
    Genesis, LMH otherwise).
-3. A car without hybrid but with a varying virtual energy is labelled GT3.
-4. Anything else is "Other".
+2. A car without hybrid but with a varying virtual energy is labelled GT3.
+3. If neither applies, the class of an earlier saved lap of the same car is reused, otherwise "Other".
+
+The data comes first because laps saved with versions before 0.8.1 mostly carry "Hypercar LMH"
+by mistake, and reusing that would repeat the error.
 
 The decision is written to the log file. The suggestion is only a starting point and can be
 changed in the dialog.
