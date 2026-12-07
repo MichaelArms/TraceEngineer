@@ -71,6 +71,11 @@ public static class TrackEdgeBuilder
                 if (len > 1e-6) { nx[j] = -dy[j] / len; ny[j] = dx[j] / len; }   // normale sinistra
             }
 
+            // Campioni con l'auto in corsia box: la corsia ha un suo percorso centrale e falsa i bordi
+            // vicino al traguardo, dove corre parallela alla pista
+            var inPits = BuildPitMask(connStr, n);
+            int pitSkipped = 0;
+
             // Per ogni campione: segmento più vicino, scostamento dal profilo e vertice di riferimento
             var oList = new List<double>(n); var vList = new List<int>(n);
             var lList = new List<double>(n); var eList = new List<double>(n);
@@ -79,6 +84,7 @@ public static class TrackEdgeBuilder
                 // Spostamento per campione (tra il precedente e il successivo): scarta auto ferma o lenta
                 double stepX = (lon[s + 1] - lon[s - 1]) * k * scale, stepY = (lat[s + 1] - lat[s - 1]) * scale;
                 if (Math.Sqrt(stepX * stepX + stepY * stepY) / 2.0 < MinStepMeters) continue;
+                if (inPits != null && inPits[s]) { pitSkipped++; continue; }
 
                 double e = edge[s], l = pl[s];
                 if (double.IsNaN(e) || double.IsNaN(l) || double.IsNaN(lat[s]) || double.IsNaN(lon[s])) continue;
@@ -162,7 +168,7 @@ public static class TrackEdgeBuilder
             string wTxt = widths.Count > 0
                 ? $"width p5={F(widths[(int)(0.05 * (widths.Count - 1))])} median={F(widths[widths.Count / 2])} p95={F(widths[(int)(0.95 * (widths.Count - 1))])} m over {widths.Count} vertices"
                 : "no vertex with both sides yet";
-            AppLog.Info($"[TrackEdges] '{map.TrackName}': {used}/{n} samples used, Path Lateral positive = {(sl > 0 ? "left" : "right")} (corr {F(corr)}), " +
+            AppLog.Info($"[TrackEdges] '{map.TrackName}': {used}/{n} samples used ({pitSkipped} skipped in pit lane), Path Lateral positive = {(sl > 0 ? "left" : "right")} (corr {F(corr)}), " +
                         $"vertices updated left {newL} / right {newR} of {m}, total coverage left {map.LeftN.Count(c => c > 0)} / right {map.RightN.Count(c => c > 0)}; {wTxt}");
             return true;
         }
@@ -170,6 +176,47 @@ public static class TrackEdgeBuilder
         {
             AppLog.Warn("Track edges could not be built", ex);
             return false;
+        }
+    }
+
+    // Maschera (per riga a 10 Hz) dei campioni in corsia box, dalla tabella a eventi "In Pits" (ts, value).
+    // La riga s si porta sulla timeline di GPS Time (stessa scala del ts degli eventi) per indice proporzionale.
+    // Ritorna null se la tabella manca: in quel caso nessun filtro.
+    private static bool[]? BuildPitMask(string connStr, int n)
+    {
+        try
+        {
+            var gps = ReadColumn(connStr, "GPS Time");
+            if (gps == null || gps.Length < 2 || n < 2) return null;
+
+            var evTs = new List<double>(); var evVal = new List<double>();
+            using (var conn = new DuckDBConnection(connStr))
+            {
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT ts, value FROM \"In Pits\" ORDER BY ts";
+                using var r = cmd.ExecuteReader();
+                while (r.Read()) { evTs.Add(Convert.ToDouble(r.GetValue(0))); evVal.Add(Convert.ToDouble(r.GetValue(1))); }
+            }
+            if (evTs.Count == 0) return null;
+
+            // Stato prima del primo evento: l'opposto di quello che l'evento imposta
+            bool inPits = evVal[0] == 0;
+            var mask = new bool[n];
+            int e = 0;
+            for (int s = 0; s < n; s++)
+            {
+                double t = gps[(int)((long)s * (gps.Length - 1) / (n - 1))];
+                while (e < evTs.Count && evTs[e] <= t) { inPits = evVal[e] != 0; e++; }
+                mask[s] = inPits;
+            }
+            AppLog.Info($"[TrackEdges] In Pits: {evTs.Count} events (values {string.Join(",", evVal.Distinct())}), {mask.Count(b => b)} of {n} samples in the pit lane");
+            return mask;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Info("[TrackEdges] In Pits table not available: no pit lane filter", ex);
+            return null;
         }
     }
 
