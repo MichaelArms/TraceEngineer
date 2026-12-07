@@ -158,7 +158,8 @@ Lap-by-lap view of the entire session, ideal for analyzing degradation, fuel con
 ## Diagnostics
 TraceEngineer writes a small log file to `%APPDATA%\TraceEngineer\TraceEngineer.log`
 (rotated at 512 KB). It records which optional channels were found, the units that were
-read from the file or deduced from the values, and any read error. If a lane looks
+read from the file or deduced from the values, statistics of the track-geometry channels
+(`Track Edge`, `Path Lateral`, `SurfaceTypes`, lines starting with `[TrackGeometry]`), and any read error. If a lane looks
 wrong, attach this file when reporting an issue.
 
 ## Typical workflows
