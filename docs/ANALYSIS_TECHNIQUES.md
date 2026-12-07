@@ -31,7 +31,8 @@ Rendering 30k+ points per channel is wasteful and slow. Naive decimation,
 however, can drop narrow spikes (brake peaks, rev-limiter cuts). The tool uses
 **min/max bucketing**:
 
-- The trace is split into N buckets (default ~2200).
+- Traces of up to 15000 points are drawn in full; longer ones are split into 6000 buckets
+  (when the chart is zoomed, only the visible samples are bucketed: see section 8).
 - For each bucket, both the minimum and maximum samples are kept, in time order.
 
 This preserves the envelope of the signal — including sharp peaks — while
@@ -53,6 +54,12 @@ distance axis (limited to the shorter lap's length).
 - The **final sample** gives the total lap-time gap.
 
 The delta is drawn as a dedicated lane with a zero reference line.
+
+**Microsectors.** For the background shading, the lap is split into about 25 sectors of equal
+length. For each one the tool computes the time gained or lost (the change of `delta(d)`
+across the sector) and the difference of the mean speed of the two laps. The sector is
+shaded in the colour of the faster lap, with an opacity proportional to the time difference,
+on the Δ Time and Speed lanes.
 
 ## 5. Ride height normalisation
 
@@ -98,3 +105,48 @@ The unit of several channels is not documented, so each one is read from
 In the Stint tab, **fuel used** and **virtual energy used** per lap are the sum of
 the decreases of the signal during the lap. Increases (refuelling, refills) are
 ignored, so a pit-stop lap is not reported as negative consumption.
+
+## 8. X-axis zoom
+
+The chart X axis is the distance in metres. Dragging on the chart selects a distance range
+`[lo, hi]` and every lane is redrawn for that range only:
+
+- Only the samples inside the range (plus one on each side, so the line reaches the edges)
+  are drawn, and the min/max bucketing of section 3 is applied to those samples, so zooming
+  shows real detail instead of a stretched version of the full-lap trace.
+- With two laps, the zoomed range is treated as **one microsector**: the time delta is
+  `delta(hi) - delta(lo)` (linear interpolation on the delta series), and the speed
+  difference is the mean speed of lap 2 minus the mean speed of lap 1 over the samples
+  with `lo <= distance <= hi`. The background of the Δ Time and Speed lanes is uniform and
+  takes the colour of the lap that is faster over the range.
+- The cursor is stored as a fraction of the visible range; when the range changes, the
+  fraction is recomputed so that the cursor stays at the same distance in metres (clamped to
+  the nearest edge if it falls outside the new range).
+
+## 9. Track map positioning
+
+The track outline is the GPS trace of the longest lap, rotated so that it starts at the
+start/finish line and projected on the map box. Its arc length is proportional to the
+distance travelled. A lap dot (or the yellow zoom highlight) is therefore placed at the
+fraction `(d - d_start) / (d_end - d_start)` of the outline length, where `d` is the
+distance of the lap at the cursor (or at the ends of the zoomed range). Using the sample
+index instead would be wrong: samples are taken at constant time, so in slow zones such as
+braking the index advances faster than the distance and the dot would lag behind the cursor.
+
+Each circuit's outline is stored in `%APPDATA%\TraceEngineer\TrackMaps` the first time a
+session on that track is loaded, so it can also be shown for saved laps (which contain no
+GPS data).
+
+## 10. Car class suggestion
+
+The telemetry file does not contain the car class, so the save dialog suggests one:
+
+1. If a saved lap of the same car already exists, its class is reused.
+2. Otherwise, if the state of charge varies during the lap the car is a hybrid and is
+   labelled Hypercar (LMDh for Porsche, Cadillac, BMW, Alpine, Acura, Lamborghini and
+   Genesis, LMH otherwise).
+3. A car without hybrid but with a varying virtual energy is labelled GT3.
+4. Anything else is "Other".
+
+The decision is written to the log file. The suggestion is only a starting point and can be
+changed in the dialog.

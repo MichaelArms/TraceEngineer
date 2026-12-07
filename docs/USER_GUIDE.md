@@ -118,7 +118,7 @@ selected section fills the whole width:
 
 Move the mouse over any trace to read the exact value at that point:
 - A colored dot snaps to the nearest trace and an overlay shows
-  **lap · wheel · channel**, the X position (m or s) and the value with unit
+  **lap · wheel · channel**, the distance (m) and elapsed time (s) of the point, and the value with unit
 - On compound lanes the probe identifies the specific series
   (e.g. `FL inner`, `RR pressure`)
 - On the Δ Time lane the probe shows the signed gap (e.g. `+0.142 s`)
@@ -137,19 +137,20 @@ When a session with GPS data is loaded, a track map appears in the top-right cor
 
 The app automatically detects GPS tables in the DuckDB file. For Le Mans Ultimate, it reads `GPS Latitude` and `GPS Longitude` tables and applies a `cos(latitude)` correction to make X/Y proportional to metres.
 
-The track profile is built from the longest complete lap in the session (excluding out-laps and pit laps). Saved laps don't contain GPS data, so the map of each circuit is stored the first time a session on that track is loaded, in `%APPDATA%\TraceEngineer\TrackMaps` (one small file per circuit). When you select saved laps without loading a session, the app uses the stored map of their circuit and positions the dots based on distance fraction. A stored map is replaced only when a later session gives a longer lap (by more than 0.5%); if no map has been stored yet for a circuit, load one session on it once.
+The track profile is built from the longest complete lap in the session (excluding out-laps and pit laps). Saved laps don't contain GPS data, so the map of each circuit is stored the first time a session on that track is loaded, in `%APPDATA%\TraceEngineer\TrackMaps` (one small file per circuit). When you select saved laps without loading a session, the app uses the stored map of their circuit and positions the dots by the distance travelled along the lap (the same quantity as the chart's X axis). A stored map is replaced only when a later session gives a longer lap (by more than 0.5%); if no map has been stored yet for a circuit, load one session on it once.
 
 ### Use cases
 
 - **Corner analysis**: drag the cursor to a specific corner and see where each lap is on the circuit
 - **Sector comparison**: compare two laps and watch the dots diverge in sectors where one driver is faster
-- **Pit stop detection**: in stint analysis, the dot will disappear during pit laps (if they're filtered out)
+- **Zoomed section**: zoom on a corner or a straight and see which part of the circuit it is, highlighted in yellow
 
 ## X axis
 
 The X-axis is the distance in metres from the start/finish line. It aligns
 braking points and corner exits across laps. The time elapsed is shown in the
-cursor label and in the hover probe.
+cursor label and in the hover probe. Drag on the chart to zoom on a range (see
+[Zoom on the X axis](#zoom-on-the-x-axis)).
 
 ## Comparing two laps
 
@@ -158,16 +159,25 @@ cursor label and in the hover probe.
 - Temperature channels show **°C scale** on the left side of the lane.
 - The legend under the chart shows a line sample and the lap time for each lap
   (e.g. `L5 • 00:01:44.812`).
-- In **Distance** mode with 2 laps, an extra **Δ Time** lane (magenta) appears
-  at the top: positive = lap 2 slower at that point; the header shows the final
-  gap.
+- With 2 laps, an extra **Δ Time** lane (magenta) appears at the top: positive =
+  lap 2 slower at that point; the header shows the final gap.
+- **Microsectors**: the lap is split into about 25 sectors. On the Δ Time and Speed lanes each
+  sector is shaded in the colour of the faster lap (stronger colour = bigger difference) and labelled
+  with its time delta (Δ Time lane) or average speed difference (Speed lane). When the chart is
+  zoomed, the whole zoomed range becomes a single microsector (see
+  [Zoom on the X axis](#zoom-on-the-x-axis)).
 
 ## Saving a reference lap
 
 1. Click the session lap you want to save (it gets a colored bar). Keep only
    one session lap in the comparison for saving.
 2. Click **Save selected lap**.
-3. Confirm/edit track, car, class, date and notes, then click **Save**.
+3. Confirm/edit track, car, class, date and notes, then click **Save**. The class is
+   suggested for you: if you already saved a lap of the same car, its class is reused;
+   otherwise it is deduced from the data (a varying battery SoC means a Hypercar, LMH or
+   LMDh by manufacturer; no hybrid but virtual energy means GT3; anything else is "Other").
+   The suggestion can be wrong for unusual cars, so check it before saving. Laps saved with
+   an earlier version may carry the wrong class: edit `CarClass` in the JSON file to fix it.
 4. The lap is stored as JSON in `%APPDATA%/TraceEngineer/SavedLaps/` and appears
    in the **Saved laps** list, filtered to the current track and sorted from fastest to slowest. All channels
    (including hybrid, tyre, brake and ride height data) are preserved in the saved file.
@@ -225,7 +235,7 @@ Move the mouse over any lane to see the exact value for that lap, including:
 
 **Tyre degradation**: enable "Tyre temp" and "Tyre wear" to see how temperatures and wear evolve over a stint. If temps rise while wear accelerates, the compound is overheating.
 
-**Fuel effect on lap time**: enable "Lap time" and "SoC end" to see if lap times improve as fuel burns off (lighter car) or worsen due to tyre degradation.
+**Fuel effect on lap time**: enable "Lap time" and "Fuel used" (or "Tyre wear") to see if lap times improve as fuel burns off (lighter car) or worsen due to tyre degradation.
 
 **Brake management**: enable "Brake temp" to monitor brake temperatures across a stint. If temps climb lap after lap, consider brake duct adjustments or lifting points.   
 
@@ -273,6 +283,14 @@ laps: the Δ Time lane shows exactly where the new
 setup gains or loses. Use the cursor and the probe to pinpoint the exact corner
 and the exact channel involved.
 
+### Analyse a single corner (zoom)
+Compare two laps and drag on the chart across one corner (braking zone, apex, exit).
+The chart zooms on that section and the same stretch is highlighted in yellow on the track
+map. The Δ Time lane then shows the total time gained or lost by lap 2 over exactly that
+range, and the Speed lane the difference in average speed, both on a single uniform
+background in the colour of the faster lap. Use the cursor to read the exact braking point
+and apex speed. Double-click or right-click to go back to the full lap.
+
 ### Analyse a tyre (the Tyres tab)
 Open the Tyres tab and read one compound lane top-to-bottom:
 - **Carcass vs zones**: if inner runs much hotter than outer, camber is too
@@ -290,7 +308,7 @@ see where each prototype is stronger. Use the Tyres tab to compare thermal
 management and the Car tab (SoC/ERS) to compare deployment strategy.
 
 ### Energy management (Hypercar)
-In the Car tab enable SoC and ERS power: see where you deploy (positive ERS,
+In the Car tab, open the **Energy** sub-tab and enable SoC, ERS power (and Regen rate): see where you deploy (positive ERS,
 SoC dropping) and where you regen (negative ERS, SoC rising). Compare laps to
 optimize deployment strategy and avoid running out of battery before the finish.
 

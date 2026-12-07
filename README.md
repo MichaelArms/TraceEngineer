@@ -45,8 +45,9 @@ computation.
   Each circuit's map is stored in `%APPDATA%\TraceEngineer\TrackMaps`, so it is also
   shown when you analyse saved laps without loading a session
 - **X-axis zoom**: drag on the chart to select a range and zoom into it; the
-  selected section is highlighted on the track map (double-click or right-click
-  to reset)
+  selected section is highlighted in yellow on the track map (double-click or
+  right-click to reset). The cursor keeps its position when entering or leaving
+  a zoom, and a hint at the bottom right of the chart always explains how to use it
 - **Hover probe**: move the mouse over any trace to read the exact value
   at that point, with a snapping dot and overlay showing lap/wheel/channel
 - Peak-preserving downsampling (min/max bucketing): brake spikes and rev
@@ -110,6 +111,10 @@ lower rate than the master clock are aligned to it with linear interpolation.
 - Compare up to 2 laps: session vs session, session vs saved, saved vs saved
 - **Automatic time-delta trace**: shows where lap 2 gains or
   loses time relative to lap 1, with final gap readout
+- **Microsectors**: the lap is split into ~25 sectors; on the Δ Time and Speed lanes each
+  one is shaded in the colour of the faster lap and labelled with its time delta and
+  average speed difference. When you zoom, the whole zoomed range becomes a single
+  microsector, so the total gain or loss over exactly that section is shown
 - Track-name validation when mixing laps from different sources
 - Click-to-toggle lap selection with colored bars; a third lap is rejected
   with clear feedback (no hidden selection state)
@@ -192,7 +197,9 @@ see the effect of a setup change.
 
 **Analyse a stint (Stint tab):** load a session, switch to Stint tab, enable "Tyre temp" and "Tyre pressure" to see how temperatures and pressures evolve lap-by-lap. Use "Trim session" to drop the first and last lap (out-lap / in-lap). Hover over any point to read exact values for that lap.
 
-**Track position analysis:** enable the track map (appears automatically when GPS data is available). Drag the cursor slider to see where each lap is on the circuit. Compare two laps to see if one driver brakes earlier or carries more speed through specific corners.
+**Analyse a single corner (zoom):** compare two laps, then drag on the chart across the braking zone, apex and exit of one corner. The chart zooms on that section, the stretch is highlighted in yellow on the track map, and the Δ Time and Speed lanes show how much time and average speed one lap gains or loses over exactly that section. Double-click (or right-click) to go back to the full lap.
+
+**Track position analysis:** the track map appears automatically when GPS data is available (or from the stored map of the circuit when you analyse saved laps without a session). Drag the cursor slider to see where each lap is on the circuit. Compare two laps to see if one driver brakes earlier or carries more speed through specific corners.
 
 See the [docs folder](docs/) for the full documentation:
 - [DuckDB schema](docs/LMU_DUCKDB_SCHEMA.md)
