@@ -440,6 +440,7 @@ public partial class MainWindow : Window
                 Sp1 = p.SuspFL, Sp2 = p.SuspFR, Sp3 = p.SuspRL, Sp4 = p.SuspRR,
                 Bf1 = p.BrakeForceFL, Bf2 = p.BrakeForceFR, Bf3 = p.BrakeForceRL, Bf4 = p.BrakeForceRR,
                 Rg = p.Regen, Tc = p.Tc, Gr = p.Gear,
+                X = Math.Round(p.MapX, 7), Y = Math.Round(p.MapY, 7),
             });
         }
 
@@ -485,6 +486,7 @@ public partial class MainWindow : Window
                 Sp1 = last.SuspFL, Sp2 = last.SuspFR, Sp3 = last.SuspRL, Sp4 = last.SuspRR,
                 Bf1 = last.BrakeForceFL, Bf2 = last.BrakeForceFR, Bf3 = last.BrakeForceRL, Bf4 = last.BrakeForceRR,
                 Rg = last.Regen, Tc = last.Tc, Gr = last.Gear,
+                X = Math.Round(last.MapX, 7), Y = Math.Round(last.MapY, 7),
             });
 
         return result;
