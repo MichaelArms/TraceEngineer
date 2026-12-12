@@ -444,6 +444,9 @@
                                   ToolTip="With two laps coloured by a metric, draw them side by side so they do not cover each other"/>
                     <ToggleButton x:Name="ChkLnCorners" Content="Corners" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
                                   ToolTip="Corner numbers (T1, T2, ...) detected from the shape of the track; they may differ from the official numbering"/>
+                    <Border Width="1" Background="#55555A" Margin="10,2,10,2"/>
+                    <ToggleButton x:Name="RbLnRebuild" Content="Rebuild track" Style="{StaticResource ToggleChip}" Click="RebuildTrack_Click"
+                                  ToolTip="Rebuild the stored map of this circuit from a clean lap: load a session, select ONE clean lap (no spin, no off, no pit lane), then click"/>
                 </StackPanel>
 
                 <!-- Sotto-tab del tab Car: si vedono solo le caselle del gruppo selezionato (default Driver).

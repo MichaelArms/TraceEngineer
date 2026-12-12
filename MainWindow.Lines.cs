@@ -831,6 +831,65 @@ public partial class MainWindow : Window
         UpdateLinesCursor();
     }
 
+    // ---------- Ricostruzione della mappa del circuito da un giro pulito ----------
+
+    private async void RebuildTrack_Click(object sender, RoutedEventArgs e)
+    {
+        RbLnRebuild.IsChecked = false;   // è un pulsante, non un interruttore
+        const string howTo = "To rebuild the track map:\n\n1. Load a session on this circuit.\n2. Select ONE clean, complete lap of that session (no spin, no off, no pit lane).\n3. Click \"Rebuild track\" again.";
+        var lap = _comparison.OfType<LapInfo>().FirstOrDefault();
+        if (string.IsNullOrEmpty(_selectedFile) || _currentTrackName == "" || lap == null)
+        {
+            MessageBox.Show(howTo, "Rebuild track", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var ask = MessageBox.Show(
+            $"Rebuild the map of \"{_currentTrackName}\" from lap {lap.LapNumber} ({lap.LapTimeFormatted})?\n\n" +
+            "The stored outline and track edges of this circuit will be replaced, using this lap for the outline and the whole loaded session for the edges.\n\n" +
+            "Use a clean, complete lap: a spin or a pit lane in it would be stored in the map.",
+            "Rebuild track", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (ask != MessageBoxResult.Yes) return;
+
+        var pts = _allPoints.Where(p => p.Time >= lap.StartTime && p.Time < lap.EndTime && (p.MapX != 0 || p.MapY != 0)).ToList();
+        if (pts.Count < 100)
+        {
+            MessageBox.Show("This lap has no usable GPS positions.", "Rebuild track", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        // Stesso procedimento del caricamento: il profilo parte dalla linea del traguardo ed è campionato a ~600 punti
+        int minIdx = 0; double minDist = pts[0].Distance;
+        for (int i = 1; i < pts.Count; i++) if (pts[i].Distance < minDist) { minDist = pts[i].Distance; minIdx = i; }
+        var rot = pts.Skip(minIdx).Concat(pts.Take(minIdx)).ToList();
+        var raw = new List<(double X, double Y)>();
+        int step = Math.Max(1, rot.Count / 600);
+        for (int i = 0; i < rot.Count; i += step) raw.Add((rot[i].MapX, rot[i].MapY));
+
+        string track = _currentTrackName, file = _selectedFile!;
+        double length = lap.Distance;
+        StatusText.Text = "Rebuilding the track map...";
+        bool ok = await Task.Run(() =>
+        {
+            if (!_mapStore.Replace(track, length, raw)) return false;
+            _mapStore.MergeEdges(track, file);
+            return true;
+        });
+        if (!ok)
+        {
+            StatusText.Text = "Track map could not be rebuilt (see the log).";
+            return;
+        }
+        // Mappa in memoria (riquadro a destra) e vista Lines
+        _sessionMapRaw = pts; _trackLengthMeters = length;
+        _mapRawSampled = raw;
+        _mapRawMinX = raw.Min(p => p.X); _mapRawMaxX = raw.Max(p => p.X);
+        _mapRawMinY = raw.Min(p => p.Y); _mapRawMaxY = raw.Max(p => p.Y);
+        _mapProfW = _mapProfH = 0;
+        RebuildMapProfile();
+        _lnFit = true;
+        StatusText.Text = $"Track map of {track} rebuilt from lap {lap.LapNumber}.";
+        ApplyComparisonState();
+    }
+
     // ---------- Stile cartina: microsettori, curve, bandiera a scacchi, frecce ----------
 
     private List<(double A, double B, double D)>? LnDeltaSectors(List<ComparisonEntry> entries, out double total)
