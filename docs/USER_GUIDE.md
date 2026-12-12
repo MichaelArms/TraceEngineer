@@ -173,8 +173,6 @@ two laps (one lap works too, without the comparison features), then click **Trac
 - **Colour laps by**: *Driving line* (cyan = lap 1, orange = lap 2), *Speed*, *Throttle*, *Brake* or
   *Throttle + Brake* (green = throttle, red = braking, the asphalt colour = nothing). With a metric both laps are
   coloured by it with the same scale, and an outline in the lap colour tells them apart.
-- **Side by side**: with a metric, draws lap 1 on the left and lap 2 on the right of the direction of travel,
-  so they do not cover each other even where the lines coincide.
 - **Delta time** (two laps): tints the track in each microsector with the colour of the lap that gains there,
   as in the Delta lane.
 - **Flags** (two laps): the points of largest difference between the laps in the chosen channel (up to 6, at least
