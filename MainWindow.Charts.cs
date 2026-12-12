@@ -245,7 +245,11 @@ public partial class MainWindow : Window
         }
         // Zoom: intervallo visibile scelto dall'utente (m). Se cambia la lunghezza dei giri
         // (altra sessione / altro circuito) lo zoom si azzera.
-        if (Math.Abs(xMax - _xFull) > 0.05 * Math.Max(xMax, 1)) { _viewLo = _viewHi = 0; }
+        if (Math.Abs(xMax - _xFull) > 0.05 * Math.Max(xMax, 1))
+        {
+            if (_viewHi > _viewLo) AppLog.Info($"[Zoom] chart zoom {_viewLo:F0}..{_viewHi:F0} m reset: lap length {xMax:F0} m vs previous {_xFull:F0} m");
+            _viewLo = _viewHi = 0;
+        }
         _xFull = xMax;
         double xLo = 0, xHi = xMax;
         if (_viewHi - _viewLo > 5 && _viewLo < xMax)
