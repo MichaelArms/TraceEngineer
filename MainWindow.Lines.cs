@@ -549,6 +549,8 @@ public partial class MainWindow : Window
             return;
         }
         _hoverSelX = p => p.Distance;
+        // Scala di gas/freno (dati 0..1 o 0..100): va calcolata prima delle bandierine, che la usano
+        _lnPct = entries.Select(en => en.Points.Count > 0 && en.Points.Max(q => q.Throttle) > 1.5 ? 1.0 : 100.0).ToArray();
 
         // Traiettorie (metri); un giro senza GPS (salvato con una versione precedente) non si può disegnare
         _lnTraj = new List<List<Point>>(); _lnTrajIdx = new List<List<int>>();
@@ -784,7 +786,6 @@ public partial class MainWindow : Window
         LinesCanvas.Children.Add(hint);
 
         // Segnaposto e riquadro del passaggio del mouse sulla traiettoria
-        _lnPct = entries.Select(en => en.Points.Count > 0 && en.Points.Max(q => q.Throttle) > 1.5 ? 1.0 : 100.0).ToArray();
         _lnHoverRing = new Ellipse { Width = 18, Height = 18, Stroke = Brushes.White, StrokeThickness = 2, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
         _lnHoverText = new TextBlock { FontSize = 11.5, Foreground = Brushes.White };
         _lnHoverBox = new Border { Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x2E)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x4A, 0x4A, 0x50)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 4, 6, 4), CornerRadius = new CornerRadius(3), Child = _lnHoverText, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
