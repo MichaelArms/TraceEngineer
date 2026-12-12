@@ -170,16 +170,15 @@ two laps (one lap works too, without the comparison features), then click **Trac
   The cursor position is the same in all tabs: if you leave the Track tab and return, it is where you left it.
 - **Hover**: pass over a line to read, for both laps at that distance, speed, gear, throttle, brake, time and the
   gap between the laps.
-- **Colour laps by**: *Driving line* (cyan = lap 1, orange = lap 2), *Speed*, *Throttle*, *Brake* or
+- **Colour laps by**: *Driving line* (cyan = lap 1, orange = lap 2), *Speed* or
   *Throttle + Brake* (green = throttle, red = braking, the asphalt colour = nothing). With a metric both laps are
   coloured by it with the same scale, and an outline in the lap colour tells them apart.
 - **Delta time** (two laps): tints the track in each microsector with the colour of the lap that gains there,
   as in the Delta lane.
 - **Flags** (two laps): the points of largest difference between the laps in the chosen channel (up to 6, at least
-  150 m apart): speed difference (km/h), throttle or brake difference (%), or, with Driving line, the distance
-  between the two lines. In **Brake** mode there is one flag per braking zone with *who brakes later and by how
+  150 m apart): speed difference (km/h), or, with Driving line, the distance
+  between the two lines. In **Throttle + Brake** mode there is one flag per braking zone with *who brakes later and by how
   many metres*, the duration of the braking and the peak pressure of each lap.
-- **Soft edge**: the track edge fades into the background instead of a thin line.
 
 ## X axis
 
@@ -336,7 +335,7 @@ background in the colour of the faster lap. Use the cursor to read the exact bra
 and apex speed. Double-click or right-click to go back to the full lap.
 
 ### Compare racing lines and braking points (the Track tab)
-Select two laps and open **Track**. Colour the laps by *Brake* (or *Throttle + Brake*) with **Flags** on: each flag
+Select two laps and open **Track**. Colour the laps by *Throttle + Brake* with **Flags** on: each flag
 at a braking zone tells who brakes later and by how many metres, and the duration and peak pressure of the braking.
 Zoom on the corner, click on a line to place the cursor, and go back to the Car tab to read the same point in the
 channels (the cursor is kept). With *Speed* the flags show where one lap is faster and by how much; with

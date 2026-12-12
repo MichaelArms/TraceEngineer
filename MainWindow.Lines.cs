@@ -48,8 +48,6 @@ public partial class MainWindow : Window
     private void LinesColor_Click(object sender, RoutedEventArgs e)
     {
         _lnColorBy = RbLnSpeed.IsChecked == true ? "speed"
-                   : RbLnThrottle.IsChecked == true ? "throttle"
-                   : RbLnBrake.IsChecked == true ? "brake"
                    : RbLnPedals.IsChecked == true ? "pedals" : "lap";
         DrawLines();
     }
@@ -280,7 +278,7 @@ public partial class MainWindow : Window
     {
         var p0 = entries[0].Points; var p1 = entries[1].Points;
         if (p0.Count < 5 || p1.Count < 5) return;
-        if (_lnColorBy == "brake") { DrawBrakeFlags(entries); return; }
+        if (_lnColorBy == "pedals") { DrawBrakeFlags(entries); return; }
         double total = Math.Min(p0[^1].Distance, p1[^1].Distance);
         if (total < 200) return;
         const double step = 5;
