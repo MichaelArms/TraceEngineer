@@ -135,7 +135,7 @@ braking the index advances faster than the distance and the dot would lag behind
 
 Each circuit's outline is stored in `%APPDATA%\TraceEngineer\TrackMaps` the first time a
 session on that track is loaded, so it can also be shown for saved laps without loading a session.
-Laps saved since the Track tab was added also carry their own GPS position.
+Laps saved since the Circuit tab was added also carry their own GPS position.
 
 ## 10. Car class suggestion
 
@@ -173,7 +173,7 @@ could include the pit lane.
 When drawing, missing sides are filled with the local median width (window of +-25 vertices), widths below 5 m or above
 22 m are discarded and interpolated circularly, and the offsets are lightly smoothed.
 
-## 12. Track tab rendering
+## 12. Circuit tab rendering
 
 - **Frame**: GPS positions are converted to metres (degrees x 111195, with X already scaled by `cos(latitude)`) and
   drawn north up. The racing lines are smoothed with a 1-2-3-2-1 weighted average on the positions and drawn as a

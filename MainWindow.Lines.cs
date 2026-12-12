@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private const double LnMetersPerDegree = 111195.0;
 
     private double _lnS, _lnFitS, _lnOx, _lnOy;     // trasformazione mondo (m, Y su) -> schermo
+    private double _lnWinLo, _lnWinHi;                // zoom del grafico da riprodurre sulla mappa (m, lo>=hi = nessuno)
     private bool _lnFit = true;                       // true: da ricalcolare l'adattamento alla finestra
     private bool _lnPan;
     private Point _lnPanStart;
@@ -598,6 +599,25 @@ public partial class MainWindow : Window
             _lnOx = pad + ((W - 2 * pad) - bw * _lnS) / 2 - minX * _lnS;
             _lnOy = pad + ((H - 2 * pad) - bh * _lnS) / 2 + maxY * _lnS;
             _lnFit = false; _lnTrackShown = track;
+            // Si arriva da un grafico con lo zoom sull'asse X: la mappa mostra lo stesso tratto di giro
+            if (_lnWinHi - _lnWinLo > 5 && _lnTraj.Count > 0)
+            {
+                var ws = new List<Point>(); var wp = entries[0].Points; var wix = _lnTrajIdx[0];
+                for (int k = 0; k < _lnTraj[0].Count; k++)
+                {
+                    double dd = wp[wix[k]].Distance;
+                    if (dd >= _lnWinLo && dd <= _lnWinHi) ws.Add(_lnTraj[0][k]);
+                }
+                if (ws.Count > 1)
+                {
+                    double zx0 = ws.Min(p => p.X), zx1 = ws.Max(p => p.X), zy0 = ws.Min(p => p.Y), zy1 = ws.Max(p => p.Y);
+                    double zw = Math.Max(zx1 - zx0, 80), zh = Math.Max(zy1 - zy0, 80);   // almeno 80 m per lato
+                    double zs = Math.Clamp(Math.Min((W - 2 * pad) / zw, (H - 2 * pad) / zh), _lnFitS, _lnFitS * 80);
+                    double zcx = (zx0 + zx1) / 2, zcy = (zy0 + zy1) / 2;
+                    _lnS = zs; _lnOx = W / 2 - zcx * zs; _lnOy = H / 2 + zcy * zs;
+                }
+            }
+            _lnWinLo = _lnWinHi = 0;
         }
         // Larghezza della pista "in scala" con le linee: a vista intera la pista vera sarebbe più sottile delle
         // traiettorie, quindi si allarga fino a una larghezza minima a schermo; con lo zoom torna alla misura reale.
