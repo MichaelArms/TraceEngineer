@@ -19,27 +19,37 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
         </Style>
+        <!-- Pulsanti da consolle: tasto in rilievo (labbro scuro sotto), si abbassa quando premuto;
+             la scheda attiva è "retroilluminata" in ambra -->
         <Style x:Key="TabButton" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#E8E8EE"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" Background="#252528" BorderBrush="#3A3A3E"
-                                BorderThickness="1" Padding="12,4" CornerRadius="3">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="Rim" Background="#08080A" CornerRadius="5" Padding="0,0,0,2">
+                            <Border x:Name="Bd" BorderBrush="#58585F" BorderThickness="1" Padding="13,4" CornerRadius="4">
+                                <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3C3C42" Offset="0"/><GradientStop Color="#222226" Offset="1"/></LinearGradientBrush></Border.Background>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2A2206"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A87F0C"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="1.5"/>
-                                <Setter Property="Foreground" Value="#D9AE34"/>
-                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#303038"/>
+                                <Setter TargetName="Bd" Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#48484F" Offset="0"/><GradientStop Color="#2A2A30" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#7A5C0E" Offset="0"/><GradientStop Color="#3D2D05" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#E0B83A"/>
+                                <Setter Property="Foreground" Value="#FFEFB0"/>
+                                <Setter TargetName="Rim" Property="Effect">
+                                    <Setter.Value><DropShadowEffect Color="#FFC83C" BlurRadius="11" ShadowDepth="0" Opacity="0.55"/></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Rim" Property="Padding" Value="0,2,0,0"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Foreground" Value="#6A6A70"/>
@@ -113,8 +123,8 @@
         <!-- Bottone neutro: sfondo scuro, bordo sottile, hover che schiarisce -->
         <Style x:Key="ToolButton" TargetType="Button">
             <Setter Property="Foreground" Value="#E8E8EE"/>
-            <Setter Property="Background" Value="#2A2A2E"/> 
-            <Setter Property="BorderBrush" Value="#3A3A3E"/>
+            <Setter Property="Background" Value="#2A2A2E"/>
+            <Setter Property="BorderBrush" Value="#58585F"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,7"/>
             <Setter Property="FontSize" Value="12.5"/>
@@ -122,23 +132,25 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1" CornerRadius="4"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="Rim" Background="#08080A" CornerRadius="5" Padding="0,0,0,2">
+                            <Border x:Name="Bd" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4"
+                                    Padding="{TemplateBinding Padding}">
+                                <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3C3C42" Offset="0"/><GradientStop Color="#222226" Offset="1"/></LinearGradientBrush></Border.Background>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#34343A"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4A4A52"/>
+                                <Setter TargetName="Bd" Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#48484F" Offset="0"/><GradientStop Color="#2A2A30" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6A6A72"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#3E3E46"/>
+                                <Setter TargetName="Rim" Property="Padding" Value="0,2,0,0"/>
+                                <Setter TargetName="Bd" Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2A2A30" Offset="0"/><GradientStop Color="#38383E" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Foreground" Value="#6A6A70"/>
-                                <Setter TargetName="Bd" Property="Background" Value="#232326"/>
+                                <Setter TargetName="Bd" Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2A2A2D" Offset="0"/><GradientStop Color="#202023" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#303034"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -578,8 +590,8 @@
                  Margini negativi: la cornice sta a 4 px dal bordo della piastra texturizzata, uguale su tre lati. -->
             <Border Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
                     x:Name="TrackMapBorder" Visibility="Hidden"
-                    BorderBrush="#08080A" BorderThickness="1.5" CornerRadius="7" Width="226" Margin="10,-2,-4,2"
-                    VerticalAlignment="Stretch" Padding="6">
+                    BorderBrush="#08080A" BorderThickness="1.5" CornerRadius="7" Width="224" Margin="10,-2,-4,2"
+                    VerticalAlignment="Stretch" Padding="5">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                         <GradientStop Color="#3A3A3F" Offset="0"/>
