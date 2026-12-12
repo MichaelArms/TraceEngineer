@@ -264,7 +264,6 @@ public partial class MainWindow : Window
         var white = Color.FromRgb(108, 108, 116);   // "niente": un po' più scuro dell'asfalto (124,124,132), la traiettoria quasi sparisce
         var neonGreen = Color.FromRgb(40, 255, 70);
         var neonRed = Color.FromRgb(255, 25, 70);
-        if (mode == "throttle") return LnLerp(white, neonGreen, t);
         if (mode == "pedals")
         {   // t 0..1 = da -1 (freno) a +1 (gas): rosso fluo / asfalto (rilascio) / verde fluo
             double v = t * 2 - 1;
@@ -310,8 +309,6 @@ public partial class MainWindow : Window
             switch (mode)
             {
                 case "speed": v = a.Speed - b.Speed; break;
-                case "throttle": v = a.Throttle * pc0 - b.Throttle * pc1; break;
-                case "brake": v = a.Brake * pc0 - b.Brake * pc1; break;
                 case "pedals": v = (a.Throttle * pc0 - a.Brake * pc0) - (b.Throttle * pc1 - b.Brake * pc1); break;
                 default:
                     double dx = (a.MapX - b.MapX) * _lnSc, dy = (a.MapY - b.MapY) * _lnSc;
@@ -357,7 +354,6 @@ public partial class MainWindow : Window
             string tag = entries[hi].Label; int sx = tag.IndexOf(' '); if (sx > 0) tag = tag[..sx];
             string txt = mode == "speed" ? $"{tag} +{dif[k]:F0} km/h"
                        : mode == "lap" ? $"{dif[k]:F1} m apart"
-                       : mode == "brake" ? $"{tag} braking +{dif[k]:F0}%"
                        : $"{tag} +{dif[k]:F0}%";
 
             double hgt = 30;
@@ -748,14 +744,11 @@ public partial class MainWindow : Window
             double maxT = 1e-9, maxB = 1e-9;
             foreach (var en in entries.Take(2)) { maxT = Math.Max(maxT, en.Points.Max(q => q.Throttle)); maxB = Math.Max(maxB, en.Points.Max(q => q.Brake)); }
             Func<TelemetryPoint, double> f = _lnColorBy == "speed" ? (p => p.Speed)
-                                           : _lnColorBy == "throttle" ? (p => p.Throttle)
-                                           : _lnColorBy == "pedals" ? (p => (p.Brake / maxB > 0.05) ? -(p.Brake / maxB) : p.Throttle / maxT)
-                                           : (p => p.Brake);
+                                           : (p => (p.Brake / maxB > 0.05) ? -(p.Brake / maxB) : p.Throttle / maxT);   // pedals: freno < 0, gas > 0
             double lo = double.MaxValue, hi = double.MinValue;
             for (int gi = 0; gi < _lnTraj.Count && gi < entries.Count; gi++)
                 foreach (int i in _lnTrajIdx[gi]) { double v = f(entries[gi].Points[i]); if (v < lo) lo = v; if (v > hi) hi = v; }
             if (_lnColorBy == "pedals") { lo = -1; hi = 1; }
-            else if (_lnColorBy != "speed") lo = 0;   // gas/freno: da 0 al massimo (la scala dei dati può essere 0..1 o 0..100)
             if (hi - lo < 1e-9) hi = lo + 1;
             const int B = 24;
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
