@@ -589,7 +589,7 @@
             <!-- Piccolo display da plancia: cornice (bezel) scura con viti, schermo incassato e riflesso sul vetro.
                  Margini negativi: la cornice sta a 4 px dal bordo della piastra texturizzata, uguale su tre lati. -->
             <Border Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
-                    x:Name="TrackMapBorder" Visibility="Hidden"
+                    x:Name="TrackMapBorder"
                     BorderBrush="#08080A" BorderThickness="1.5" CornerRadius="7" Width="224" Margin="10,-2,-4,2"
                     VerticalAlignment="Stretch" Padding="5">
                 <Border.Background>

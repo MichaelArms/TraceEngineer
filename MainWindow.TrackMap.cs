@@ -135,10 +135,17 @@ public partial class MainWindow : Window
         TrackMapCanvas.Children.Insert(Math.Min(1, TrackMapCanvas.Children.Count), _mapZoomPoly);
     }
 
+    // Il display della mappa resta sempre visibile (fisso sulla plancia); senza tracciato lo schermo è vuoto
+    private void ClearTrackMapDisplay()
+    {
+        TrackMapCanvas.Children.Clear();
+        TrackLenText.Text = "";
+    }
+
     private void RefreshTrackMap()
     {
         if (_activeTab == "stint" || _activeTab == "lines")
-        { TrackMapBorder.Visibility = Visibility.Hidden; return; }
+        { ClearTrackMapDisplay(); return; }
         EnsureStoredTrackMap();
         TrackMapCanvas.Children.Clear();
         _mapDots.Clear();
@@ -146,7 +153,7 @@ public partial class MainWindow : Window
         RebuildMapProfile();
 
         if (_mapProfile == null || _hoverEntries.Count == 0)
-        { TrackMapBorder.Visibility = Visibility.Hidden; return; }
+        { ClearTrackMapDisplay(); return; }
 
         // Disegna profilo cached
         var poly = new Polyline
