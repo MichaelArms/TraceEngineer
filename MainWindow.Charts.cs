@@ -26,9 +26,9 @@ public partial class MainWindow : Window
         ChartCanvas.Visibility = linesTab ? Visibility.Hidden : Visibility.Visible;
         if (linesTab)
         {
-            ClearTrackMapDisplay();
             HideHover();
             DrawLines();
+            RenderMonitor();
             return;
         }
         if (_activeTab == "stint")

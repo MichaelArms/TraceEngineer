@@ -770,21 +770,6 @@ public partial class MainWindow : Window
         if (ChkLnFlags.IsChecked == true && entries.Count == 2) DrawLinesFlags(entries);
         if (ribbon && ChkLnCorners.IsChecked == true) LnDrawCornerBadges(W, H);
 
-        // Legenda
-        var leg = new StackPanel { IsHitTestVisible = false };
-        for (int gi = 0; gi < entries.Count && gi < 2; gi++)
-        {
-            leg.Children.Add(new TextBlock { Text = (metric ? "◯ " : "━ ") + entries[gi].Label, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(LapColors[gi]) });
-        }
-        var noteBrush = new SolidColorBrush(Color.FromRgb(205, 205, 210));
-        if (metric)
-            leg.Children.Add(new TextBlock { Text = (_lnColorBy == "pedals" ? "Line: green = throttle, red = brake · outline = lap colour"
-                                                   : $"Line: {_lnColorBy} · outline = lap colour"), FontSize = 10.5, Foreground = noteBrush });
-        if (tinted)
-            leg.Children.Add(new TextBlock { Text = "Delta time: track tinted by who gains in each microsector", FontSize = 10.5, Foreground = noteBrush });
-        var legBox = new Border { Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x2E)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3E)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 4, 7, 4), Child = leg, IsHitTestVisible = false };
-        Canvas.SetLeft(legBox, 10); Canvas.SetTop(legBox, 8);
-        LinesCanvas.Children.Add(legBox);
         var hint = new TextBlock { Text = "Wheel: zoom · drag: pan · double-click: fit", FontSize = 10.5, Foreground = new SolidColorBrush(Color.FromRgb(110, 110, 118)), IsHitTestVisible = false };
         Canvas.SetLeft(hint, 10); Canvas.SetTop(hint, H - 20);
         LinesCanvas.Children.Add(hint);
@@ -1109,6 +1094,7 @@ public partial class MainWindow : Window
             sb.Append($"\n{tag}  {pts[ci].Speed:F0} km/h  T {pts[ci].Throttle * pc:F0}%  B {pts[ci].Brake * pc:F0}%  {pts[ci].Time:F2} s");
         }
         if (_lnCursorText != null) _lnCursorText.Text = sb.ToString();
+        if (_monPage > 0) RenderMonitor();   // il cursore sui grafici del monitor
     }
 
     // ---------- Zoom / pan ----------
