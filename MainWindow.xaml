@@ -420,7 +420,7 @@
                                  Style="{StaticResource TabButton}" Click="Tab_Click"/>
                     <RadioButton x:Name="RbTabStint" Content="Stint" GroupName="Tabs"
                                  Style="{StaticResource TabButton}" Click="Tab_Click"/>
-                    <RadioButton x:Name="RbTabLines" Content="Track" GroupName="Tabs"
+                    <RadioButton x:Name="RbTabLines" Content="Circuit" GroupName="Tabs"
                                  Style="{StaticResource TabButton}" Click="Tab_Click"
                                  ToolTip="Compare the racing lines of the selected laps on the circuit map"/>
 

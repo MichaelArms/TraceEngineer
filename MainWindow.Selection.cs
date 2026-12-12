@@ -630,11 +630,24 @@ public partial class MainWindow : Window
         // (lo slider vale rispetto alla finestra di zoom corrente) e la si ripristina entrando in un altro.
         if (prevTab != "lines" && prevTab != "stint" && _xSpan > 0)
             _lnCursorDist = _xLo + CursorSlider.Value / 1000.0 * _xSpan;
+        bool wasChart = prevTab == "car" || prevTab == "tyres" || prevTab == "brakes";
         _activeTab = RbTabCar.IsChecked == true ? "car"
                    : RbTabTyres.IsChecked == true ? "tyres"
                    : RbTabBrakes.IsChecked == true ? "brakes"
                    : RbTabLines.IsChecked == true ? "lines"
                    : "stint";
+        // Lo zoom si conserva passando da un grafico alla mappa e viceversa: è lo stesso tratto di giro (in metri)
+        bool isChart = _activeTab == "car" || _activeTab == "tyres" || _activeTab == "brakes";
+        if (wasChart && _activeTab == "lines")
+        {
+            _lnFit = true;
+            if (_viewHi - _viewLo > 5) { _lnWinLo = _viewLo; _lnWinHi = _viewHi; } else _lnWinLo = _lnWinHi = 0;
+        }
+        else if (prevTab == "lines" && isChart)
+        {
+            if (_lnS > _lnFitS * 1.3 && _lnDHi - _lnDLo > 5) { _viewLo = _lnDLo; _viewHi = _lnDHi; }
+            else _viewLo = _viewHi = 0;
+        }
         OptionsPanel.Visibility = _activeTab == "car" ? Visibility.Visible : Visibility.Collapsed;
         LinesOptionsPanel.Visibility = _activeTab == "lines" ? Visibility.Visible : Visibility.Collapsed;
         if (_activeTab != "lines" && _activeTab != "stint" && (prevTab == "lines" || prevTab == "stint") && _lnCursorDist >= 0)

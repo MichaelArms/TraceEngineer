@@ -74,8 +74,8 @@ In comparison mode (2 laps) the top panel shows carcass for both laps
 Tabs that have no data in the current session are automatically disabled
 (greyed out).
 
-### Track tab
-The racing lines of the compared laps on a detailed map of the circuit: see [Track tab](#track-tab).
+### Circuit tab
+The racing lines of the compared laps on a detailed map of the circuit: see [Circuit tab](#circuit-tab).
 
 ### Stint tab
 Lap-by-lap analysis across the entire session, with one lane per metric
@@ -96,7 +96,7 @@ A slider below the chart controls a vertical cursor line:
 - Use this to align events (braking points, apexes, gear shifts) across all
   channels at once
 - The cursor appears only when at least one lap is selected
-- The cursor has a single position (in metres) shared by all tabs, including **Track**: it is
+- The cursor has a single position (in metres) shared by all tabs, including **Circuit**: it is
   kept when you switch tab
 
 ## Zoom on the X axis
@@ -144,7 +144,7 @@ When a session with GPS data is loaded, a track map appears in the top-right cor
 
 The app automatically detects GPS tables in the DuckDB file. For Le Mans Ultimate, it reads `GPS Latitude` and `GPS Longitude` tables and applies a `cos(latitude)` correction to make X/Y proportional to metres.
 
-The track profile is built from a typical complete lap of the session (out-laps and pit laps are excluded). Laps saved with this version contain their GPS position (used by the Track tab), but the map shown next to the chart is the stored one of the circuit; it is stored the first time a session on that track is loaded, in `%APPDATA%\TraceEngineer\TrackMaps` (one small file per circuit). When you select saved laps without loading a session, the app uses the stored map of their circuit and positions the dots by the distance travelled along the lap (the same quantity as the chart's X axis). A stored map is replaced only when a later session gives a longer lap (by more than 0.5%) or when the stored one was built by an older method; if no map has been stored yet for a circuit, load one session on it once. Each time a session is loaded, the **track edges** of the circuit (distance to the left and right edge at each point of the outline) are reconstructed from the `Track Edge` and `Path Lateral` channels and merged into the same file; they are used by the Track tab.
+The track profile is built from a typical complete lap of the session (out-laps and pit laps are excluded). Laps saved with this version contain their GPS position (used by the Circuit tab), but the map shown next to the chart is the stored one of the circuit; it is stored the first time a session on that track is loaded, in `%APPDATA%\TraceEngineer\TrackMaps` (one small file per circuit). When you select saved laps without loading a session, the app uses the stored map of their circuit and positions the dots by the distance travelled along the lap (the same quantity as the chart's X axis). A stored map is replaced only when a later session gives a longer lap (by more than 0.5%) or when the stored one was built by an older method; if no map has been stored yet for a circuit, load one session on it once. Each time a session is loaded, the **track edges** of the circuit (distance to the left and right edge at each point of the outline) are reconstructed from the `Track Edge` and `Path Lateral` channels and merged into the same file; they are used by the Circuit tab.
 
 ### Use cases
 
@@ -152,10 +152,10 @@ The track profile is built from a typical complete lap of the session (out-laps 
 - **Sector comparison**: compare two laps and watch the dots diverge in sectors where one driver is faster
 - **Zoomed section**: zoom on a corner or a straight and see which part of the circuit it is, highlighted in yellow
 
-## Track tab
+## Circuit tab
 
-The **Track** tab compares the racing lines of the selected laps on a detailed map of the circuit. Select
-two laps (one lap works too, without the comparison features), then click **Track**.
+The **Circuit** tab compares the racing lines of the selected laps on a detailed map of the circuit. Select
+two laps (one lap works too, without the comparison features), then click **Circuit**.
 
 - **The track**: drawn as a ribbon with its real edges, reconstructed from the telemetry and stored per circuit
   (the more sessions you load on a circuit, the more complete the edges; load one session on a circuit at
@@ -167,7 +167,9 @@ two laps (one lap works too, without the comparison features), then click **Trac
   it is drawn wider than reality so that it stays readable.
 - **Cursor**: the slider below moves one dot per lap along the lines; click on a line to put the cursor there.
   When the map is zoomed, the slider covers only the visible stretch, so the same movement is a few metres.
-  The cursor position is the same in all tabs: if you leave the Track tab and return, it is where you left it.
+  The cursor position is the same in all tabs: if you leave the Circuit tab and return, it is where you left it.
+  The zoom follows too: the stretch of lap zoomed in a chart is the stretch shown on the map, and zooming the
+  map and going back to a chart zooms the chart on the visible stretch.
 - **Hover**: pass over a line to read, for both laps at that distance, speed, gear, throttle, brake, time and the
   gap between the laps.
 - **Colour laps by**: *Driving line* (cyan = lap 1, orange = lap 2), *Speed* or
@@ -334,8 +336,8 @@ range, and the Speed lane the difference in average speed, both on a single unif
 background in the colour of the faster lap. Use the cursor to read the exact braking point
 and apex speed. Double-click or right-click to go back to the full lap.
 
-### Compare racing lines and braking points (the Track tab)
-Select two laps and open **Track**. Colour the laps by *Throttle + Brake* with **Flags** on: each flag
+### Compare racing lines and braking points (the Circuit tab)
+Select two laps and open **Circuit**. Colour the laps by *Throttle + Brake* with **Flags** on: each flag
 at a braking zone tells who brakes later and by how many metres, and the duration and peak pressure of the braking.
 Zoom on the corner, click on a line to place the cursor, and go back to the Car tab to read the same point in the
 channels (the cursor is kept). With *Speed* the flags show where one lap is faster and by how much; with
