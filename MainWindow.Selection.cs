@@ -661,6 +661,7 @@ public partial class MainWindow : Window
         {
             if (_lnS > _lnFitS * 1.3 && _lnDHi - _lnDLo > 5) { _viewLo = _lnDLo; _viewHi = _lnDHi; }
             else _viewLo = _viewHi = 0;
+            AppLog.Info($"[Zoom] Circuit -> {_activeTab}: map scale {_lnS:F3} (fit {_lnFitS:F3}), stretch {_lnDLo:F0}..{_lnDHi:F0} m -> chart zoom {_viewLo:F0}..{_viewHi:F0} m");
         }
         OptionsPanel.Visibility = _activeTab == "car" ? Visibility.Visible : Visibility.Collapsed;
         LinesOptionsPanel.Visibility = _activeTab == "lines" ? Visibility.Visible : Visibility.Collapsed;
