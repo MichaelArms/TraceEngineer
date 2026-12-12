@@ -346,6 +346,7 @@ public partial class MainWindow : Window
                        : $"{tag} +{dif[k]:F0}%";
 
             double hgt = 30;
+            LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 3.6, IsHitTestVisible = false });
             LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = new SolidColorBrush(Color.FromRgb(232, 184, 30)), StrokeThickness = 1.8, IsHitTestVisible = false });
             var flag = new Polygon
             {
@@ -442,6 +443,7 @@ public partial class MainWindow : Window
     {
         if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) return;
         double hgt = 30;
+        LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 3.6, IsHitTestVisible = false });
         LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = new SolidColorBrush(Color.FromRgb(232, 184, 30)), StrokeThickness = 1.8, IsHitTestVisible = false });
         LinesCanvas.Children.Add(new Polygon
         {
