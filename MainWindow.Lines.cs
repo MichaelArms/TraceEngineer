@@ -338,7 +338,7 @@ public partial class MainWindow : Window
             if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) continue;
 
             int hi = sgn[k] >= 0 ? 0 : 1;                                  // giro con il valore maggiore
-            Color col = mode == "lap" ? Color.FromRgb(235, 235, 240) : LapColors[hi];
+            Color col = mode == "lap" ? Color.FromRgb(225, 35, 40) : LapColors[hi];
             string tag = entries[hi].Label; int sx = tag.IndexOf(' '); if (sx > 0) tag = tag[..sx];
             string txt = mode == "speed" ? $"{tag} +{dif[k]:F0} km/h"
                        : mode == "lap" ? $"{dif[k]:F1} m apart"
@@ -346,15 +346,15 @@ public partial class MainWindow : Window
                        : $"{tag} +{dif[k]:F0}%";
 
             double hgt = 30;
-            LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = Brushes.White, StrokeThickness = 1.4, IsHitTestVisible = false });
+            LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = new SolidColorBrush(Color.FromRgb(225, 35, 40)), StrokeThickness = 1.8, IsHitTestVisible = false });
             var flag = new Polygon
             {
                 Points = new PointCollection { new Point(sp.X, sp.Y - hgt), new Point(sp.X + 15, sp.Y - hgt + 5.5), new Point(sp.X, sp.Y - hgt + 11) },
                 Fill = new SolidColorBrush(col), Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false
             };
             LinesCanvas.Children.Add(flag);
-            var dot = new Ellipse { Width = 6, Height = 6, Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false };
-            Canvas.SetLeft(dot, sp.X - 3); Canvas.SetTop(dot, sp.Y - 3);
+            var dot = new Ellipse { Width = 7, Height = 7, Fill = new SolidColorBrush(Color.FromRgb(225, 35, 40)), Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false };
+            Canvas.SetLeft(dot, sp.X - 3.5); Canvas.SetTop(dot, sp.Y - 3.5);
             LinesCanvas.Children.Add(dot);
             var label = new Border
             {
@@ -442,14 +442,14 @@ public partial class MainWindow : Window
     {
         if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) return;
         double hgt = 30;
-        LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = Brushes.White, StrokeThickness = 1.4, IsHitTestVisible = false });
+        LinesCanvas.Children.Add(new Line { X1 = sp.X, Y1 = sp.Y, X2 = sp.X, Y2 = sp.Y - hgt, Stroke = new SolidColorBrush(Color.FromRgb(225, 35, 40)), StrokeThickness = 1.8, IsHitTestVisible = false });
         LinesCanvas.Children.Add(new Polygon
         {
             Points = new PointCollection { new Point(sp.X, sp.Y - hgt), new Point(sp.X + 15, sp.Y - hgt + 5.5), new Point(sp.X, sp.Y - hgt + 11) },
             Fill = new SolidColorBrush(col), Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false
         });
-        var dot = new Ellipse { Width = 6, Height = 6, Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false };
-        Canvas.SetLeft(dot, sp.X - 3); Canvas.SetTop(dot, sp.Y - 3);
+        var dot = new Ellipse { Width = 7, Height = 7, Fill = new SolidColorBrush(Color.FromRgb(225, 35, 40)), Stroke = new SolidColorBrush(Color.FromRgb(20, 20, 22)), StrokeThickness = 1, IsHitTestVisible = false };
+        Canvas.SetLeft(dot, sp.X - 3.5); Canvas.SetTop(dot, sp.Y - 3.5);
         LinesCanvas.Children.Add(dot);
         var panel = new StackPanel();
         for (int i = 0; i < lines.Length; i++)
