@@ -83,6 +83,9 @@ public partial class MainWindow : Window
     private void ApplyComparisonState()
     {
         ClearSelText.Visibility = _comparison.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // Senza sessione attiva, selezionato un giro salvato la lista mostra solo i giri dello stesso tracciato
+        string refTrack = string.IsNullOrWhiteSpace(_currentTrackName) ? CurrentRefTrack() : "";
+        if (refTrack != _savedTrackFilter) { _savedTrackFilter = refTrack; ApplySavedFilter(); }
         // Barrette: reset e colori per posizione nel confronto
         foreach (var l in _lapInfos) l.RowBg = TransparentBrush;
         foreach (var s in _savedItems) s.RowBg = TransparentBrush;
@@ -599,15 +602,19 @@ public partial class MainWindow : Window
     private void SavedSearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplySavedFilter();
 
     // Il filtro agisce solo sulla vista: l'elenco completo (_savedItems) e i giri già scelti per il confronto restano intatti
+    private string _savedTrackFilter = "";   // tracciato a cui è limitata la lista dei giri salvati ("" = nessun limite)
+
     private void ApplySavedFilter()
     {
         if (SavedSearchBox == null || SavedList?.ItemsSource == null) return;
         var view = System.Windows.Data.CollectionViewSource.GetDefaultView(SavedList.ItemsSource);
         if (view == null) return;
         var words = SavedSearchBox.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-        view.Filter = words.Length == 0 ? null : o =>
+        string trackOnly = _savedTrackFilter;
+        view.Filter = (words.Length == 0 && trackOnly == "") ? null : o =>
         {
             if (o is not SavedLapListItem it) return true;
+            if (trackOnly != "" && !SavedLapStore.SameTrack(trackOnly, it.TrackName)) return false;
             string hay = $"{it.CarName} {it.TrackName} {it.DisplayDate} {it.LapTimeFormatted} L{it.LapNumber}";
             return words.All(w => hay.Contains(w, StringComparison.OrdinalIgnoreCase));
         };
