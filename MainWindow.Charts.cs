@@ -26,7 +26,7 @@ public partial class MainWindow : Window
         ChartCanvas.Visibility = linesTab ? Visibility.Hidden : Visibility.Visible;
         if (linesTab)
         {
-            TrackMapBorder.Visibility = Visibility.Hidden;
+            ClearTrackMapDisplay();
             HideHover();
             DrawLines();
             return;
@@ -34,7 +34,7 @@ public partial class MainWindow : Window
         if (_activeTab == "stint")
         {
             CursorSlider.Visibility = Visibility.Collapsed;
-            TrackMapBorder.Visibility = Visibility.Hidden;
+            ClearTrackMapDisplay();
             DrawStintChart();
             return;
         }    
