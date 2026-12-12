@@ -30,7 +30,18 @@ public partial class MainWindow : Window
         double max = laps.Max(l => l.Distance);
         var full = laps.Where(l => l.Distance >= 0.9 * max).OrderBy(l => l.Distance).ToList();
         double median = full[full.Count / 2].Distance;
-        return full.OrderBy(l => Math.Abs(l.Distance - median)).First();
+        var ordered = full.OrderBy(l => Math.Abs(l.Distance - median)).ToList();
+        // Si preferisce un giro il cui profilo non ha anelli né punte (un testacoda lo deformerebbe)
+        foreach (var l in ordered)
+        {
+            var pts = _allPoints.Where(p => p.Time >= l.StartTime && p.Time < l.EndTime && (p.MapX != 0 || p.MapY != 0)).ToList();
+            if (pts.Count < 100) continue;
+            int step = Math.Max(1, pts.Count / 600);
+            var outline = new List<(double X, double Y)>();
+            for (int i = 0; i < pts.Count; i += step) outline.Add((pts[i].MapX, pts[i].MapY));
+            if (Services.TrackMapStore.OutlineDefects(outline) == 0) return l;
+        }
+        return ordered[0];
     }
 
     private async Task LoadAndAnalyzeAsync(string filePath)
