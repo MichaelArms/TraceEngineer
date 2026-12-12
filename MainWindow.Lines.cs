@@ -922,7 +922,7 @@ public partial class MainWindow : Window
     private string _lnCornersKey = "";
 
     // Curve ricavate dalla curvatura del profilo (numerate dal traguardo nel senso di marcia): tratti con raggio < 200 m
-    // e deviazione totale di almeno 28 gradi; tratti dello stesso verso a meno di 35 m si fondono. La numerazione
+    // e deviazione totale di almeno 28 gradi; tratti dello stesso verso a meno di 20 m si fondono (Rivazza 1 e 2 a Imola distano 29 m e restano separate). La numerazione
     // ufficiale può differire (chicane, curve doppie).
     private List<(int Apex, int Sign)> LnCorners()
     {
@@ -983,7 +983,7 @@ public partial class MainWindow : Window
             {
                 double gap = 0;
                 for (int i = merged[^1].E; i < r.S; i++) gap += seg[i];
-                if (gap < 35) { merged[^1] = (merged[^1].S, r.E, r.Sign); continue; }
+                if (gap < 20) { merged[^1] = (merged[^1].S, r.E, r.Sign); continue; }
             }
             merged.Add(r);
         }
