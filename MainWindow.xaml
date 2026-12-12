@@ -442,8 +442,8 @@
                                   ToolTip="Flags where the two laps differ most in the chosen channel (two laps selected)"/>
                     <ToggleButton x:Name="ChkLnSplit" Content="Side by side" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
                                   ToolTip="With two laps coloured by a metric, draw them side by side so they do not cover each other"/>
-                    <ToggleButton x:Name="ChkLnSoft" Content="Soft edge" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
-                                  ToolTip="Track edge fading into the background instead of a thin line"/>
+                    <ToggleButton x:Name="ChkLnCorners" Content="Corners" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
+                                  ToolTip="Corner numbers (T1, T2, ...) detected from the shape of the track; they may differ from the official numbering"/>
                 </StackPanel>
 
                 <!-- Sotto-tab del tab Car: si vedono solo le caselle del gruppo selezionato (default Driver).
@@ -701,7 +701,7 @@
                         MouseRightButtonUp="ChartCanvas_MouseRightButtonUp"
                         MouseLeave="ChartCanvas_MouseLeave"/>
 
-                    <Canvas Grid.Row="0" x:Name="LinesCanvas" Background="#44714A" ClipToBounds="True" Visibility="Collapsed"
+                    <Canvas Grid.Row="0" x:Name="LinesCanvas" Background="White" ClipToBounds="True" Visibility="Collapsed"
                             SizeChanged="LinesCanvas_SizeChanged"
                             MouseWheel="LinesCanvas_MouseWheel"
                             MouseLeftButtonDown="LinesCanvas_MouseLeftButtonDown"

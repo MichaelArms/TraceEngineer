@@ -471,19 +471,7 @@ public partial class MainWindow : Window
         // Con la finestra stretta la mappa è piccola: pista e linee si assottigliano in proporzione (riferimento: altezza ~850 px)
         _lnK = Math.Clamp(Math.Min(W, H) / 850.0, 0.45, 1.0);
 
-        // Sfondo: texture erba (piastrella) + sfumatura radiale che vira al grigio verso i bordi
-        LinesCanvas.Children.Add(new Rectangle { Width = W, Height = H, Fill = GrassBrush(), IsHitTestVisible = false });
-        var vignette = new RadialGradientBrush
-        {
-            Center = new Point(0.5, 0.5), GradientOrigin = new Point(0.5, 0.5), RadiusX = 0.78, RadiusY = 0.78,
-            GradientStops =
-            {
-                new GradientStop(Color.FromArgb(0, 120, 125, 120), 0.0),
-                new GradientStop(Color.FromArgb(0, 120, 125, 120), 0.55),
-                new GradientStop(Color.FromArgb(215, 105, 108, 105), 1.0)
-            }
-        };
-        LinesCanvas.Children.Add(new Rectangle { Width = W, Height = H, Fill = vignette, IsHitTestVisible = false });
+        // Sfondo bianco (impostato sul canvas), stile cartina del circuito
 
         var entries = _hoverEntries ?? new List<ComparisonEntry>();
         if (entries.Count == 0)
@@ -559,7 +547,11 @@ public partial class MainWindow : Window
         // traiettorie, quindi si allarga fino a una larghezza minima a schermo; con lo zoom torna alla misura reale.
         if (ribbon) LnApplyRibbonScale(Math.Max(1.0, LnMinRibbonPx * _lnK / Math.Max(_lnMedW * _lnS, 1e-6)));
 
-        // Asfalto
+        // Pista in stile cartina: nastro rosso; con la tinta Delta (due giri) il nastro è grigio chiaro e ogni microsettore
+        // prende il colore del giro che guadagna
+        double secTotal = 0;
+        var secs = (ribbon && entries.Count == 2 && ChkLnDelta.IsChecked == true) ? LnDeltaSectors(entries, out secTotal) : null;
+        bool tinted = secs != null && secs.Count > 0;
         if (ribbon)
         {
             var g = new StreamGeometry { FillRule = FillRule.EvenOdd };
@@ -572,47 +564,15 @@ public partial class MainWindow : Window
                 }
             }
             g.Freeze();
-            LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(Color.FromRgb(124, 124, 132)), IsHitTestVisible = false });
-            bool soft = ChkLnSoft.IsChecked == true;
-            // Bordo: linea sottile, oppure (soft) tre tratti sempre più larghi e trasparenti nel colore dell'asfalto,
-            // che sfumano verso lo sfondo
-            var edgeStyles = soft
-                ? new[] { (T: 11.0 * _lnK, A: (byte)40, C: Color.FromRgb(124, 124, 132)), (T: 6.5 * _lnK, A: (byte)75, C: Color.FromRgb(124, 124, 132)), (T: Math.Max(3.0 * _lnK, 1.8), A: (byte)120, C: Color.FromRgb(124, 124, 132)) }
-                : new[] { (T: Math.Max(1.3 * _lnK, 0.9), A: (byte)230, C: Color.FromRgb(215, 215, 222)) };
-            foreach (var st in edgeStyles)
-                foreach (var edge in new[] { _lnLeftEdge, _lnRightEdge })
-                {
-                    var pl = new Polyline { Stroke = new SolidColorBrush(Color.FromArgb(st.A, st.C.R, st.C.G, st.C.B)), StrokeThickness = st.T, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
-                    foreach (var p in edge) pl.Points.Add(LnToScreen(p.X, p.Y));
-                    pl.Points.Add(LnToScreen(edge[0].X, edge[0].Y));
-                    LinesCanvas.Children.Add(pl);
-                }
-        }
-        else
-        {
-            LnMessage(W, 22, "Track edges not available for this circuit yet: load a session on it to build them");
-        }
-
-        // Sfondo del nastro per microsettori (solo con due giri): colore del giro che guadagna, come nella corsia Delta
-        bool tinted = false;
-        if (ribbon && entries.Count == 2 && ChkLnDelta.IsChecked == true)
-        {
-            var delta = ComputeDelta(entries[0].Points, entries[1].Points);
-            int nv = _lnLeftEdge.Count;
-            if (delta.Count > 2 && delta[^1].X > 50 && nv > 20)
+            var baseCol = tinted ? Color.FromRgb(210, 210, 216) : Color.FromRgb(227, 6, 19);
+            LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(baseCol), IsHitTestVisible = false });
+            if (tinted)
             {
-                double total = delta[^1].X, secLen = total / 25.0, start = 0, dStart = delta[0].Y;
-                var secs = new List<(double A, double B, double D)>();
-                for (int di = 0; di < delta.Count; di++)
-                {
-                    if (delta[di].X - start >= secLen && di < delta.Count - 1)
-                    { secs.Add((start, delta[di].X, delta[di].Y - dStart)); start = delta[di].X; dStart = delta[di].Y; }
-                }
-                if (start < total) secs.Add((start, total, delta[^1].Y - dStart));
-                foreach (var (a, b, d) in secs)
+                int nv = _lnLeftEdge.Count;
+                foreach (var (a, b, d) in secs!)
                 {
                     if (Math.Abs(d) < 0.01) continue;
-                    int i0 = (int)Math.Round(a / total * nv), i1 = (int)Math.Round(b / total * nv);
+                    int i0 = (int)Math.Round(a / secTotal * nv), i1 = (int)Math.Round(b / secTotal * nv);
                     if (i1 <= i0) continue;
                     var gs = new StreamGeometry();
                     using (var ctx = gs.Open())
@@ -625,11 +585,23 @@ public partial class MainWindow : Window
                     }
                     gs.Freeze();
                     var col = d > 0 ? LapColors[0] : LapColors[1];
-                    byte alpha = (byte)(255 * Math.Clamp(0.14 + Math.Abs(d) / 0.10 * 0.42, 0.14, 0.56));
+                    byte alpha = (byte)(255 * Math.Clamp(0.35 + Math.Abs(d) / 0.10 * 0.60, 0.35, 0.95));
                     LinesCanvas.Children.Add(new Path { Data = gs, Fill = new SolidColorBrush(Color.FromArgb(alpha, col.R, col.G, col.B)), IsHitTestVisible = false });
-                    tinted = true;
+                }
+                // contorno sottile: il grigio chiaro altrimenti si perde sul bianco
+                foreach (var edge in new[] { _lnLeftEdge, _lnRightEdge })
+                {
+                    var pl = new Polyline { Stroke = new SolidColorBrush(Color.FromRgb(150, 150, 158)), StrokeThickness = 0.9, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
+                    foreach (var p in edge) pl.Points.Add(LnToScreen(p.X, p.Y));
+                    pl.Points.Add(LnToScreen(edge[0].X, edge[0].Y));
+                    LinesCanvas.Children.Add(pl);
                 }
             }
+            LnDrawTrackMarks(tinted);
+        }
+        else
+        {
+            LnMessage(W, 22, "Track edges not available for this circuit yet: load a session on it to build them");
         }
 
         // Traiettorie. Con una metrica (velocità, gas, freno) entrambi i giri sono colorati per la metrica e il giro
@@ -639,6 +611,13 @@ public partial class MainWindow : Window
         var rps = _lnTraj.Select(LnRenderPath).ToList();
         if (!metric)
         {
+            // contorno scuro sotto le linee (restano leggibili sul rosso e sul bianco), poi le linee
+            for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
+            {
+                var cs = new Polyline { Stroke = new SolidColorBrush(Color.FromRgb(26, 26, 28)), StrokeThickness = (gi == 0 ? 2.6 : 1.8) * kk + 2.2, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
+                foreach (var rp in rps[gi]) cs.Points.Add(LnToScreen(rp.P.X, rp.P.Y));
+                LinesCanvas.Children.Add(cs);
+            }
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
             {
                 var pl = new Polyline { Stroke = new SolidColorBrush(LapColors[gi]), StrokeThickness = (gi == 0 ? 2.6 : 1.8) * kk, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
@@ -705,6 +684,7 @@ public partial class MainWindow : Window
         }
 
         if (ChkLnFlags.IsChecked == true && entries.Count == 2) DrawLinesFlags(entries);
+        if (ribbon && ChkLnCorners.IsChecked == true) LnDrawCornerBadges(W, H);
 
         // Legenda
         var leg = new StackPanel { IsHitTestVisible = false };
@@ -712,15 +692,16 @@ public partial class MainWindow : Window
         {
             leg.Children.Add(new TextBlock { Text = (metric ? "◯ " : "━ ") + entries[gi].Label, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(LapColors[gi]) });
         }
-        var noteBrush = new SolidColorBrush(Color.FromRgb(200, 225, 200));
+        var noteBrush = new SolidColorBrush(Color.FromRgb(205, 205, 210));
         if (metric)
             leg.Children.Add(new TextBlock { Text = (_lnColorBy == "pedals" ? "Line: green = throttle, red = brake · outline = lap colour"
                                                    : $"Line: {_lnColorBy} · outline = lap colour") + (ChkLnSplit.IsChecked == true && entries.Count == 2 ? " · laps side by side (1st on the left)" : ""), FontSize = 10.5, Foreground = noteBrush });
         if (tinted)
             leg.Children.Add(new TextBlock { Text = "Delta time: track tinted by who gains in each microsector", FontSize = 10.5, Foreground = noteBrush });
-        Canvas.SetLeft(leg, 10); Canvas.SetTop(leg, 8);
-        LinesCanvas.Children.Add(leg);
-        var hint = new TextBlock { Text = "Wheel: zoom · drag: pan · double-click: fit", FontSize = 10.5, Foreground = new SolidColorBrush(Color.FromRgb(200, 225, 200)), IsHitTestVisible = false };
+        var legBox = new Border { Background = new SolidColorBrush(Color.FromArgb(225, 26, 26, 28)), CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 4, 7, 4), Child = leg, IsHitTestVisible = false };
+        Canvas.SetLeft(legBox, 10); Canvas.SetTop(legBox, 8);
+        LinesCanvas.Children.Add(legBox);
+        var hint = new TextBlock { Text = "Wheel: zoom · drag: pan · double-click: fit", FontSize = 10.5, Foreground = new SolidColorBrush(Color.FromRgb(110, 110, 118)), IsHitTestVisible = false };
         Canvas.SetLeft(hint, 10); Canvas.SetTop(hint, H - 20);
         LinesCanvas.Children.Add(hint);
 
@@ -780,51 +761,182 @@ public partial class MainWindow : Window
         UpdateLinesCursor();
     }
 
-    private static ImageBrush? _grassBrush;
+    // ---------- Stile cartina: microsettori, curve, bandiera a scacchi, frecce ----------
 
-    // Texture erba generata una volta: rumore di valore (macchie) + grana fine, ripetibile senza giunture
-    private static Brush GrassBrush()
+    private List<(double A, double B, double D)>? LnDeltaSectors(List<ComparisonEntry> entries, out double total)
     {
-        if (_grassBrush != null) return _grassBrush;
-        const int N = 192, G = 12;                       // lato in pixel, celle del rumore a bassa frequenza
-        var rnd = new Random(7);
-        var grid = new double[G, G];
-        for (int i = 0; i < G; i++) for (int j = 0; j < G; j++) grid[i, j] = rnd.NextDouble() * 2 - 1;
-        var px = new byte[N * N * 4];
-        double cell = (double)N / G;
-        for (int y = 0; y < N; y++)
-            for (int x = 0; x < N; x++)
-            {
-                double gx = x / cell, gy = y / cell;
-                int x0 = (int)gx % G, y0 = (int)gy % G, x1 = (x0 + 1) % G, y1 = (y0 + 1) % G;
-                double fx = gx - Math.Floor(gx), fy = gy - Math.Floor(gy);
-                fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
-                double blotch = grid[x0, y0] * (1 - fx) * (1 - fy) + grid[x1, y0] * fx * (1 - fy)
-                              + grid[x0, y1] * (1 - fx) * fy + grid[x1, y1] * fx * fy;
-                double grain = rnd.NextDouble() * 2 - 1;
-                double k = 1 + 0.16 * blotch + 0.05 * grain;
-                int o = (y * N + x) * 4;
-                px[o] = (byte)Math.Clamp(72 * k, 0, 255);       // B
-                px[o + 1] = (byte)Math.Clamp(118 * k, 0, 255);   // G
-                px[o + 2] = (byte)Math.Clamp(66 * k, 0, 255);   // R
-                px[o + 3] = 255;
-            }
-        var bmp = new System.Windows.Media.Imaging.WriteableBitmap(N, N, 96, 96, PixelFormats.Bgra32, null);
-        bmp.WritePixels(new Int32Rect(0, 0, N, N), px, N * 4, 0);
-        bmp.Freeze();
-        var br = new ImageBrush(bmp)
+        total = 0;
+        var delta = ComputeDelta(entries[0].Points, entries[1].Points);
+        if (delta.Count <= 2 || delta[^1].X <= 50) return null;
+        total = delta[^1].X;
+        double secLen = total / 25.0, start = 0, dStart = delta[0].Y;
+        var secs = new List<(double A, double B, double D)>();
+        for (int di = 0; di < delta.Count; di++)
+            if (delta[di].X - start >= secLen && di < delta.Count - 1)
+            { secs.Add((start, delta[di].X, delta[di].Y - dStart)); start = delta[di].X; dStart = delta[di].Y; }
+        if (start < total) secs.Add((start, total, delta[^1].Y - dStart));
+        return secs;
+    }
+
+    private List<(int Apex, int Sign)> _lnCorners = new();
+    private string _lnCornersKey = "";
+
+    // Curve ricavate dalla curvatura del profilo (numerate dal traguardo nel senso di marcia): tratti con raggio < 200 m
+    // e deviazione totale di almeno 28 gradi; tratti dello stesso verso a meno di 35 m si fondono. La numerazione
+    // ufficiale può differire (chicane, curve doppie).
+    private List<(int Apex, int Sign)> LnCorners()
+    {
+        int n = _lnCx.Length;
+        string key = _lnTrackShown + "|" + n + "|" + (n > 0 ? _lnCx[0].ToString("F2") : "");
+        if (key == _lnCornersKey) return _lnCorners;
+        _lnCornersKey = key; _lnCorners = new List<(int, int)>();
+        if (n < 40) return _lnCorners;
+
+        var seg = new double[n];                       // lunghezza del segmento i -> i+1
+        for (int i = 0; i < n; i++)
         {
-            TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute,
-            Viewport = new Rect(0, 0, N, N), Stretch = Stretch.Fill
-        };
-        br.Freeze();
-        _grassBrush = br;
-        return br;
+            int j = (i + 1) % n;
+            seg[i] = Math.Sqrt((_lnCx[j] - _lnCx[i]) * (_lnCx[j] - _lnCx[i]) + (_lnCy[j] - _lnCy[i]) * (_lnCy[j] - _lnCy[i]));
+        }
+        var th = new double[n];
+        for (int i = 0; i < n; i++)
+        {
+            int a = (i + n - 1) % n, b = (i + 1) % n;
+            th[i] = Math.Atan2(_lnCy[b] - _lnCy[a], _lnCx[b] - _lnCx[a]);
+        }
+        var k = new double[n];
+        for (int i = 0; i < n; i++)
+        {
+            int a = (i + n - 1) % n, b = (i + 1) % n;
+            double d = th[b] - th[a];
+            while (d > Math.PI) d -= 2 * Math.PI;
+            while (d < -Math.PI) d += 2 * Math.PI;
+            k[i] = d / Math.Max(seg[a] + seg[i], 1e-6);
+        }
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var c = (double[])k.Clone();
+            for (int i = 0; i < n; i++)
+            {
+                double sum = 0;
+                for (int q = -2; q <= 2; q++) sum += c[((i + q) % n + n) % n];
+                k[i] = sum / 5.0;
+            }
+        }
+
+        const double thr = 1.0 / 200.0;
+        var runs = new List<(int S, int E, int Sign)>();
+        int st = -1, sg = 0;
+        for (int i = 0; i < n; i++)
+        {
+            int cs = Math.Abs(k[i]) > thr ? (k[i] > 0 ? 1 : -1) : 0;
+            if (st >= 0 && cs != sg) { runs.Add((st, i - 1, sg)); st = -1; }
+            if (st < 0 && cs != 0) { st = i; sg = cs; }
+        }
+        if (st >= 0) runs.Add((st, n - 1, sg));
+
+        // fusione di tratti dello stesso verso vicini
+        var merged = new List<(int S, int E, int Sign)>();
+        foreach (var r in runs)
+        {
+            if (merged.Count > 0 && merged[^1].Sign == r.Sign)
+            {
+                double gap = 0;
+                for (int i = merged[^1].E; i < r.S; i++) gap += seg[i];
+                if (gap < 35) { merged[^1] = (merged[^1].S, r.E, r.Sign); continue; }
+            }
+            merged.Add(r);
+        }
+        foreach (var r in merged)
+        {
+            double turn = 0; int apex = r.S; double kmax = 0;
+            for (int i = r.S; i <= r.E; i++)
+            {
+                turn += k[i] * seg[i];
+                if (Math.Abs(k[i]) > kmax) { kmax = Math.Abs(k[i]); apex = i; }
+            }
+            if (Math.Abs(turn) >= 28.0 * Math.PI / 180.0) _lnCorners.Add((apex, r.Sign));
+        }
+        return _lnCorners;
+    }
+
+    private static DrawingBrush? _checker;
+    private static Brush CheckerBrush()
+    {
+        if (_checker != null) return _checker;
+        var black = new GeometryGroup();
+        black.Children.Add(new RectangleGeometry(new Rect(0, 0, 1, 1)));
+        black.Children.Add(new RectangleGeometry(new Rect(1, 1, 1, 1)));
+        var dg = new DrawingGroup();
+        dg.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new Rect(0, 0, 2, 2))));
+        dg.Children.Add(new GeometryDrawing(Brushes.Black, null, black));
+        _checker = new DrawingBrush(dg) { TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, 4, 4) };
+        return _checker;
+    }
+
+    // Direzione di marcia sullo schermo al vertice i del profilo (vettore unitario, Y verso il basso)
+    private Vector LnScreenTangent(int i)
+    {
+        int n = _lnCx.Length, a = (i + n - 1) % n, b = (i + 1) % n;
+        double dx = _lnCx[b] - _lnCx[a], dy = -(_lnCy[b] - _lnCy[a]), len = Math.Sqrt(dx * dx + dy * dy);
+        return len < 1e-9 ? new Vector(1, 0) : new Vector(dx / len, dy / len);
+    }
+
+    private double LnTrackHalfPx() => Math.Max(LnMinRibbonPx * _lnK, _lnMedW * _lnS) / 2;
+
+    // Frecce di direzione sulla pista e bandiera a scacchi sulla linea del traguardo (vertice 0 del profilo)
+    private void LnDrawTrackMarks(bool tinted)
+    {
+        int n = _lnCx.Length;
+        if (n < 40) return;
+        double kk = Math.Max(_lnK, 0.75);
+        var arrowFill = new SolidColorBrush(tinted ? Color.FromRgb(70, 70, 76) : Colors.White);
+        for (int j = 0; j < 8; j++)
+        {
+            int i = (int)(n * (0.06 + j * 0.125)) % n;
+            var sp = LnToScreen(_lnCx[i], _lnCy[i]); var t = LnScreenTangent(i);
+            var nrm = new Vector(-t.Y, t.X);
+            Point P(double u, double v) => new(sp.X + t.X * u * kk + nrm.X * v * kk, sp.Y + t.Y * u * kk + nrm.Y * v * kk);
+            LinesCanvas.Children.Add(new Polygon
+            {
+                Points = new PointCollection { P(6, 0), P(-4, 4.2), P(-1.5, 0), P(-4, -4.2) },
+                Fill = arrowFill, IsHitTestVisible = false
+            });
+        }
+        var c0 = LnToScreen(_lnCx[0], _lnCy[0]); var t0 = LnScreenTangent(0);
+        double along = 8 * kk, across = LnTrackHalfPx() * 2 + 8;
+        var flag = new Rectangle { Width = along, Height = across, Fill = CheckerBrush(), Stroke = Brushes.Black, StrokeThickness = 0.8, IsHitTestVisible = false };
+        flag.RenderTransform = new RotateTransform(Math.Atan2(t0.Y, t0.X) * 180 / Math.PI, along / 2, across / 2);
+        Canvas.SetLeft(flag, c0.X - along / 2); Canvas.SetTop(flag, c0.Y - across / 2);
+        LinesCanvas.Children.Add(flag);
+    }
+
+    // Numeri delle curve: pallino arancione fuori dalla pista (lato esterno della curva) con "T<n>"
+    private void LnDrawCornerBadges(double W, double H)
+    {
+        var corners = LnCorners();
+        double kk = Math.Max(_lnK, 0.8), size = 24 * kk, dist = LnTrackHalfPx() + size * 0.75;
+        for (int c = 0; c < corners.Count; c++)
+        {
+            var (apex, sign) = corners[c];
+            var sp = LnToScreen(_lnCx[apex], _lnCy[apex]);
+            double ox = -sign * _lnNx[apex], oy = -sign * _lnNy[apex];      // verso l'esterno della curva (mondo, Y su)
+            double x = sp.X + ox * dist, y = sp.Y - oy * dist;
+            if (x < -size || x > W + size || y < -size || y > H + size) continue;
+            var badge = new Border
+            {
+                Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), Background = new SolidColorBrush(Color.FromRgb(247, 148, 29)),
+                IsHitTestVisible = false,
+                Child = new TextBlock { Text = "T" + (c + 1), FontSize = 10.5 * kk, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(30, 30, 32)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+            };
+            Canvas.SetLeft(badge, x - size / 2); Canvas.SetTop(badge, y - size / 2);
+            LinesCanvas.Children.Add(badge);
+        }
     }
 
     private void LnMessage(double w, double top, string text)
     {
-        var tb = new TextBlock { Text = text, FontSize = 13, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, MaxWidth = Math.Max(200, w - 40), IsHitTestVisible = false };
+        var tb = new TextBlock { Text = text, FontSize = 13, Foreground = new SolidColorBrush(Color.FromRgb(50, 50, 56)), TextWrapping = TextWrapping.Wrap, MaxWidth = Math.Max(200, w - 40), IsHitTestVisible = false };
         Canvas.SetLeft(tb, 20); Canvas.SetTop(tb, top > 60 ? top / 2 - 10 : 30);
         LinesCanvas.Children.Add(tb);
     }
