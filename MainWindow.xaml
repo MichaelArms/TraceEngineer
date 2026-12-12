@@ -431,8 +431,6 @@
                     <TextBlock Text="Colour laps by:" Foreground="#A0A0A5" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <RadioButton x:Name="RbLnLap" Content="Driving line" GroupName="LnColor" IsChecked="True" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
                     <RadioButton x:Name="RbLnSpeed" Content="Speed" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
-                    <RadioButton x:Name="RbLnThrottle" Content="Throttle" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
-                    <RadioButton x:Name="RbLnBrake" Content="Brake" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
                     <RadioButton x:Name="RbLnPedals" Content="Throttle + Brake" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
                                  ToolTip="Green = throttle, red = braking, grey = coasting"/>
                     <Border Width="1" Background="#55555A" Margin="10,2,10,2"/>
@@ -702,7 +700,7 @@
                         MouseRightButtonUp="ChartCanvas_MouseRightButtonUp"
                         MouseLeave="ChartCanvas_MouseLeave"/>
 
-                    <Canvas Grid.Row="0" x:Name="LinesCanvas" Background="#8E8F94" ClipToBounds="True" Visibility="Collapsed"
+                    <Canvas Grid.Row="0" x:Name="LinesCanvas" Background="#1E1E20" ClipToBounds="True" Visibility="Collapsed"
                             SizeChanged="LinesCanvas_SizeChanged"
                             MouseWheel="LinesCanvas_MouseWheel"
                             MouseLeftButtonDown="LinesCanvas_MouseLeftButtonDown"

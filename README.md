@@ -125,10 +125,10 @@ lower rate than the master clock are aligned to it with linear interpolation.
   `Path Lateral` channels and merged over the sessions you load, stored per circuit), on a grass texture
 - The **racing lines** of the two selected laps on top of it, smoothed; wheel zoom, drag to pan, double-click to
   fit; click on a line to move the cursor, hover a line to read speed, gear, throttle, brake and the gap
-- **Colour laps by** Speed, Throttle, Brake or Throttle + Brake: both laps are coloured by the metric (same scale)
+- **Colour laps by** Speed or Throttle + Brake: both laps are coloured by the metric (same scale)
   and told apart by an outline in their lap colour
 - **Delta time** tints the track by who gains in each microsector, as in the Delta lane
-- **Flags** mark where the two laps differ most in the chosen channel; with Brake, one flag per braking zone shows
+- **Flags** mark where the two laps differ most in the chosen channel; with Throttle + Brake, one flag per braking zone shows
   the braking point (metres earlier or later), duration and peak pressure
 - The cursor position (in metres) is shared with the other tabs, and the slider follows the zoom of the map
 
