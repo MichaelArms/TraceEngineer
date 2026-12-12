@@ -760,7 +760,7 @@ public partial class MainWindow : Window
                                                    : $"Line: {_lnColorBy} · outline = lap colour"), FontSize = 10.5, Foreground = noteBrush });
         if (tinted)
             leg.Children.Add(new TextBlock { Text = "Delta time: track tinted by who gains in each microsector", FontSize = 10.5, Foreground = noteBrush });
-        var legBox = new Border { Background = new SolidColorBrush(Color.FromArgb(225, 26, 26, 28)), CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 4, 7, 4), Child = leg, IsHitTestVisible = false };
+        var legBox = new Border { Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x2E)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3E)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 4, 7, 4), Child = leg, IsHitTestVisible = false };
         Canvas.SetLeft(legBox, 10); Canvas.SetTop(legBox, 8);
         LinesCanvas.Children.Add(legBox);
         var hint = new TextBlock { Text = "Wheel: zoom · drag: pan · double-click: fit", FontSize = 10.5, Foreground = new SolidColorBrush(Color.FromRgb(110, 110, 118)), IsHitTestVisible = false };
@@ -771,7 +771,7 @@ public partial class MainWindow : Window
         _lnPct = entries.Select(en => en.Points.Count > 0 && en.Points.Max(q => q.Throttle) > 1.5 ? 1.0 : 100.0).ToArray();
         _lnHoverRing = new Ellipse { Width = 18, Height = 18, Stroke = Brushes.White, StrokeThickness = 2, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
         _lnHoverText = new TextBlock { FontSize = 11.5, Foreground = Brushes.White };
-        _lnHoverBox = new Border { Background = new SolidColorBrush(Color.FromArgb(230, 24, 24, 26)), BorderBrush = new SolidColorBrush(Color.FromRgb(90, 90, 96)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 4, 6, 4), CornerRadius = new CornerRadius(3), Child = _lnHoverText, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+        _lnHoverBox = new Border { Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x2E)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x4A, 0x4A, 0x50)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 4, 6, 4), CornerRadius = new CornerRadius(3), Child = _lnHoverText, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
         LinesCanvas.Children.Add(_lnHoverRing); LinesCanvas.Children.Add(_lnHoverBox);
 
         // Slider adattato allo zoom: copre il tratto visibile del primo giro (tutto il giro senza zoom),
@@ -817,7 +817,7 @@ public partial class MainWindow : Window
             _lnDots.Add(dot); LinesCanvas.Children.Add(dot);
         }
         _lnCursorText = new TextBlock { FontSize = 11.5, Foreground = Brushes.White, IsHitTestVisible = false };
-        var box = new Border { Background = new SolidColorBrush(Color.FromArgb(215, 30, 30, 32)), Padding = new Thickness(6, 3, 6, 3), CornerRadius = new CornerRadius(3), Child = _lnCursorText, IsHitTestVisible = false };
+        var box = new Border { Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x2E)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3E)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 3, 6, 3), CornerRadius = new CornerRadius(3), Child = _lnCursorText, IsHitTestVisible = false };
         Canvas.SetRight(box, 10); Canvas.SetTop(box, 8);
         LinesCanvas.Children.Add(box);
         UpdateLinesCursor();
