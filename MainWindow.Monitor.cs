@@ -99,6 +99,7 @@ public partial class MainWindow : Window
             ("PIT STOPS", _pitStops >= 0 ? _pitStops.ToString() : "n/a", Color.FromRgb(213, 226, 220)),
             ("TYRE SETS", sets > 0 ? sets.ToString() : "n/a", Color.FromRgb(213, 226, 220)),
             ("BEST LAP", best == null ? "n/a" : $"L{best.LapNumber}  {TimeSpan.FromSeconds(best.LapTime):m\\:ss\\.fff}", Color.FromRgb(224, 184, 58)),
+            ("AVG SPEED (BEST LAP)", best == null ? "n/a" : $"{best.AvgSpeed:F1} km/h", Color.FromRgb(224, 184, 58)),
         };
         double y = 24, step = Math.Min(30, (h - 30) / rows.Length);
         foreach (var (label, value, col) in rows)
