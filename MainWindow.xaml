@@ -574,20 +574,56 @@
 
             <!-- Track map: colonna destra a dimensione fissa (220 px, tutta l'altezza del frontespizio).
                  Hidden (non Collapsed) quando non c'è mappa, così lo spazio resta riservato. -->
+            <!-- Piccolo display da plancia: cornice (bezel) scura con viti, schermo incassato e riflesso sul vetro.
+                 Margini negativi: la cornice sta a 4 px dal bordo della piastra texturizzata, uguale su tre lati. -->
             <Border Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
                     x:Name="TrackMapBorder" Visibility="Hidden"
-                    Background="#2C2C30" BorderBrush="#3F3F44" BorderThickness="1"
-                    CornerRadius="4" Width="220" Margin="10,0,0,0"
-                    VerticalAlignment="Stretch">
+                    BorderBrush="#08080A" BorderThickness="1.5" CornerRadius="7" Width="226" Margin="10,-2,-4,2"
+                    VerticalAlignment="Stretch" Padding="6">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#3A3A3F" Offset="0"/>
+                        <GradientStop Color="#1B1B1E" Offset="0.5"/>
+                        <GradientStop Color="#2A2A2E" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.7"/>
+                </Border.Effect>
                 <Grid>
-                    <Canvas x:Name="TrackMapCanvas" ClipToBounds="True" SizeChanged="TrackMapCanvas_SizeChanged"/>
-                    <TextBlock x:Name="TrackLenText"
-                               FontSize="10" FontWeight="SemiBold"
-                               Foreground="#B4B4B9"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Bottom"
-                               Margin="0,0,8,6"
-                               IsHitTestVisible="False"/>
+                    <!-- Schermo incassato -->
+                    <Border CornerRadius="3" BorderBrush="#000000" BorderThickness="1.5" ClipToBounds="True">
+                        <Border.Background>
+                            <RadialGradientBrush Center="0.5,0.45" RadiusX="0.85" RadiusY="0.85">
+                                <GradientStop Color="#23282A" Offset="0"/>
+                                <GradientStop Color="#121416" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Border.Background>
+                        <Grid>
+                            <Canvas x:Name="TrackMapCanvas" ClipToBounds="True" SizeChanged="TrackMapCanvas_SizeChanged"/>
+                            <TextBlock x:Name="TrackLenText"
+                                       FontSize="10" FontWeight="SemiBold"
+                                       Foreground="#B4B4B9"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,8,6"
+                                       IsHitTestVisible="False"/>
+                            <!-- Riflesso sul vetro -->
+                            <Rectangle IsHitTestVisible="False" VerticalAlignment="Top" Height="55">
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#18FFFFFF" Offset="0"/>
+                                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                        </Grid>
+                    </Border>
+                    <!-- Viti agli angoli della cornice -->
+                    <Ellipse Width="4" Height="4" Fill="#606066" Stroke="#0A0A0C" StrokeThickness="0.7" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-4.5,-4.5,0,0" IsHitTestVisible="False"/>
+                    <Ellipse Width="4" Height="4" Fill="#606066" Stroke="#0A0A0C" StrokeThickness="0.7" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4.5,-4.5,0" IsHitTestVisible="False"/>
+                    <Ellipse Width="4" Height="4" Fill="#606066" Stroke="#0A0A0C" StrokeThickness="0.7" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-4.5,0,0,-4.5" IsHitTestVisible="False"/>
+                    <Ellipse Width="4" Height="4" Fill="#606066" Stroke="#0A0A0C" StrokeThickness="0.7" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4.5,-4.5" IsHitTestVisible="False"/>
                 </Grid>
             </Border>
         </Grid>
