@@ -440,8 +440,6 @@
                                   ToolTip="Tint the track by who gains in each microsector (two laps selected)"/>
                     <ToggleButton x:Name="ChkLnFlags" Content="Flags" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
                                   ToolTip="Flags where the two laps differ most in the chosen channel (two laps selected)"/>
-                    <ToggleButton x:Name="ChkLnSplit" Content="Side by side" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
-                                  ToolTip="With two laps coloured by a metric, draw them side by side so they do not cover each other"/>
                     <ToggleButton x:Name="ChkLnCorners" Content="Corners" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
                                   ToolTip="Corner numbers (T1, T2, ...) detected from the shape of the track; they may differ from the official numbering"/>
                     <Border Width="1" Background="#55555A" Margin="10,2,10,2"/>

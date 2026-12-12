@@ -463,20 +463,6 @@ public partial class MainWindow : Window
         LinesCanvas.Children.Add(label);
     }
 
-    // Sposta una polilinea (coordinate schermo) di d pixel a sinistra del senso di marcia (d<0: a destra)
-    private static List<Point> LnOffset(List<Point> p, double d)
-    {
-        int n = p.Count;
-        var r = new List<Point>(n);
-        for (int i = 0; i < n; i++)
-        {
-            var a = p[Math.Max(i - 3, 0)]; var b = p[Math.Min(i + 3, n - 1)];
-            double tx = b.X - a.X, ty = b.Y - a.Y, len = Math.Sqrt(tx * tx + ty * ty);
-            if (len < 1e-9) { r.Add(p[i]); continue; }
-            r.Add(new Point(p[i].X + d * ty / len, p[i].Y - d * tx / len));   // normale sinistra con Y verso il basso
-        }
-        return r;
-    }
 
     // Lisciatura leggera delle posizioni GPS (media pesata 1-2-3-2-1) per togliere il rumore del campionamento
     private static List<Point> LnSmooth(List<Point> p)
@@ -692,14 +678,9 @@ public partial class MainWindow : Window
         var rps = _lnTraj.Select(LnRenderPath).ToList();
         if (!metric)
         {
-            // Con "Side by side" le due linee corrono affiancate (primo giro a sinistra nel senso di marcia), come nelle metriche
-            bool splitLap = ChkLnSplit.IsChecked == true && _lnTraj.Count == 2;
             var lsp = new List<List<Point>>();
             for (int gi = 0; gi < _lnTraj.Count; gi++)
-            {
-                var scr = rps[gi].Select(q => LnToScreen(q.P.X, q.P.Y)).ToList();
-                lsp.Add(splitLap ? LnOffset(scr, (gi == 0 ? 1 : -1) * (2.2 * kk + 0.6)) : scr);
-            }
+                lsp.Add(rps[gi].Select(q => LnToScreen(q.P.X, q.P.Y)).ToList());
             // contorno scuro semitrasparente e sottile sotto le linee (restano leggibili sul rosso), poi le linee
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
             {
@@ -717,15 +698,9 @@ public partial class MainWindow : Window
         else
         {
             double core = 2.4 * kk, halo = core + 2.4 * kk;
-            // Posizioni a schermo; con "Side by side" le due linee corrono affiancate (primo giro a sinistra nel senso di marcia,
-            // secondo a destra) di un offset fisso in pixel, così non si coprono anche quando le traiettorie coincidono
-            bool split = ChkLnSplit.IsChecked == true && _lnTraj.Count == 2;
             var sps = new List<List<Point>>();
             for (int gi = 0; gi < _lnTraj.Count; gi++)
-            {
-                var scr = rps[gi].Select(q => LnToScreen(q.P.X, q.P.Y)).ToList();
-                sps.Add(split ? LnOffset(scr, (gi == 0 ? 1 : -1) * (halo / 2 + 0.3)) : scr);
-            }
+                sps.Add(rps[gi].Select(q => LnToScreen(q.P.X, q.P.Y)).ToList());
             // 1) aloni nel colore del giro (il secondo sotto)
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
             {
@@ -784,7 +759,7 @@ public partial class MainWindow : Window
         var noteBrush = new SolidColorBrush(Color.FromRgb(205, 205, 210));
         if (metric)
             leg.Children.Add(new TextBlock { Text = (_lnColorBy == "pedals" ? "Line: green = throttle, red = brake · outline = lap colour"
-                                                   : $"Line: {_lnColorBy} · outline = lap colour") + (ChkLnSplit.IsChecked == true && entries.Count == 2 ? " · laps side by side (1st on the left)" : ""), FontSize = 10.5, Foreground = noteBrush });
+                                                   : $"Line: {_lnColorBy} · outline = lap colour"), FontSize = 10.5, Foreground = noteBrush });
         if (tinted)
             leg.Children.Add(new TextBlock { Text = "Delta time: track tinted by who gains in each microsector", FontSize = 10.5, Foreground = noteBrush });
         var legBox = new Border { Background = new SolidColorBrush(Color.FromArgb(225, 26, 26, 28)), CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 4, 7, 4), Child = leg, IsHitTestVisible = false };
