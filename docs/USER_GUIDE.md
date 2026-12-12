@@ -118,8 +118,8 @@ selected section fills the whole width:
 - The cursor keeps its position in metres when you enter or leave a zoom (it moves to
   the nearest edge if it falls outside the zoomed range)
 - The cursor slider, the cursor label and the hover probe work on the zoomed range
-- Zoom is available on the Car, Tyres and Brakes tabs (not on Stint) and is reset when
-  you select laps of a different length
+- Zoom is available on the Car, Tyres and Brakes tabs (not on Stint) and is reset by
+  *Clear selection* and when the track changes (it is kept when you move to the Circuit tab and back)
 
 ## Hover probe
 
@@ -160,6 +160,17 @@ two laps (one lap works too, without the comparison features), then click **Circ
 - **The track**: drawn as a ribbon with its real edges, reconstructed from the telemetry and stored per circuit
   (the more sessions you load on a circuit, the more complete the edges; load one session on a circuit at
   least once). Without edges only the lines are drawn, with a message.
+- **Look**: the track is a white ribbon with a drop shadow on the dark background, with a chequered flag at the
+  start/finish line and small arrows along the direction of travel. With **Delta time** the ribbon turns light grey
+  and each microsector takes the colour of the lap that gains there.
+- **Corners** (toggle *Corners*): orange badges T1, T2, ... numbered from the start/finish line, placed on the outer
+  side of each corner. They are detected from the shape of the track (radius under 200 m, at least 28 degrees of
+  turning; two corners in the same direction less than 20 m apart count as one), so they may differ from the
+  official numbering and miss fast chicanes or almost straight bends.
+- **Rebuild track**: if the outline of a circuit looks wrong (for example it was stored from a lap with a spin), select
+  ONE clean, complete lap of the loaded session and press *Rebuild track*; the stored outline of the circuit is
+  replaced. The app also replaces by itself a stored outline that has defects (spikes or small loops) with a clean
+  one, and prefers laps without defects when it builds the outline.
 - **Laps without GPS position**: laps saved with an earlier version have none; a message tells you to save them
   again from the session.
 - **Zoom and pan**: mouse wheel to zoom at the pointer (you cannot zoom out beyond the full circuit), drag to
@@ -170,7 +181,7 @@ two laps (one lap works too, without the comparison features), then click **Circ
   The cursor position is the same in all tabs: if you leave the Circuit tab and return, it is where you left it.
   The zoom follows too: the stretch of lap zoomed in a chart is the stretch shown on the map, and zooming the
   map and going back to a chart zooms the chart on the visible stretch.
-- **Monitor** (the small display at the top right): in the Circuit tab its first page shows the selected laps and,
+- **Monitor** (the small display at the top right, see also *Dashboard look* in the README): in the Circuit tab its first page shows the selected laps and,
   below, the values at the cursor (distance, and for each lap speed, throttle, brake and time). With the page
   button (1/3 ▸) it shows the speed and the throttle/brake traces of the stretch of lap visible on the map, with
   the cursor. In the Stint tab it shows the number of laps, the pit stops, the tyre sets used (estimated from the

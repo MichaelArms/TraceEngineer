@@ -167,7 +167,7 @@ Each sample is assigned to the nearest segment of the closed outline (samples fa
 boundary offsets are accumulated per outline vertex, the median is taken (at least 3 samples) and the result is stored
 in the circuit file (`Lefts`/`Rights` in metres along the left normal, plus the sample counts) and merged, weighted by
 the counts, with the edges of later sessions (each session is merged once). The outline itself is the typical lap of
-the session (the lap of median length among the laps of at least 90% of the longest), not the longest one, which
+the session (the lap of median length among the laps of at least 90% of the longest, preferring laps whose outline has no defects), not the longest one, which
 could include the pit lane.
 
 When drawing, missing sides are filled with the local median width (window of +-25 vertices), widths below 5 m or above
@@ -181,17 +181,31 @@ When drawing, missing sides are filled with the local median width (window of +-
 - **Track width**: from far away the real width (about 12 m) would be thinner than the lines, so the ribbon is
   widened around the outline to a minimum width on screen, proportional to the size of the window, and the edges are
   averaged over about 5 px to avoid jagged outlines; at high zoom the real width is used.
+- **Outline sanitising**: before drawing, spikes (a direction reversal, dot product of consecutive segments below
+  -0.2) and small self-intersection loops (under 80 m) are removed from the stored outline. The same defects are
+  counted when an outline is stored: a defective stored outline is replaced by a clean one, and a clean one is never
+  replaced by a defective one. *Rebuild track* replaces the stored outline from the selected lap.
+- **Corners**: the curvature of the outline is computed along the lap; runs with a radius under 200 m are merged when
+  they have the same sign and the gap is under 20 m, and kept if the total turning is at least 28 degrees. The apex
+  is the point of maximum curvature, the corners are numbered from the start/finish line, and the badge sits on the
+  outer side of the corner.
 - **Metric colouring**: both laps are coloured by the same scale (speed from the minimum to the maximum of the two
-  laps; throttle and brake from 0 to the maximum; throttle + brake as a signed value, braking has priority). Side by
-  side shifts each line by a fixed number of pixels along the normal to the line on screen.
+  laps; throttle + brake as a signed value, braking has priority), with an outline in the colour of the lap.
 - **Delta tint**: the same ~25 microsectors as the Delta lane, mapped to the outline by the fraction of the lap
   distance.
 - **Cursor and slider**: the cursor is a distance in metres shared by all tabs; the slider covers the whole lap, or,
   when the map is zoomed, the stretch of lap 1 that is visible on screen (the longest one, or the one containing the
   cursor).
-- **Flags**: the two laps are compared every 5 m on the chosen channel (speed, throttle, brake, or the throttle minus
-  brake; for Driving line the distance between the two positions); local maxima over +-60 m above a threshold (6 km/h,
-  20 %, 1 m) are kept, at most 6 and at least 150 m apart. For Brake, braking zones (brake above 10 % of the maximum,
-  at least 0.3 s, gaps under 0.2 s ignored) are paired by the nearest start within 120 m; the flag reports the
-  difference of the braking point, the durations and the peak pressures, and zones with less than 3 m and 15 %
-  of difference are skipped.
+- **Zoom hand-over**: going from a chart to the map, the map is fitted to the stretch of lap 1 inside the zoomed
+  X range (at least 80 m per side); going back, the X range of the chart becomes the stretch visible on the map. The
+  zoom is reset by *Clear selection* and when the track changes.
+- **Flags**: the two laps are compared every 5 m on the chosen channel (speed, or the distance between the two
+  positions for Driving line); local maxima over +-40 m above a threshold (4 km/h, 0.8 m) are kept, at least 30 m
+  apart, and sorted by importance. They are then placed greedily on screen, skipping a flag that is closer than about
+  95 px (scaled with the window) to one already placed, so more flags appear as you zoom in. For Throttle + Brake,
+  braking zones (brake above 10 % of the maximum, at least 0.3 s, gaps under 0.2 s ignored) are paired by the nearest
+  start within 120 m; the flag reports the difference of the braking point, the durations and the peak pressures, and
+  zones with less than 3 m and 15 % of difference are skipped.
+- **Monitor pages**: speed and throttle/brake traces are drawn over the same stretch of lap visible on the map (about
+  160 points per lap); the Stint summary counts pit stops from the `In Pits` event table (an exit preceded by an entry)
+  and estimates the tyre sets from jumps of the mean tyre wear against the normal wear trend.

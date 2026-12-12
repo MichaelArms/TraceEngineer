@@ -121,23 +121,36 @@ lower rate than the master clock are aligned to it with linear interpolation.
   with clear feedback (no hidden selection state)
 
 ### Circuit tab (racing lines on the circuit)
-- The circuit drawn as a **track ribbon with its real edges** (width reconstructed from the `Track Edge` /
-  `Path Lateral` channels and merged over the sessions you load, stored per circuit), on a grass texture
+- The circuit drawn in the style of a circuit map: a **white track ribbon with its real edges** (width reconstructed
+  from the `Track Edge` / `Path Lateral` channels and merged over the sessions you load, stored per circuit) with a
+  drop shadow, a chequered flag at the start/finish line, small direction arrows and **corner badges (T1, T2, ...)**
+  detected from the shape of the track
 - The **racing lines** of the two selected laps on top of it, smoothed; wheel zoom, drag to pan, double-click to
   fit; click on a line to move the cursor, hover a line to read speed, gear, throttle, brake and the gap
-- **Colour laps by** Speed or Throttle + Brake: both laps are coloured by the metric (same scale)
+- **Colour laps by** Driving line, Speed or Throttle + Brake: with a metric both laps are coloured by it (same scale)
   and told apart by an outline in their lap colour
 - **Delta time** tints the track by who gains in each microsector, as in the Delta lane
-- **Flags** mark where the two laps differ most in the chosen channel; with Throttle + Brake, one flag per braking zone shows
-  the braking point (metres earlier or later), duration and peak pressure
-- The cursor position (in metres) is shared with the other tabs, and the slider follows the zoom of the map
+- **Flags** mark where the two laps differ most in the chosen channel, over the whole lap (the most important first,
+  more as you zoom in); with Throttle + Brake, one flag per braking zone shows the braking point (metres earlier or
+  later), duration and peak pressure
+- **Rebuild track** rebuilds the stored outline of the circuit from the selected (clean, complete) lap
+- The cursor position (in metres) and the zoom are shared with the other tabs: the stretch of lap zoomed in a chart
+  is the stretch shown on the map, and the other way round
+
+### Dashboard look
+- The top area (buttons, tabs and options) has a diamond-plate texture; the buttons and tabs look like console keys
+  (the active tab is backlit in amber) and the small track map is a **monitor** with a bezel
+- The monitor shows the track map with the cursor dots on the chart tabs; in the Circuit tab it shows the selected laps
+  with the values at the cursor and, with the page button, speed and throttle/brake traces; in the Stint tab it shows
+  laps, pit stops, tyre sets and the best lap. It reads NO SIGNAL when there is nothing to show
 
 ### Reference lap library
 - Save reference laps to a local JSON library with track / car / class / date
   metadata. The car class is suggested (deduced from the data: hybrid = Hypercar, no hybrid but
   virtual energy = GT3; if the data is inconclusive, reused from earlier laps of the same car)
   and can be changed in the save dialog
-- Saved-laps list automatically filtered to the current track and sorted from fastest to slowest
+- Saved-laps list automatically filtered to the current track and sorted from fastest to slowest; with no session
+  loaded, selecting a saved lap limits the list to the laps of the same track
 - Collapsible search (magnifier next to the title): filter the saved laps by car, track, date, lap time or lap number
 - Delete saved laps you no longer need
 - Saved laps are stored in `%APPDATA%\TraceEngineer\SavedLaps` and are
