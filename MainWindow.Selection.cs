@@ -77,12 +77,26 @@ public partial class MainWindow : Window
     private void ClearSelection_Click(object sender, MouseButtonEventArgs e)
     {
         _comparison.Clear();
+        ResetViewZoom();
         ApplyComparisonState();
+    }
+
+    private string _zoomTrack = "";   // tracciato a cui si riferisce lo zoom corrente
+
+    // Azzera lo zoom del grafico e della mappa del circuito
+    private void ResetViewZoom()
+    {
+        _viewLo = _viewHi = 0;
+        _lnFit = true; _lnWinLo = _lnWinHi = 0;
     }
 
     private void ApplyComparisonState()
     {
         ClearSelText.Visibility = _comparison.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // Cambiando tracciato lo zoom non ha più senso: si riparte dalla vista intera
+        string zt = CurrentRefTrack();
+        bool sameTrack = zt == _zoomTrack || (zt != "" && _zoomTrack != "" && SavedLapStore.SameTrack(zt, _zoomTrack));
+        if (!sameTrack) { ResetViewZoom(); _zoomTrack = zt; }
         // Senza sessione attiva, selezionato un giro salvato la lista mostra solo i giri dello stesso tracciato
         string refTrack = string.IsNullOrWhiteSpace(_currentTrackName) ? CurrentRefTrack() : "";
         if (refTrack != _savedTrackFilter) { _savedTrackFilter = refTrack; ApplySavedFilter(); }
