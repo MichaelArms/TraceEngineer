@@ -170,9 +170,12 @@ two laps (one lap works too, without the comparison features), then click **Circ
   The cursor position is the same in all tabs: if you leave the Circuit tab and return, it is where you left it.
   The zoom follows too: the stretch of lap zoomed in a chart is the stretch shown on the map, and zooming the
   map and going back to a chart zooms the chart on the visible stretch.
-- **Monitor** (the small display at the top right): in the Circuit tab it shows the selected laps and, with the
-  page button (1/3 ▸), the speed and the throttle/brake traces of the stretch of lap visible on the map, with the
-  cursor. When there is nothing to show it reads NO SIGNAL; while a file is loading it reads LOADING...
+- **Monitor** (the small display at the top right): in the Circuit tab its first page shows the selected laps and,
+  below, the values at the cursor (distance, and for each lap speed, throttle, brake and time). With the page
+  button (1/3 ▸) it shows the speed and the throttle/brake traces of the stretch of lap visible on the map, with
+  the cursor. In the Stint tab it shows the number of laps, the pit stops, the tyre sets used (estimated from the
+  jumps in tyre wear) and the best lap. When there is nothing to show it reads NO SIGNAL; while a file is
+  loading it reads LOADING...
 - **Hover**: pass over a line to read, for both laps at that distance, speed, gear, throttle, brake, time and the
   gap between the laps.
 - **Colour laps by**: *Driving line* (cyan = lap 1, orange = lap 2), *Speed* or

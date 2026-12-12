@@ -221,6 +221,8 @@ public partial class MainWindow : Window
             BtnSaveLap.IsEnabled = (_lapInfos?.Count ?? 0) > 0;
             RefreshSavedList();
 
+            _pitStops = await Task.Run(() => _reader.CountPitStops(filePath));
+            if (_activeTab == "stint") RenderMonitor();
             StatusText.Text = "Session loaded. Select 1 or 2 laps.";
             SetMapBusy(null);
         }

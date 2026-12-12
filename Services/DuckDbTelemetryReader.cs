@@ -134,6 +134,35 @@ public class DuckDbTelemetryReader
         return session;
     }
 
+    // Numero di soste ai box: dalla tabella a eventi "In Pits" (valore != 0 = in corsia box).
+    // Conta le uscite dai box precedute da un ingresso (l'uscita iniziale dal garage e il rientro finale non contano).
+    // Ritorna -1 se la tabella manca.
+    public int CountPitStops(string filePath)
+    {
+        try
+        {
+            if (!File.Exists(filePath)) return -1;
+            using var connection = new DuckDBConnection($"Data Source={filePath}");
+            connection.Open();
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT value FROM \"In Pits\" ORDER BY ts";
+            using var r = cmd.ExecuteReader();
+            int stops = 0; bool entered = false, any = false;
+            while (r.Read())
+            {
+                any = true;
+                if (Convert.ToDouble(r.GetValue(0)) != 0) entered = true;
+                else if (entered) { stops++; entered = false; }
+            }
+            return any ? stops : -1;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Info("In Pits table not available: pit stops unknown", ex);
+            return -1;
+        }
+    }
+
     public Dictionary<string, string> ReadMetadata(string filePath)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
