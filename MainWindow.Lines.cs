@@ -634,6 +634,17 @@ public partial class MainWindow : Window
                 }
             }
             g.Freeze();
+            // Ombra fra pista e sfondo: tre copie sempre più larghe, spostate in basso a destra e più trasparenti
+            double sk = Math.Max(_lnK, 0.6);
+            foreach (var (dx, dy, th, al) in new[] { (3.6, 5.0, 7.5, 24), (2.4, 3.4, 4.5, 40), (1.2, 1.8, 2.0, 70) })
+            {
+                var shc = Color.FromArgb((byte)al, 0, 0, 0);
+                LinesCanvas.Children.Add(new Path
+                {
+                    Data = g, Fill = new SolidColorBrush(shc), Stroke = new SolidColorBrush(shc), StrokeThickness = th * sk,
+                    StrokeLineJoin = PenLineJoin.Round, RenderTransform = new TranslateTransform(dx * sk, dy * sk), IsHitTestVisible = false
+                });
+            }
             var baseCol = tinted ? Color.FromRgb(210, 210, 216) : Color.FromRgb(227, 6, 19);
             LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(baseCol), IsHitTestVisible = false });
             if (tinted)
