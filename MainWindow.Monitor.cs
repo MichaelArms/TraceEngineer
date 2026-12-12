@@ -89,7 +89,9 @@ public partial class MainWindow : Window
         TrackMapCanvas.Children.Clear();
         TrackLenText.Text = "";
         MonText("STINT", 8, 5, MonDim, 10, true);
-        var best = _lapInfos.Where(l => l.LapTime > 0).OrderBy(l => l.LapTime).FirstOrDefault();
+        // Miglior giro: il tempo minore fra i giri che hanno percorso l'intera distanza (esclude giri parziali, rientri ai box, ecc.)
+        double fullDist = _lapStats.Count > 0 ? _lapStats.Max(l => l.Distance) : 0;
+        var best = _lapStats.Where(l => l.LapTime > 0 && l.Distance >= fullDist * 0.98).OrderBy(l => l.LapTime).FirstOrDefault();
         int sets = CountTyreSets();
         var rows = new (string Label, string Value, Color Col)[]
         {
