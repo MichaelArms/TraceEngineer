@@ -62,8 +62,78 @@ public partial class MainWindow : Window
     // ---------- Nastro della pista ----------
 
     // Costruisce i due bordi (in metri) dal profilo archiviato; false se non ci sono bordi utilizzabili.
+    // Toglie dal profilo i difetti che deformano il nastro: punte (inversioni di direzione fra vertici vicini) e piccoli
+    // anelli (un testacoda finito nel giro usato per il profilo). Gli anelli lunghi (oltre 80 m) restano: possono essere
+    // incroci veri, come nei circuiti a otto. Le curve e i bordi seguono i vertici tenuti.
+    private static TrackMapData LnSanitized(TrackMapData d, double sc)
+    {
+        int n = d.Xs.Length;
+        if (n < 20 || d.Ys.Length != n || d.Lefts.Length != n || d.Rights.Length != n || d.LeftN.Length != n || d.RightN.Length != n) return d;
+        double X(int i) => d.Xs[i] * sc;
+        double Y(int i) => d.Ys[i] * sc;
+        var idx = Enumerable.Range(0, n).ToList();
+
+        // 1) punte
+        for (int pass = 0; pass < 50; pass++)
+        {
+            bool removed = false;
+            for (int k = 0; k < idx.Count && idx.Count > 20; k++)
+            {
+                int a = idx[(k + idx.Count - 1) % idx.Count], b = idx[k], c = idx[(k + 1) % idx.Count];
+                double ux = X(b) - X(a), uy = Y(b) - Y(a), vx = X(c) - X(b), vy = Y(c) - Y(b);
+                double lu = Math.Sqrt(ux * ux + uy * uy), lv = Math.Sqrt(vx * vx + vy * vy);
+                if (lu < 0.3 || lv < 0.3) continue;
+                if ((ux * vx + uy * vy) / (lu * lv) < -0.2) { idx.RemoveAt(k); removed = true; k--; }   // deviazione oltre ~100 gradi
+            }
+            if (!removed) break;
+        }
+
+        // 2) piccoli anelli (auto-intersezioni)
+        static bool Cross(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy)
+        {
+            double d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+            double d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx), d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+            return d1 * d2 < 0 && d3 * d4 < 0;
+        }
+        for (int guard = 0; guard < 20; guard++)
+        {
+            bool changed = false;
+            int m = idx.Count;
+            for (int i = 0; i < m && !changed; i++)
+            {
+                int a = idx[i], b = idx[(i + 1) % m];
+                double loopLen = 0;
+                for (int j = i + 2; j < m && j - i < m / 2; j++)
+                {
+                    int p = idx[j - 1], q = idx[j];
+                    loopLen += Math.Sqrt((X(q) - X(p)) * (X(q) - X(p)) + (Y(q) - Y(p)) * (Y(q) - Y(p)));
+                    if (loopLen > 80) break;
+                    int c = idx[j], e = idx[(j + 1) % m];
+                    if (i == 0 && j == m - 1) continue;
+                    if (Cross(X(a), Y(a), X(b), Y(b), X(c), Y(c), X(e), Y(e)))
+                    {
+                        idx.RemoveRange(i + 1, j - i);   // via i+1..j: l'anello fra i due passaggi
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+            if (!changed) break;
+        }
+        if (idx.Count == n) return d;
+        return new TrackMapData
+        {
+            Version = d.Version, TrackName = d.TrackName, LengthMeters = d.LengthMeters, SavedAtIso = d.SavedAtIso,
+            Xs = idx.Select(i => d.Xs[i]).ToArray(), Ys = idx.Select(i => d.Ys[i]).ToArray(),
+            Lefts = idx.Select(i => d.Lefts[i]).ToArray(), Rights = idx.Select(i => d.Rights[i]).ToArray(),
+            LeftN = idx.Select(i => d.LeftN[i]).ToArray(), RightN = idx.Select(i => d.RightN[i]).ToArray(),
+            MergedSessions = d.MergedSessions
+        };
+    }
+
     private bool BuildRibbon(TrackMapData d, double sc)
     {
+        d = LnSanitized(d, sc);
         _lnLeftEdge = new List<Point>(); _lnRightEdge = new List<Point>();
         int n = d.Xs.Length;
         if (n < 20 || d.Lefts.Length != n || d.Rights.Length != n || d.LeftN.Length != n || d.RightN.Length != n) return false;
