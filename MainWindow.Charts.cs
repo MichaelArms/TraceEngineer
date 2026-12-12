@@ -6,6 +6,7 @@ using System.Windows.Controls;   // ← Line, Rectangle, Polyline, Ellipse, Canv
 using System.Windows.Shapes;
 using System.Windows.Media;       // ← Color, SolidColorBrush, Brush
 using TraceEngineer.Models;
+using TraceEngineer.Services;
 namespace TraceEngineer;
 
 public partial class MainWindow : Window
