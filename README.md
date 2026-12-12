@@ -29,7 +29,7 @@ computation.
 - **Stint**: lap-by-lap analysis across the entire session (Lap time, Tyre temp, 
   Tyre pressure, Tyre wear, SoC, Brake temp, Speed, Fuel used,
   Virtual energy used), with the same sub-tab layout as Car (Driver, Energy, Tyres, Brakes)
-- **Lines**: the racing lines of the compared laps on a detailed map of the circuit (see below)
+- **Track**: the racing lines of the compared laps on a detailed map of the circuit (see below)
 - Tabs with unavailable channels are automatically disabled
 
 ### Visualization
@@ -120,7 +120,7 @@ lower rate than the master clock are aligned to it with linear interpolation.
 - Click-to-toggle lap selection with colored bars; a third lap is rejected
   with clear feedback (no hidden selection state)
 
-### Lines tab (racing lines on the circuit)
+### Track tab (racing lines on the circuit)
 - The circuit drawn as a **track ribbon with its real edges** (width reconstructed from the `Track Edge` /
   `Path Lateral` channels and merged over the sessions you load, stored per circuit), on a grass texture
 - The **racing lines** of the two selected laps on top of it, smoothed; wheel zoom, drag to pan, double-click to
