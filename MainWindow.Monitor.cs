@@ -14,6 +14,8 @@ namespace TraceEngineer;
 public partial class MainWindow : Window
 {
     private int _monPage;
+    private readonly List<(string Text, int Lap)> _monCursor = new();   // distanza e valori dei giri al cursore (compatti)
+    private int _pitStops = -1;                                          // soste ai box della sessione (-1 = non disponibile)
     private static readonly string[] MonTitles = { "INFO", "SPEED", "PEDALS" };
     private static readonly Color MonDim = Color.FromRgb(111, 124, 119);
 
@@ -38,6 +40,7 @@ public partial class MainWindow : Window
     private void RenderMonitor()
     {
         SyncMonitorButton();
+        if (_activeTab == "stint") { RenderStintMonitor(); return; }
         if (_activeTab != "lines") return;
         var entries = _hoverEntries;
         if (entries == null || entries.Count == 0 || entries[0].Points.Count < 2) { ClearTrackMapDisplay(); return; }
@@ -64,8 +67,62 @@ public partial class MainWindow : Window
         if (_lnColorBy == "pedals") Note("Line: green = throttle, red = brake; outline = lap colour");
         else if (_lnColorBy == "speed") Note("Line: speed; outline = lap colour");
         if (entries.Count == 2 && ChkLnDelta.IsChecked == true) Note("Delta time: track tinted by who gains in each microsector");
+        // Cursore: distanza e valori di ciascun giro in quel punto
+        if (_monCursor.Count > 0)
+        {
+            var cur = new StackPanel { Margin = new Thickness(0, 6, 0, 0), IsHitTestVisible = false };
+            foreach (var (text, lap) in _monCursor)
+                cur.Children.Add(new TextBlock { Text = text, FontFamily = new FontFamily("Consolas"), FontSize = 10.5, FontWeight = lap < 0 ? FontWeights.Bold : FontWeights.Normal,
+                                                 Foreground = new SolidColorBrush(lap < 0 ? Color.FromRgb(213, 226, 220) : LapColors[Math.Min(lap, 1)]) });
+            panel.Children.Add(cur);
+        }
         Canvas.SetLeft(panel, 8); Canvas.SetTop(panel, 22);
         TrackMapCanvas.Children.Add(panel);
+    }
+
+    // Pagina della scheda Stint: giri, soste ai box, treni di gomme usati, miglior giro
+    private void RenderStintMonitor()
+    {
+        if (_lapInfos == null || _lapInfos.Count == 0) { ClearTrackMapDisplay(); return; }
+        double w = TrackMapCanvas.ActualWidth, h = TrackMapCanvas.ActualHeight;
+        if (w < 60 || h < 50) return;
+        TrackMapCanvas.Children.Clear();
+        TrackLenText.Text = "";
+        MonText("STINT", 8, 5, MonDim, 10, true);
+        var best = _lapInfos.Where(l => l.LapTime > 0).OrderBy(l => l.LapTime).FirstOrDefault();
+        int sets = CountTyreSets();
+        var rows = new (string Label, string Value, Color Col)[]
+        {
+            ("LAPS", _lapInfos.Count.ToString(), Color.FromRgb(213, 226, 220)),
+            ("PIT STOPS", _pitStops >= 0 ? _pitStops.ToString() : "n/a", Color.FromRgb(213, 226, 220)),
+            ("TYRE SETS", sets > 0 ? sets.ToString() : "n/a", Color.FromRgb(213, 226, 220)),
+            ("BEST LAP", best == null ? "n/a" : $"L{best.LapNumber}  {TimeSpan.FromSeconds(best.LapTime):m\\:ss\\.fff}", Color.FromRgb(224, 184, 58)),
+        };
+        double y = 24, step = Math.Min(30, (h - 30) / rows.Length);
+        foreach (var (label, value, col) in rows)
+        {
+            MonText(label, 8, y, MonDim, 9);
+            MonText(value, 8, y + 9, col, 14, true);
+            y += step;
+        }
+        UpdateTrackMapMessage();
+    }
+
+    // Treni di gomme usati: 1 + cambi rilevati come salti di usura (media delle 4 ruote a fine giro) in senso opposto al consumo normale
+    private int CountTyreSets()
+    {
+        var m = _lapStats?.Select(s => (s.TyreWearFL + s.TyreWearFR + s.TyreWearRL + s.TyreWearRR) / 4.0).ToList();
+        if (m == null || m.Count < 2) return m == null || m.Count == 0 ? 0 : 1;
+        double range = m.Max() - m.Min();
+        if (range < 1e-9) return 0;   // canale usura assente
+        var d = new List<double>();
+        for (int i = 1; i < m.Count; i++) d.Add(m[i] - m[i - 1]);
+        var sorted = d.OrderBy(v => v).ToList();
+        double med = sorted[sorted.Count / 2];
+        double sgn = med == 0 ? -1 : Math.Sign(med);
+        double thr = Math.Max(5 * Math.Abs(med), 0.1 * range);
+        int changes = d.Count(v => v * sgn < 0 && Math.Abs(v) > thr);
+        return 1 + changes;
     }
 
     private void MonChartPage(List<ComparisonEntry> entries, double w, double h, bool speed)

@@ -34,7 +34,7 @@ public partial class MainWindow : Window
         if (_activeTab == "stint")
         {
             CursorSlider.Visibility = Visibility.Collapsed;
-            ClearTrackMapDisplay();
+            RenderMonitor();
             DrawStintChart();
             return;
         }    

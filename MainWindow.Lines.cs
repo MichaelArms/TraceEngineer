@@ -825,8 +825,7 @@ public partial class MainWindow : Window
         }
         _lnCursorText = new TextBlock { FontSize = 11.5, Foreground = Brushes.White, IsHitTestVisible = false };
         var box = new Border { Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x2E)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3E)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 3, 6, 3), CornerRadius = new CornerRadius(3), Child = _lnCursorText, IsHitTestVisible = false };
-        Canvas.SetRight(box, 10); Canvas.SetTop(box, 8);
-        LinesCanvas.Children.Add(box);
+        // (le informazioni del cursore sono mostrate nel monitor, non più in sovrimpressione)
         UpdateLinesCursor();
     }
 
@@ -1078,6 +1077,7 @@ public partial class MainWindow : Window
         if (_lnDots.Count == 0 || _hoverEntries.Count == 0) return;
         double dist = _lnCursorDist;
         var sb = new System.Text.StringBuilder($"{dist:F0} m");
+        _monCursor.Clear(); _monCursor.Add(($"{dist:F0} m", -1));
         for (int gi = 0; gi < _lnDots.Count && gi < _hoverEntries.Count; gi++)
         {
             var pts = _hoverEntries[gi].Points;
@@ -1092,9 +1092,10 @@ public partial class MainWindow : Window
             string tag = _hoverEntries[gi].Label; int s = tag.IndexOf(' '); if (s > 0) tag = tag[..s];
             double pc = pts.Max(q => q.Throttle) > 1.5 ? 1.0 : 100.0;   // scala dei dati 0..100 o 0..1 -> percentuale
             sb.Append($"\n{tag}  {pts[ci].Speed:F0} km/h  T {pts[ci].Throttle * pc:F0}%  B {pts[ci].Brake * pc:F0}%  {pts[ci].Time:F2} s");
+            _monCursor.Add(($"{tag} {pts[ci].Speed:F0}km/h T{pts[ci].Throttle * pc:F0} B{pts[ci].Brake * pc:F0} {pts[ci].Time:F2}s", gi));
         }
         if (_lnCursorText != null) _lnCursorText.Text = sb.ToString();
-        if (_monPage > 0) RenderMonitor();   // il cursore sui grafici del monitor
+        RenderMonitor();   // cursore e valori sul monitor
     }
 
     // ---------- Zoom / pan ----------
