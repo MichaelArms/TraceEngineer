@@ -631,7 +631,7 @@ public partial class MainWindow : Window
                     StrokeLineJoin = PenLineJoin.Round, RenderTransform = new TranslateTransform(dx * sk, dy * sk), IsHitTestVisible = false
                 });
             }
-            var baseCol = tinted ? Color.FromRgb(210, 210, 216) : Color.FromRgb(188, 62, 54);
+            var baseCol = tinted ? Color.FromRgb(210, 210, 216) : Color.FromRgb(246, 246, 248);
             LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(baseCol), IsHitTestVisible = false });
             if (tinted)
             {
@@ -1013,7 +1013,7 @@ public partial class MainWindow : Window
         int n = _lnCx.Length;
         if (n < 40) return;
         double kk = Math.Max(_lnK, 0.75);
-        var arrowFill = new SolidColorBrush(tinted ? Color.FromRgb(70, 70, 76) : Colors.White);
+        var arrowFill = new SolidColorBrush(Color.FromRgb(110, 110, 118));
         for (int j = 0; j < 8; j++)
         {
             int i = (int)(n * (0.06 + j * 0.125)) % n;
