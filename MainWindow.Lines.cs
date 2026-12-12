@@ -275,8 +275,21 @@ public partial class MainWindow : Window
 
     // Bandierine nei punti di maggiore differenza fra i due giri rispetto al canale scelto
     // (velocità, gas, freno; con "Driving line": distanza fra le due traiettorie).
+    // Bandierine su tutto il giro: si mostrano per ordine di importanza finché c'è spazio a schermo
+    // (distanza minima fra le bandierine in pixel), quindi con lo zoom ne compaiono altre.
+    private readonly List<Point> _lnFlagPlaced = new();
+    private bool LnFlagRoom(Point sp)
+    {
+        double minD = 95 * Math.Max(_lnK, 0.7);
+        foreach (var q in _lnFlagPlaced)
+            if ((q.X - sp.X) * (q.X - sp.X) + (q.Y - sp.Y) * (q.Y - sp.Y) < minD * minD) return false;
+        _lnFlagPlaced.Add(sp);
+        return true;
+    }
+
     private void DrawLinesFlags(List<ComparisonEntry> entries)
     {
+        _lnFlagPlaced.Clear();
         var p0 = entries[0].Points; var p1 = entries[1].Points;
         if (p0.Count < 5 || p1.Count < 5) return;
         if (_lnColorBy == "pedals") { DrawBrakeFlags(entries); return; }
@@ -310,8 +323,8 @@ public partial class MainWindow : Window
         var dif = new double[m];
         for (int k = 0; k < m; k++) dif[k] = (raw[Math.Max(k - 1, 0)] + raw[k] + raw[Math.Min(k + 1, m - 1)]) / 3.0;
 
-        double thr = mode == "speed" ? 6 : mode == "lap" ? 1.0 : 20;     // sotto soglia non c'è niente da segnalare
-        int win = (int)(60 / step);                                       // massimo locale su +-60 m
+        double thr = mode == "speed" ? 4 : mode == "lap" ? 0.8 : 15;     // sotto soglia non c'è niente da segnalare
+        int win = (int)(40 / step);                                       // massimo locale su +-40 m
         var peaks = new List<int>();
         for (int k = 0; k < m; k++)
         {
@@ -325,8 +338,8 @@ public partial class MainWindow : Window
         var chosen = new List<int>();
         foreach (int k in peaks)
         {
-            if (chosen.Count >= 6) break;
-            if (chosen.All(c => Math.Abs(c - k) * step >= 150)) chosen.Add(k);
+            if (chosen.Count >= 80) break;
+            if (chosen.All(c => Math.Abs(c - k) * step >= 30)) chosen.Add(k);
         }
 
         double W = LinesCanvas.ActualWidth, H = LinesCanvas.ActualHeight;
@@ -337,6 +350,7 @@ public partial class MainWindow : Window
             var a = p0[i0]; var b = p1[i1];
             var sp = LnToScreen((a.MapX + b.MapX) / 2 * _lnSc, (a.MapY + b.MapY) / 2 * _lnSc);
             if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) continue;
+            if (!LnFlagRoom(sp)) continue;
 
             int hi = sgn[k] >= 0 ? 0 : 1;                                  // giro con il valore maggiore
             Color col = mode == "lap" ? Color.FromRgb(232, 184, 30) : LapColors[hi];
@@ -421,12 +435,14 @@ public partial class MainWindow : Window
         double W = LinesCanvas.ActualWidth, H = LinesCanvas.ActualHeight;
         string t0 = entries[0].Label; int s0 = t0.IndexOf(' '); if (s0 > 0) t0 = t0[..s0];
         string t1 = entries[1].Label; int s1 = t1.IndexOf(' '); if (s1 > 0) t1 = t1[..s1];
-        foreach (var (a, b, _) in pairs.Take(6))
+        foreach (var (a, b, _) in pairs.Take(60))
         {
             double d = Math.Min(a.StartD, b.StartD);
             int i0 = IndexAtX(p0, _hoverSelX, d), i1 = IndexAtX(p1, _hoverSelX, d);
             if (i0 < 0 || i1 < 0) continue;
             var sp = LnToScreen((p0[i0].MapX + p1[i1].MapX) / 2 * _lnSc, (p0[i0].MapY + p1[i1].MapY) / 2 * _lnSc);
+            if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) continue;
+            if (!LnFlagRoom(sp)) continue;
             double diff = b.StartD - a.StartD;                      // >0: il secondo giro frena più tardi
             int later = diff > 0 ? 1 : 0;
             string head = Math.Abs(diff) < 1 ? "same brake point" : $"{(later == 1 ? t1 : t0)} brakes {Math.Abs(diff):F0} m later";
