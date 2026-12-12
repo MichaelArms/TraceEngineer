@@ -140,6 +140,27 @@ public partial class MainWindow : Window
     {
         TrackMapCanvas.Children.Clear();
         TrackLenText.Text = "";
+        UpdateTrackMapMessage();
+    }
+
+    private string? _mapBusy;   // stato mostrato sullo schermo (es. "LOADING..."); null = nessuno
+
+    private void SetMapBusy(string? msg)
+    {
+        _mapBusy = msg;
+        UpdateTrackMapMessage();
+    }
+
+    // Lo stato in corso ha la precedenza; senza mappa lo schermo mostra "NO SIGNAL"; con la mappa disegnata il messaggio sparisce
+    private void UpdateTrackMapMessage()
+    {
+        bool empty = TrackMapCanvas.Children.Count == 0;
+        if (_mapBusy == null && !empty) { TrackMapMsgBox.Visibility = Visibility.Collapsed; return; }
+        bool busy = _mapBusy != null;
+        TrackMapMsgTitle.Text = busy ? _mapBusy! : "NO SIGNAL";
+        TrackMapMsgTitle.Foreground = new SolidColorBrush(busy ? Color.FromRgb(224, 184, 58) : Color.FromRgb(111, 124, 119));
+        TrackMapMsgSub.Visibility = busy ? Visibility.Collapsed : Visibility.Visible;
+        TrackMapMsgBox.Visibility = Visibility.Visible;
     }
 
     private void RefreshTrackMap()
@@ -192,6 +213,7 @@ public partial class MainWindow : Window
         // Aggiorna etichetta lunghezza (forza refresh quando la mappa diventa visibile)
         TrackLenText.Text = $"{_trackLengthMeters:F0} m";
         TrackMapBorder.Visibility = Visibility.Visible;
+        UpdateTrackMapMessage();
         UpdateMapZoomHighlight();
         UpdateCursorVisual();
     }

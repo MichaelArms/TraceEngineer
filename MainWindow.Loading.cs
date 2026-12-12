@@ -64,6 +64,7 @@ public partial class MainWindow : Window
 
             _selectedFile = filePath;
             StatusText.Text = $"Lettura: {System.IO.Path.GetFileName(filePath)}...";
+            ClearTrackMapDisplay(); SetMapBusy("LOADING...");
 
             var session = await Task.Run(() => _reader.ReadSession(filePath));
 
@@ -221,10 +222,12 @@ public partial class MainWindow : Window
             RefreshSavedList();
 
             StatusText.Text = "Session loaded. Select 1 or 2 laps.";
+            SetMapBusy(null);
         }
         catch (Exception ex)
         {
             StatusText.Text = "Error";
+            SetMapBusy(null);
             MessageBox.Show(ex.Message, "Error reading telemetry",
                             MessageBoxButton.OK, MessageBoxImage.Error);
         }
