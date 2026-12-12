@@ -620,6 +620,25 @@
                                        VerticalAlignment="Bottom"
                                        Margin="0,0,8,6"
                                        IsHitTestVisible="False"/>
+                            <!-- Messaggio sullo schermo: "NO SIGNAL" a riposo, oppure lo stato (LOADING...) -->
+                            <Border x:Name="TrackMapMsgBox" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Background="#CC121416" CornerRadius="3" Padding="10,6" IsHitTestVisible="False">
+                                <Border.Triggers>
+                                    <EventTrigger RoutedEvent="Border.Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.4" Duration="0:0:1.1"/>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Border.Triggers>
+                                <StackPanel>
+                                    <TextBlock x:Name="TrackMapMsgTitle" Text="NO SIGNAL" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                               Foreground="#6F7C77" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="TrackMapMsgSub" Text="select a lap" FontFamily="Consolas" FontSize="10.5"
+                                               Foreground="#55605C" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
                             <!-- Riflesso sul vetro -->
                             <Rectangle IsHitTestVisible="False" VerticalAlignment="Top" Height="55">
                                 <Rectangle.Fill>

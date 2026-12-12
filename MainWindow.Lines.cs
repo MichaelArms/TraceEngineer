@@ -881,6 +881,7 @@ public partial class MainWindow : Window
         string track = _currentTrackName, file = _selectedFile!;
         double length = lap.Distance;
         StatusText.Text = "Rebuilding the track map...";
+        SetMapBusy("REBUILDING...");
         bool ok = await Task.Run(() =>
         {
             if (!_mapStore.Replace(track, length, raw)) return false;
@@ -890,6 +891,7 @@ public partial class MainWindow : Window
         if (!ok)
         {
             StatusText.Text = "Track map could not be rebuilt (see the log).";
+            SetMapBusy(null);
             return;
         }
         // Mappa in memoria (riquadro a destra) e vista Lines
@@ -901,6 +903,7 @@ public partial class MainWindow : Window
         RebuildMapProfile();
         _lnFit = true;
         StatusText.Text = $"Track map of {track} rebuilt from lap {lap.LapNumber}.";
+        SetMapBusy(null);
         ApplyComparisonState();
     }
 
