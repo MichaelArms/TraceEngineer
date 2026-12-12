@@ -183,9 +183,9 @@ two laps (one lap works too, without the comparison features), then click **Circ
   coloured by it with the same scale, and an outline in the lap colour tells them apart.
 - **Delta time** (two laps): tints the track in each microsector with the colour of the lap that gains there,
   as in the Delta lane.
-- **Flags** (two laps): the points of largest difference between the laps in the chosen channel (up to 6, at least
-  150 m apart): speed difference (km/h), or, with Driving line, the distance
-  between the two lines. In **Throttle + Brake** mode there is one flag per braking zone with *who brakes later and by how
+- **Flags** (two laps): the points of largest difference between the laps in the chosen channel, over the whole
+  lap: speed difference (km/h), or, with Driving line, the distance between the two lines. The most important
+  flags are shown first and the others appear as you zoom in, so they never pile up. In **Throttle + Brake** mode there is one flag per braking zone with *who brakes later and by how
   many metres*, the duration of the braking and the peak pressure of each lap.
 
 ## X axis
