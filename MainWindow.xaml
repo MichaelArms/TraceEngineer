@@ -373,28 +373,28 @@
             </Style.Triggers>
         </Style>
         <!-- Texture "lamiera mandorlata" per la zona dei menù: mandorle a 45° alternate, a basso contrasto -->
-        <DrawingBrush x:Key="DiamondPlateBrush" TileMode="Tile" Viewport="0,0,28,28" ViewportUnits="Absolute"
-                      Viewbox="0,0,28,28" ViewboxUnits="Absolute">
+        <DrawingBrush x:Key="DiamondPlateBrush" TileMode="Tile" Viewport="0,0,22,22" ViewportUnits="Absolute"
+                      Viewbox="0,0,22,22" ViewboxUnits="Absolute">
             <DrawingBrush.Drawing>
                 <DrawingGroup>
                     <GeometryDrawing Brush="#232427">
-                        <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,28,28"/></GeometryDrawing.Geometry>
+                        <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,22,22"/></GeometryDrawing.Geometry>
                     </GeometryDrawing>
                     <GeometryDrawing Brush="#33353A">
-                        <GeometryDrawing.Pen><Pen Brush="#141416" Thickness="0.9"/></GeometryDrawing.Pen>
+                        <GeometryDrawing.Pen><Pen Brush="#141416" Thickness="0.75"/></GeometryDrawing.Pen>
                         <GeometryDrawing.Geometry>
                             <GeometryGroup>
-                        <EllipseGeometry Center="7,7" RadiusX="6.2" RadiusY="2">
-                            <EllipseGeometry.Transform><RotateTransform Angle="45" CenterX="7" CenterY="7"/></EllipseGeometry.Transform>
+                        <EllipseGeometry Center="5.5,5.5" RadiusX="4.9" RadiusY="1.6">
+                            <EllipseGeometry.Transform><RotateTransform Angle="45" CenterX="5.5" CenterY="5.5"/></EllipseGeometry.Transform>
                         </EllipseGeometry>
-                        <EllipseGeometry Center="21,21" RadiusX="6.2" RadiusY="2">
-                            <EllipseGeometry.Transform><RotateTransform Angle="45" CenterX="21" CenterY="21"/></EllipseGeometry.Transform>
+                        <EllipseGeometry Center="16.5,16.5" RadiusX="4.9" RadiusY="1.6">
+                            <EllipseGeometry.Transform><RotateTransform Angle="45" CenterX="16.5" CenterY="16.5"/></EllipseGeometry.Transform>
                         </EllipseGeometry>
-                        <EllipseGeometry Center="21,7" RadiusX="6.2" RadiusY="2">
-                            <EllipseGeometry.Transform><RotateTransform Angle="-45" CenterX="21" CenterY="7"/></EllipseGeometry.Transform>
+                        <EllipseGeometry Center="16.5,5.5" RadiusX="4.9" RadiusY="1.6">
+                            <EllipseGeometry.Transform><RotateTransform Angle="-45" CenterX="16.5" CenterY="5.5"/></EllipseGeometry.Transform>
                         </EllipseGeometry>
-                        <EllipseGeometry Center="7,21" RadiusX="6.2" RadiusY="2">
-                            <EllipseGeometry.Transform><RotateTransform Angle="-45" CenterX="7" CenterY="21"/></EllipseGeometry.Transform>
+                        <EllipseGeometry Center="5.5,16.5" RadiusX="4.9" RadiusY="1.6">
+                            <EllipseGeometry.Transform><RotateTransform Angle="-45" CenterX="5.5" CenterY="16.5"/></EllipseGeometry.Transform>
                         </EllipseGeometry>
                             </GeometryGroup>
                         </GeometryDrawing.Geometry>
@@ -431,7 +431,7 @@
             </Grid.RowDefinitions>
 
             <!-- Sfondo texturizzato della zona dei menù (sotto ai controlli) -->
-            <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="3" Margin="-8,-6,4,2" CornerRadius="6"
+            <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="3" Grid.ColumnSpan="2" Margin="-8,-6,-8,2" CornerRadius="6"
                     Background="{StaticResource DiamondPlateBrush}" BorderBrush="#3A3A3E" BorderThickness="1" IsHitTestVisible="False"/>
 
             <!-- Toolbar -->
