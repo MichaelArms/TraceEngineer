@@ -702,7 +702,7 @@
                         MouseRightButtonUp="ChartCanvas_MouseRightButtonUp"
                         MouseLeave="ChartCanvas_MouseLeave"/>
 
-                    <Canvas Grid.Row="0" x:Name="LinesCanvas" Background="#BEBFC2" ClipToBounds="True" Visibility="Collapsed"
+                    <Canvas Grid.Row="0" x:Name="LinesCanvas" Background="#A9AAAE" ClipToBounds="True" Visibility="Collapsed"
                             SizeChanged="LinesCanvas_SizeChanged"
                             MouseWheel="LinesCanvas_MouseWheel"
                             MouseLeftButtonDown="LinesCanvas_MouseLeftButtonDown"
