@@ -97,6 +97,47 @@ public class TrackMapStore
 
     // Salva la mappa se per il circuito non ce n'è una, oppure se la nuova è più lunga di almeno lo 0,5%
     // (così non resta una mappa ricavata da un giro incompleto). Ritorna true se ha scritto il file.
+    // Difetti del profilo: punte (inversioni di direzione fra vertici vicini) e piccoli anelli (auto-intersezioni su meno
+    // di 80 m), tipici di un testacoda finito nel giro usato. Un profilo pulito ne ha 0. Gli anelli lunghi non contano:
+    // possono essere incroci veri (circuiti a otto).
+    public static int OutlineDefects(IReadOnlyList<(double X, double Y)> pts)
+    {
+        int n = pts.Count;
+        if (n < 20) return 0;
+        double rx = pts.Max(p => p.X) - pts.Min(p => p.X), ry = pts.Max(p => p.Y) - pts.Min(p => p.Y);
+        double sc = (rx < 1.0 && ry < 1.0) ? 111195.0 : 1.0;
+        double X(int i) => pts[i].X * sc;
+        double Y(int i) => pts[i].Y * sc;
+        int defects = 0;
+        for (int i = 0; i < n; i++)
+        {
+            int a = (i + n - 1) % n, c = (i + 1) % n;
+            double ux = X(i) - X(a), uy = Y(i) - Y(a), vx = X(c) - X(i), vy = Y(c) - Y(i);
+            double lu = Math.Sqrt(ux * ux + uy * uy), lv = Math.Sqrt(vx * vx + vy * vy);
+            if (lu < 0.3 || lv < 0.3) continue;
+            if ((ux * vx + uy * vy) / (lu * lv) < -0.2) defects++;
+        }
+        static bool Cross(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy)
+        {
+            double d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+            double d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx), d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+            return d1 * d2 < 0 && d3 * d4 < 0;
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int b = (i + 1) % n;
+            double loopLen = 0;
+            for (int j = i + 2; j < n && j - i < n / 2; j++)
+            {
+                loopLen += Math.Sqrt((X(j) - X(j - 1)) * (X(j) - X(j - 1)) + (Y(j) - Y(j - 1)) * (Y(j) - Y(j - 1)));
+                if (loopLen > 80) break;
+                if (i == 0 && j == n - 1) continue;
+                if (Cross(X(i), Y(i), X(b), Y(b), X(j), Y(j), X((j + 1) % n), Y((j + 1) % n))) { defects++; break; }
+            }
+        }
+        return defects;
+    }
+
     // Sostituisce senza condizioni il profilo del circuito (bordi e sessioni unite si azzerano: vanno ricostruiti con MergeEdges).
     // Serve alla ricostruzione manuale da un giro pulito, quando il profilo archiviato è difettoso.
     public bool Replace(string trackName, double lengthMeters, IReadOnlyList<(double X, double Y)> points)
@@ -133,8 +174,15 @@ public class TrackMapStore
 
             string path = PathFor(trackName);
             var existing = File.Exists(path) ? ReadFile(path) : null;
-            if (existing != null && existing.Version >= TrackMapData.CurrentVersion
-                && lengthMeters <= existing.LengthMeters * 1.005) return false;
+            if (existing != null && existing.Version >= TrackMapData.CurrentVersion)
+            {
+                // Un profilo pulito sostituisce uno difettoso (es. con un testacoda); uno difettoso non sostituisce mai uno pulito
+                int oldDefects = OutlineDefects(existing.Xs.Zip(existing.Ys, (x, y) => (X: x, Y: y)).ToList());
+                int newDefects = OutlineDefects(points);
+                bool cleaner = oldDefects > 0 && newDefects == 0;
+                if (!cleaner && (lengthMeters <= existing.LengthMeters * 1.005 || (newDefects > 0 && oldDefects == 0))) return false;
+                if (cleaner) AppLog.Info($"Track map of '{trackName}' replaced: the stored outline had {oldDefects} defect(s) (spin or spike), the new one is clean");
+            }
 
             Directory.CreateDirectory(StoreDirectory);
             var data = new TrackMapData
