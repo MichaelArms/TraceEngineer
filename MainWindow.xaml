@@ -372,6 +372,36 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+        <!-- Texture "lamiera mandorlata" per la zona dei menù: mandorle a 45° alternate, a basso contrasto -->
+        <DrawingBrush x:Key="DiamondPlateBrush" TileMode="Tile" Viewport="0,0,28,28" ViewportUnits="Absolute"
+                      Viewbox="0,0,28,28" ViewboxUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#232427">
+                        <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,28,28"/></GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#33353A">
+                        <GeometryDrawing.Pen><Pen Brush="#141416" Thickness="0.9"/></GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <GeometryGroup>
+                        <EllipseGeometry Center="7,7" RadiusX="6.2" RadiusY="2">
+                            <EllipseGeometry.Transform><RotateTransform Angle="45" CenterX="7" CenterY="7"/></EllipseGeometry.Transform>
+                        </EllipseGeometry>
+                        <EllipseGeometry Center="21,21" RadiusX="6.2" RadiusY="2">
+                            <EllipseGeometry.Transform><RotateTransform Angle="45" CenterX="21" CenterY="21"/></EllipseGeometry.Transform>
+                        </EllipseGeometry>
+                        <EllipseGeometry Center="21,7" RadiusX="6.2" RadiusY="2">
+                            <EllipseGeometry.Transform><RotateTransform Angle="-45" CenterX="21" CenterY="7"/></EllipseGeometry.Transform>
+                        </EllipseGeometry>
+                        <EllipseGeometry Center="7,21" RadiusX="6.2" RadiusY="2">
+                            <EllipseGeometry.Transform><RotateTransform Angle="-45" CenterX="7" CenterY="21"/></EllipseGeometry.Transform>
+                        </EllipseGeometry>
+                            </GeometryGroup>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
     </Window.Resources>
 
     <!-- ═══════════════════════════════════════════════════════════
@@ -399,6 +429,10 @@
                 <RowDefinition Height="Auto" MinHeight="96"/>
                 <RowDefinition Height="Auto" MinHeight="36"/>
             </Grid.RowDefinitions>
+
+            <!-- Sfondo texturizzato della zona dei menù (sotto ai controlli) -->
+            <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="3" Margin="-8,-6,4,2" CornerRadius="6"
+                    Background="{StaticResource DiamondPlateBrush}" BorderBrush="#3A3A3E" BorderThickness="1" IsHitTestVisible="False"/>
 
             <!-- Toolbar -->
             <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,10">
