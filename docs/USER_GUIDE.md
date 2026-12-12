@@ -174,7 +174,7 @@ two laps (one lap works too, without the comparison features), then click **Circ
   below, the values at the cursor (distance, and for each lap speed, throttle, brake and time). With the page
   button (1/3 ▸) it shows the speed and the throttle/brake traces of the stretch of lap visible on the map, with
   the cursor. In the Stint tab it shows the number of laps, the pit stops, the tyre sets used (estimated from the
-  jumps in tyre wear) and the best lap. When there is nothing to show it reads NO SIGNAL; while a file is
+  jumps in tyre wear), the best lap and its average speed. When there is nothing to show it reads NO SIGNAL; while a file is
   loading it reads LOADING...
 - **Hover**: pass over a line to read, for both laps at that distance, speed, gear, throttle, brake, time and the
   gap between the laps.
