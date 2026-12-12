@@ -51,6 +51,7 @@ public partial class MainWindow : Window
     // Se il riquadro cambia dimensione (es. finestra ridimensionata) riproietta e ridisegna.
     private void TrackMapCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        if (_activeTab == "lines") { RenderMonitor(); return; }
         if (_mapRawSampled == null) return;
         RebuildMapProfile();
         RefreshTrackMap();
@@ -140,6 +141,7 @@ public partial class MainWindow : Window
     {
         TrackMapCanvas.Children.Clear();
         TrackLenText.Text = "";
+        SyncMonitorButton();
         UpdateTrackMapMessage();
     }
 
@@ -165,7 +167,9 @@ public partial class MainWindow : Window
 
     private void RefreshTrackMap()
     {
-        if (_activeTab == "stint" || _activeTab == "lines")
+        SyncMonitorButton();
+        if (_activeTab == "lines") { RenderMonitor(); return; }
+        if (_activeTab == "stint")
         { ClearTrackMapDisplay(); return; }
         EnsureStoredTrackMap();
         TrackMapCanvas.Children.Clear();
