@@ -645,7 +645,7 @@ public partial class MainWindow : Window
                     StrokeLineJoin = PenLineJoin.Round, RenderTransform = new TranslateTransform(dx * sk, dy * sk), IsHitTestVisible = false
                 });
             }
-            var baseCol = tinted ? Color.FromRgb(210, 210, 216) : Color.FromRgb(227, 6, 19);
+            var baseCol = tinted ? Color.FromRgb(210, 210, 216) : Color.FromRgb(188, 62, 54);
             LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(baseCol), IsHitTestVisible = false });
             if (tinted)
             {
@@ -692,17 +692,25 @@ public partial class MainWindow : Window
         var rps = _lnTraj.Select(LnRenderPath).ToList();
         if (!metric)
         {
-            // contorno scuro sotto le linee (restano leggibili sul rosso e sul bianco), poi le linee
+            // Con "Side by side" le due linee corrono affiancate (primo giro a sinistra nel senso di marcia), come nelle metriche
+            bool splitLap = ChkLnSplit.IsChecked == true && _lnTraj.Count == 2;
+            var lsp = new List<List<Point>>();
+            for (int gi = 0; gi < _lnTraj.Count; gi++)
+            {
+                var scr = rps[gi].Select(q => LnToScreen(q.P.X, q.P.Y)).ToList();
+                lsp.Add(splitLap ? LnOffset(scr, (gi == 0 ? 1 : -1) * (2.2 * kk + 0.6)) : scr);
+            }
+            // contorno scuro semitrasparente e sottile sotto le linee (restano leggibili sul rosso), poi le linee
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
             {
-                var cs = new Polyline { Stroke = new SolidColorBrush(Color.FromRgb(26, 26, 28)), StrokeThickness = (gi == 0 ? 2.6 : 1.8) * kk + 2.2, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
-                foreach (var rp in rps[gi]) cs.Points.Add(LnToScreen(rp.P.X, rp.P.Y));
+                var cs = new Polyline { Stroke = new SolidColorBrush(Color.FromArgb(150, 26, 26, 28)), StrokeThickness = (gi == 0 ? 2.6 : 1.8) * kk + 1.4, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
+                foreach (var q in lsp[gi]) cs.Points.Add(q);
                 LinesCanvas.Children.Add(cs);
             }
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
             {
                 var pl = new Polyline { Stroke = new SolidColorBrush(LapColors[gi]), StrokeThickness = (gi == 0 ? 2.6 : 1.8) * kk, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
-                foreach (var rp in rps[gi]) pl.Points.Add(LnToScreen(rp.P.X, rp.P.Y));
+                foreach (var q in lsp[gi]) pl.Points.Add(q);
                 LinesCanvas.Children.Add(pl);
             }
         }
