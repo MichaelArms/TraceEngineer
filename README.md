@@ -131,9 +131,10 @@ lower rate than the master clock are aligned to it with linear interpolation.
   their width is about a car's width at the scale of the drawn track (with a minimum on screen at full view); both
   laps have the same width, lap 1 on top
 - **Colour laps by** *Driving line* (each lap in its darker lap colour, blue and orange), *Speed*, *Throttle* or
-  *Brake* (Throttle and Brake can be on together): with a metric the colour shows its value with the same scale for
-  both laps (speed blue to red; throttle grey to green; brake grey to red; both: green throttle, red brake, grey
-  coasting) and the line style tells the laps apart: **lap 1 solid, lap 2 dashed**
+  *Brake* (Throttle and Brake can be on together). Speed colours the line from blue (slow) to red (fast). Throttle
+  and Brake draw it like the driving line of racing games: **green dashes on throttle, red dashes under braking,
+  denser and brighter the harder the pedal is pressed**, sparse grey dashes when coasting. With a metric, a thin line
+  in the lap colour along the centre tells the laps apart
 - **Delta time** tints the track by who gains in each microsector, as in the Delta lane
 - **Flags** mark where the two laps differ most in the chosen channel, over the whole lap (the most important first,
   more as you zoom in); with Brake on, one flag per braking zone shows the braking point (metres earlier or

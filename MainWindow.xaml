@@ -479,11 +479,11 @@
                     <RadioButton x:Name="RbLnLap" Content="Driving line" GroupName="LnColorLap" IsChecked="True" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
                                  ToolTip="Each lap in its colour (blue = lap 1, orange = lap 2)"/>
                     <RadioButton x:Name="RbLnSpeed" Content="Speed" GroupName="LnColorSpeed" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
-                                 ToolTip="Colour = speed (blue slow, red fast); lap 1 solid line, lap 2 dashed"/>
+                                 ToolTip="Colour = speed (blue slow, red fast); a thin line in the lap colour runs along the centre"/>
                     <RadioButton x:Name="RbLnThrottle" Content="Throttle" GroupName="LnColorThr" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
-                                 ToolTip="Colour = throttle (grey none, green full); can be combined with Brake. Lap 1 solid line, lap 2 dashed"/>
+                                 ToolTip="Green dashes where on throttle, denser and brighter the more it is pressed; can be combined with Brake"/>
                     <RadioButton x:Name="RbLnBrake" Content="Brake" GroupName="LnColorBrk" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
-                                 ToolTip="Colour = brake (grey none, red full); can be combined with Throttle. Lap 1 solid line, lap 2 dashed"/>
+                                 ToolTip="Red dashes where braking, denser and brighter the harder the braking; can be combined with Throttle"/>
                     <Border Width="1" Background="#55555A" Margin="10,2,10,2"/>
                     <ToggleButton x:Name="ChkLnDelta" Content="Delta time" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
                                   ToolTip="Tint the track by who gains in each microsector (two laps selected)"/>
