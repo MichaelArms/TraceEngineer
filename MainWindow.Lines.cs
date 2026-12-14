@@ -554,13 +554,13 @@ public partial class MainWindow : Window
 
     // Punto più vicino (in metri) della traiettoria "other" al punto a, cercato fra i campioni entro 80 m di distanza
     // percorsa da quello di indice i (segmenti fra campioni consecutivi con posizione GPS)
-    private (double Dist, double X, double Y) LnNearestOther(List<TelemetryPoint> other, int i, TelemetryPoint a)
+    private (double Dist, double X, double Y, int K, double T) LnNearestOther(List<TelemetryPoint> other, int i, TelemetryPoint a)
     {
         double ax = a.MapX * _lnSc, ay = a.MapY * _lnSc, d0 = other[i].Distance;
         int lo = i, hi = i;
         while (lo > 0 && d0 - other[lo - 1].Distance < 80) lo--;
         while (hi < other.Count - 1 && other[hi + 1].Distance - d0 < 80) hi++;
-        double best = double.MaxValue, bx = other[i].MapX * _lnSc, by = other[i].MapY * _lnSc;
+        double best = double.MaxValue, bx = other[i].MapX * _lnSc, by = other[i].MapY * _lnSc, bt = 0; int bk = Math.Min(i, other.Count - 2);
         for (int k = lo; k < hi; k++)
         {
             var p = other[k]; var q = other[k + 1];
@@ -569,9 +569,23 @@ public partial class MainWindow : Window
             double dx = qx - px, dy = qy - py, l2 = dx * dx + dy * dy;
             double t = l2 < 1e-12 ? 0 : Math.Clamp(((ax - px) * dx + (ay - py) * dy) / l2, 0, 1);
             double cx = px + t * dx, cy = py + t * dy, e = (ax - cx) * (ax - cx) + (ay - cy) * (ay - cy);
-            if (e < best) { best = e; bx = cx; by = cy; }
+            if (e < best) { best = e; bx = cx; by = cy; bk = k; bt = t; }
         }
-        return (best == double.MaxValue ? 0 : Math.Sqrt(best), bx, by);
+        return (best == double.MaxValue ? 0 : Math.Sqrt(best), bx, by, Math.Max(bk, 0), bt);
+    }
+
+    // Valore di un canale dell'altro giro nel punto più vicino (interpolato fra i due campioni del segmento)
+    private static double LnLerpAt(List<TelemetryPoint> other, int k, double t, Func<TelemetryPoint, double> f)
+        => k + 1 < other.Count ? f(other[k]) * (1 - t) + f(other[k + 1]) * t : f(other[k]);
+
+    // Distanza percorsa su "to" corrispondente alla posizione del campione i di "from": i due giri si confrontano
+    // nello stesso punto della pista e non alla stessa distanza (che fra due giri può essere sfalsata di metri)
+    private double LnDistanceOn(List<TelemetryPoint> to, List<TelemetryPoint> from, int i)
+    {
+        int j = IndexAtX(to, _hoverSelX, from[i].Distance);
+        if (j < 0) return from[i].Distance;
+        var nq = LnNearestOther(to, j, from[i]);
+        return LnLerpAt(to, nq.K, nq.T, p => p.Distance);
     }
 
     private void DrawLinesFlags(List<ComparisonEntry> entries)
@@ -592,16 +606,16 @@ public partial class MainWindow : Window
             double d = k * step;
             int i0 = IndexAtX(p0, _hoverSelX, d), i1 = IndexAtX(p1, _hoverSelX, d);
             if (i0 < 0 || i1 < 0) continue;
-            var a = p0[i0]; var b = p1[i1];
+            var a = p0[i0];
+            // il giro 2 si legge nel punto della sua traiettoria più vicino a quello del giro 1, non alla stessa distanza
+            // percorsa: fra due giri la distanza può essere sfalsata di metri (traiettoria diversa, deriva del dato)
+            var nq = LnNearestOther(p1, i1, a);
             double v;
             switch (mode)
             {
-                case "speed": v = a.Speed - b.Speed; break;
-                case "throttle": v = a.Throttle * pc0 - b.Throttle * pc1; break;
-                default:
-                    // distanza laterale: dal punto del giro 1 al punto più vicino della traiettoria del giro 2
-                    // (alla stessa distanza percorsa i due punti possono essere sfalsati lungo la pista anche se le linee coincidono)
-                    v = LnNearestOther(p1, i1, a).Dist; break;
+                case "speed": v = a.Speed - LnLerpAt(p1, nq.K, nq.T, q => q.Speed); break;
+                case "throttle": v = a.Throttle * pc0 - LnLerpAt(p1, nq.K, nq.T, q => q.Throttle) * pc1; break;
+                default: v = nq.Dist; break;   // distanza laterale fra le traiettorie
             }
             raw[k] = Math.Abs(v); sgn[k] = v;
         }
@@ -633,13 +647,10 @@ public partial class MainWindow : Window
         {
             double d = k * step;
             int i0 = IndexAtX(p0, _hoverSelX, d), i1 = IndexAtX(p1, _hoverSelX, d);
-            var a = p0[i0]; var b = p1[i1];
-            var sp = LnToScreen((a.MapX + b.MapX) / 2 * _lnSc, (a.MapY + b.MapY) / 2 * _lnSc);
-            if (mode == "lap")
-            {   // a metà fra il punto del giro 1 e il punto più vicino dell'altra traiettoria
-                var nq = LnNearestOther(p1, i1, a);
-                sp = LnToScreen((a.MapX * _lnSc + nq.X) / 2, (a.MapY * _lnSc + nq.Y) / 2);
-            }
+            var a = p0[i0];
+            // a metà fra il punto del giro 1 e il punto più vicino dell'altra traiettoria
+            var nq = LnNearestOther(p1, i1, a);
+            var sp = LnToScreen((a.MapX * _lnSc + nq.X) / 2, (a.MapY * _lnSc + nq.Y) / 2);
             if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) continue;
             if (!LnFlagRoom(sp)) continue;
 
@@ -674,19 +685,20 @@ public partial class MainWindow : Window
         }
     }
 
-    private sealed class LnBrakeZone { public double StartD, EndD, StartT, EndT, Peak; public double Dur => EndT - StartT; }
+    private sealed class LnBrakeZone { public double StartD, EndD, StartT, EndT, Peak, RefD; public int StartI; public double Dur => EndT - StartT; }
 
     // Zone di frenata di un giro: tratti con freno oltre la soglia (almeno 0,3 s; interruzioni sotto 0,2 s non separano le zone)
     private static List<LnBrakeZone> LnBrakeZones(List<TelemetryPoint> pts, double thr, double pc)
     {
         var zones = new List<LnBrakeZone>();
         LnBrakeZone? cur = null; double lastOn = 0;
-        foreach (var p in pts)
+        for (int i = 0; i < pts.Count; i++)
         {
+            var p = pts[i];
             bool on = p.Brake > thr;
             if (on)
             {
-                if (cur == null) cur = new LnBrakeZone { StartD = p.Distance, StartT = p.Time, Peak = 0 };
+                if (cur == null) cur = new LnBrakeZone { StartD = p.Distance, RefD = p.Distance, StartI = i, StartT = p.Time, Peak = 0 };
                 cur.EndD = p.Distance; cur.EndT = p.Time; lastOn = p.Time;
                 cur.Peak = Math.Max(cur.Peak, p.Brake * pc);
             }
@@ -709,15 +721,18 @@ public partial class MainWindow : Window
         if (maxB < 1e-9) return;
         double thr = 0.10 * maxB;
         var z0 = LnBrakeZones(p0, thr, pc0); var z1 = LnBrakeZones(p1, thr, pc1);
+        // punto di staccata del giro 2 riportato sulla distanza del giro 1 (stesso punto della pista): la distanza
+        // percorsa dei due giri può essere sfalsata di metri e falserebbe il "frena N m dopo"
+        foreach (var z in z1) z.RefD = LnDistanceOn(p0, p1, z.StartI);
 
         var pairs = new List<(LnBrakeZone A, LnBrakeZone B, double Score)>();
         foreach (var a in z0)
         {
             LnBrakeZone? best = null;
             foreach (var b in z1)
-                if (Math.Abs(b.StartD - a.StartD) <= 120 && (best == null || Math.Abs(b.StartD - a.StartD) < Math.Abs(best.StartD - a.StartD))) best = b;
+                if (Math.Abs(b.RefD - a.StartD) <= 120 && (best == null || Math.Abs(b.RefD - a.StartD) < Math.Abs(best.RefD - a.StartD))) best = b;
             if (best == null) continue;
-            double dS = Math.Abs(best.StartD - a.StartD), dP = Math.Abs(best.Peak - a.Peak);
+            double dS = Math.Abs(best.RefD - a.StartD), dP = Math.Abs(best.Peak - a.Peak);
             if (dS < 3 && dP < 15) continue;                      // differenze trascurabili
             pairs.Add((a, best, dS + 0.3 * dP));
         }
@@ -727,13 +742,14 @@ public partial class MainWindow : Window
         string t1 = entries[1].Label; int s1 = t1.IndexOf(' '); if (s1 > 0) t1 = t1[..s1];
         foreach (var (a, b, _) in pairs.Take(60))
         {
-            double d = Math.Min(a.StartD, b.StartD);
+            double d = Math.Min(a.StartD, b.RefD);
             int i0 = IndexAtX(p0, _hoverSelX, d), i1 = IndexAtX(p1, _hoverSelX, d);
             if (i0 < 0 || i1 < 0) continue;
-            var sp = LnToScreen((p0[i0].MapX + p1[i1].MapX) / 2 * _lnSc, (p0[i0].MapY + p1[i1].MapY) / 2 * _lnSc);
+            var nq = LnNearestOther(p1, i1, p0[i0]);
+            var sp = LnToScreen((p0[i0].MapX * _lnSc + nq.X) / 2, (p0[i0].MapY * _lnSc + nq.Y) / 2);
             if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) continue;
             if (!LnFlagRoom(sp)) continue;
-            double diff = b.StartD - a.StartD;                      // >0: il secondo giro frena più tardi
+            double diff = b.RefD - a.StartD;                        // >0: il secondo giro frena più tardi
             int later = diff > 0 ? 1 : 0;
             string head = Math.Abs(diff) < 1 ? "same brake point" : $"{(later == 1 ? t1 : t0)} brakes {Math.Abs(diff):F0} m later";
             LnAddFlag(sp, LapColors[later], new[]
