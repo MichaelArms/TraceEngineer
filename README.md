@@ -123,7 +123,7 @@ lower rate than the master clock are aligned to it with linear interpolation.
 ### Circuit tab (racing lines on the circuit)
 - The circuit drawn in the style of a circuit map: a **white track ribbon with its real edges** (width reconstructed
   from the `Track Edge` / `Path Lateral` channels and merged over the sessions you load, stored per circuit) with a
-  drop shadow, a chequered flag at the start/finish line, four direction arrows beside the track and **corner badges (T1, T2, ...)**
+  drop shadow, a chequered flag at the start/finish line, four red direction arrows beside the track and **corner badges (T1, T2, ...)**
   detected from the shape of the track
 - The **racing lines** of the two selected laps on top of it, smoothed; wheel zoom, drag to pan, double-click to
   fit; click on a line to move the cursor, hover a line to read speed, gear, throttle, brake and the gap
