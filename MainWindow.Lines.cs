@@ -343,7 +343,7 @@ public partial class MainWindow : Window
             return sp[j - 1] + (sp[j] - sp[j - 1]) * u;
         }
         const int L = 8;                          // livelli di colore per pedale
-        double period = 2.0 * w;                  // passo del tratteggio
+        double period = 1.6 * w;                  // passo del tratteggio
         var geos = new Dictionary<int, StreamGeometry>(); var ctxs = new Dictionary<int, StreamGeometryContext>();
         var solid = new Dictionary<int, StreamGeometry>(); var sctx = new Dictionary<int, StreamGeometryContext>();
         var solidEnd = new Dictionary<int, double>();
@@ -1334,7 +1334,23 @@ public partial class MainWindow : Window
         int n = _lnCx.Length;
         if (n < 40) return;
         double kk = Math.Max(_lnK, 0.75);
-        foreach (double f in new[] { 0.03, 0.28, 0.53, 0.78 }) LnDrawDirectionArrow(kk, f);   // quattro frecce equidistanti
+        double W = LinesCanvas.ActualWidth, H = LinesCanvas.ActualHeight;
+        bool seen = false;
+        foreach (double f in new[] { 0.03, 0.28, 0.53, 0.78 })   // quattro frecce equidistanti
+            seen |= LnDrawDirectionArrow(kk, (int)(n * f) % n, W, H, false);
+        if (!seen)
+        {
+            // con lo zoom nessuna freccia è in vista: se ne aggiunge una nel tratto visibile, il più vicino possibile al centro
+            var cand = new List<(int I, double D)>();
+            for (int i = 0; i < n; i++)
+            {
+                var q = LnToScreen(_lnCx[i], _lnCy[i]);
+                if (q.X < 0 || q.X > W || q.Y < 0 || q.Y > H) continue;
+                cand.Add((i, (q.X - W / 2) * (q.X - W / 2) + (q.Y - H / 2) * (q.Y - H / 2)));
+            }
+            foreach (var (i, _) in cand.OrderBy(c => c.D).Take(60))
+                if (LnDrawDirectionArrow(kk, i, W, H, true)) break;
+        }
         var c0 = LnToScreen(_lnCx[0], _lnCy[0]); var t0 = LnScreenTangent(0);
         double along = 8 * kk, across = LnTrackHalfPx() * 2 + 8;
         var flag = new Rectangle { Width = along, Height = across, Fill = CheckerBrush(), Stroke = Brushes.Black, StrokeThickness = 0.8, IsHitTestVisible = false };
@@ -1344,13 +1360,13 @@ public partial class MainWindow : Window
     }
 
     // Freccia curva che segue la pista per circa 90 px, a lato del nastro; il lato è quello lontano dal centro del circuito
-    private void LnDrawDirectionArrow(double kk, double startFrac)
+    // Ritorna true se la freccia è (almeno in parte) visibile; con onlyIfInside la disegna solo se sta tutta nel riquadro.
+    private bool LnDrawDirectionArrow(double kk, int i0, double W, double H, bool onlyIfInside)
     {
         int n = _lnCx.Length;
         double cx = 0, cy = 0;
         for (int i = 0; i < n; i++) { var q = LnToScreen(_lnCx[i], _lnCy[i]); cx += q.X; cy += q.Y; }
         cx /= n; cy /= n;
-        int i0 = (int)(n * startFrac) % n;
         var s0 = LnToScreen(_lnCx[i0], _lnCy[i0]); var t0 = LnScreenTangent(i0);
         var n0 = new Vector(-t0.Y, t0.X);
         double side = ((s0.X + n0.X) - cx) * ((s0.X + n0.X) - cx) + ((s0.Y + n0.Y) - cy) * ((s0.Y + n0.Y) - cy)
@@ -1360,13 +1376,25 @@ public partial class MainWindow : Window
         Point? prev = null;
         for (int k = 0; k < n && len < want; k++)
         {
-            int i = (i0 + k) % n;
-            var c = LnToScreen(_lnCx[i], _lnCy[i]); var t = LnScreenTangent(i);
-            var p = new Point(c.X - t.Y * off * side, c.Y + t.X * off * side);
-            if (prev != null) len += (p - prev.Value).Length;
-            pts.Add(p); prev = p;
+            // fra un vertice e il successivo si interpola (passi di pochi pixel): con lo zoom i vertici sono lontani a schermo
+            int i = (i0 + k) % n, i2 = (i + 1) % n;
+            Point ca = LnToScreen(_lnCx[i], _lnCy[i]), cb = LnToScreen(_lnCx[i2], _lnCy[i2]);
+            Vector ta = LnScreenTangent(i), tb = LnScreenTangent(i2);
+            int sub = Math.Clamp((int)Math.Ceiling((cb - ca).Length / 5.0), 1, 400);
+            for (int q = 0; q < sub && len < want; q++)
+            {
+                double u = (double)q / sub;
+                var c = ca + (cb - ca) * u; var t = ta * (1 - u) + tb * u;
+                if (t.Length < 1e-9) t = ta; t.Normalize();
+                var p = new Point(c.X - t.Y * off * side, c.Y + t.X * off * side);
+                if (prev != null) len += (p - prev.Value).Length;
+                pts.Add(p); prev = p;
+            }
         }
-        if (pts.Count < 3 || len < 30 * kk) return;
+        if (pts.Count < 3 || len < 30 * kk) return false;
+        int inside = pts.Count(q => q.X >= 0 && q.X <= W && q.Y >= 0 && q.Y <= H);
+        if (onlyIfInside && inside < pts.Count) return false;
+        bool visible = inside > 0;
         // punta: triangolo orientato come l'ultimo tratto; il fusto si ferma alla base della punta
         var tip = pts[^1];
         var dir = tip - pts[^2]; for (int j = pts.Count - 3; j >= 0 && dir.Length < 6 * kk; j--) dir = tip - pts[j];
@@ -1393,6 +1421,7 @@ public partial class MainWindow : Window
         LinesCanvas.Children.Add(new Path { Data = headGeo, Fill = sh, RenderTransform = so, IsHitTestVisible = false });
         LinesCanvas.Children.Add(new Path { Data = shaft, Stroke = col, StrokeThickness = w, StrokeStartLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
         LinesCanvas.Children.Add(new Path { Data = headGeo, Fill = col, IsHitTestVisible = false });
+        return visible;
     }
 
     // Numeri delle curve: pallino arancione fuori dalla pista (lato esterno della curva) con "T<n>"
