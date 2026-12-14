@@ -36,6 +36,16 @@ public partial class MainWindow : Window
     private double _lnMedW = 12;                                                      // larghezza mediana della pista (m)
     private const double LnMinRibbonPx = 12;                                          // larghezza minima del nastro a schermo (px) con finestra grande
     private double _lnK = 1;                                                          // fattore di dimensione della finestra (0.45..1): scala pista e linee
+    private double _lnRibbonF = 1;                                                    // ingrandimento della larghezza della pista rispetto al vero (>=1)
+    private double _lnLineW = 4;                                                      // larghezza a schermo della traiettoria più larga (px)
+    private const double LnCarWidthM = 2.0;                                           // larghezza di una vettura (m): larghezza delle traiettorie in scala
+    // Colori dei giri nella scheda Circuit: versioni più scure di LapColors (pensati per i grafici su sfondo scuro),
+    // leggibili sul nastro chiaro della pista e sulle tinte del delta
+    private static readonly Color[] LnLapColors =
+    {
+        Color.FromRgb(10, 78, 196),    // Giro 1: blu
+        Color.FromRgb(214, 90, 0)      // Giro 2: arancio scuro
+    };
     private Ellipse? _lnHoverRing;
     private Border? _lnHoverBox;
     private TextBlock? _lnHoverText;
@@ -252,24 +262,53 @@ public partial class MainWindow : Window
 
     private Point LnToScreen(double x, double y) => new(_lnOx + x * _lnS, _lnOy - y * _lnS);
 
-    private static Color LnMetricColor(string mode, double t)
+    // Colore per la velocità: blu (lento) -> verde -> rosso (veloce)
+    private static Color LnSpeedColor(double t)
     {
         t = Math.Clamp(t, 0, 1);
-        if (mode == "speed")
-        {   // blu (lento) -> verde -> rosso (veloce)
-            if (t < 0.5) { double u = t / 0.5; return Color.FromRgb((byte)(40 * (1 - u)), (byte)(120 + 135 * u), (byte)(255 * (1 - u) + 60 * u)); }
-            else { double u = (t - 0.5) / 0.5; return Color.FromRgb((byte)(40 + 215 * u), (byte)(255 - 175 * u), 60); }
-        }
-        // Gas e freno: dall'asfalto (niente) a un verde / rosso fluorescente (a fondo)
-        var white = Color.FromRgb(108, 108, 116);   // "niente": un po' più scuro dell'asfalto (124,124,132), la traiettoria quasi sparisce
-        var neonGreen = Color.FromRgb(40, 255, 70);
-        var neonRed = Color.FromRgb(255, 25, 70);
-        if (mode == "pedals")
-        {   // t 0..1 = da -1 (freno) a +1 (gas): rosso fluo / asfalto (rilascio) / verde fluo
-            double v = t * 2 - 1;
-            return v < 0 ? LnLerp(white, neonRed, -v) : LnLerp(white, neonGreen, v);
-        }
-        return LnLerp(white, neonRed, t);   // brake
+        if (t < 0.5) { double u = t / 0.5; return Color.FromRgb((byte)(40 * (1 - u)), (byte)(120 + 135 * u), (byte)(255 * (1 - u) + 60 * u)); }
+        double w = (t - 0.5) / 0.5; return Color.FromRgb((byte)(40 + 215 * w), (byte)(255 - 175 * w), 60);
+    }
+
+    // Una figura aperta per ogni tratto (punti già a schermo)
+    private static StreamGeometry LnPolyGeometry(IEnumerable<List<Point>> runs)
+    {
+        var g = new StreamGeometry();
+        using (var ctx = g.Open())
+            foreach (var r in runs)
+            {
+                if (r.Count < 2) continue;
+                ctx.BeginFigure(r[0], false, false);
+                ctx.PolyLineTo(r.Skip(1).ToList(), true, true);
+            }
+        g.Freeze();
+        return g;
+    }
+
+    // Ombra leggera sotto una traiettoria (spostata in basso a destra, come quella della pista): la linea resta
+    // leggibile anche sulle tinte del delta e fuori dal nastro chiaro
+    private void LnAddShadow(Geometry g, double th, DoubleCollection? dash, bool dots)
+    {
+        double sk = Math.Max(_lnK, 0.6), off = (0.9 + th * 0.12) * sk;
+        LinesCanvas.Children.Add(new Path
+        {
+            Data = g, Stroke = new SolidColorBrush(Color.FromArgb(80, 0, 0, 0)), StrokeThickness = th + 1.2 * sk,
+            StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+            StrokeDashArray = dash, StrokeDashCap = dots ? PenLineCap.Round : PenLineCap.Flat,
+            RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false
+        });
+    }
+
+    // Traiettoria con stile (dash = null: continua; dots: puntini tondi), con o senza la sua ombra
+    private void LnAddStroke(Geometry g, Color col, double th, DoubleCollection? dash, bool shadow, bool dots = false)
+    {
+        if (shadow) LnAddShadow(g, th, dash, dots);
+        LinesCanvas.Children.Add(new Path
+        {
+            Data = g, Stroke = new SolidColorBrush(col), StrokeThickness = th,
+            StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+            StrokeDashArray = dash, StrokeDashCap = dots ? PenLineCap.Round : PenLineCap.Flat, IsHitTestVisible = false
+        });
     }
 
     // Bandierine nei punti di maggiore differenza fra i due giri rispetto al canale scelto
@@ -635,7 +674,8 @@ public partial class MainWindow : Window
         }
         // Larghezza della pista "in scala" con le linee: a vista intera la pista vera sarebbe più sottile delle
         // traiettorie, quindi si allarga fino a una larghezza minima a schermo; con lo zoom torna alla misura reale.
-        if (ribbon) LnApplyRibbonScale(Math.Max(1.0, LnMinRibbonPx * _lnK / Math.Max(_lnMedW * _lnS, 1e-6)));
+        _lnRibbonF = Math.Max(1.0, LnMinRibbonPx * _lnK / Math.Max(_lnMedW * _lnS, 1e-6));
+        if (ribbon) LnApplyRibbonScale(_lnRibbonF);
 
         // Pista in stile cartina: nastro rosso; con la tinta Delta (due giri) il nastro è grigio chiaro e ogni microsettore
         // prende il colore del giro che guadagna
@@ -705,61 +745,66 @@ public partial class MainWindow : Window
             LnMessage(W, 22, "Track edges not available for this circuit yet: load a session on it to build them");
         }
 
-        // Traiettorie. Con una metrica (velocità, gas, freno) entrambi i giri sono colorati per la metrica e il giro
-        // si riconosce dal contorno (alone) nel suo colore; con "Driving line" ogni giro ha il proprio colore.
-        bool metric = _lnColorBy != "lap";
+        // Traiettorie. "Driving line": ogni giro nel proprio colore. "Throttle + Brake": ogni giro nel proprio colore,
+        // con lo stile della linea per il pedale (continua = gas, tratteggiata = freno, a puntini = rilascio).
+        // "Speed": nucleo colorato per velocità (stessa scala per i due giri) e contorno nel colore del giro.
+        // Larghezza: circa quella di una vettura nella scala della pista disegnata (con un minimo a schermo a vista intera);
+        // con due giri quello sopra è più sottile, così dove le linee coincidono si vedono entrambe.
         double kk = Math.Max(_lnK, 0.65);
+        double wBase = Math.Max(3.4 * kk, LnCarWidthM * _lnS * (ribbon ? _lnRibbonF : 1.0));
+        _lnLineW = wBase;
+        double LapWidth(int gi) => _lnTraj.Count > 1 && gi == 0 ? Math.Max(wBase * 0.6, 2.2 * kk) : wBase;
         var rps = _lnTraj.Select(LnRenderPath).ToList();
-        if (!metric)
+        var sps = rps.Select(rp => rp.Select(q => LnToScreen(q.P.X, q.P.Y)).ToList()).ToList();
+        if (_lnColorBy == "lap")
         {
-            var lsp = new List<List<Point>>();
-            for (int gi = 0; gi < _lnTraj.Count; gi++)
-                lsp.Add(rps[gi].Select(q => LnToScreen(q.P.X, q.P.Y)).ToList());
-            // contorno scuro semitrasparente e sottile sotto le linee (restano leggibili sul rosso), poi le linee
+            for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
+                LnAddStroke(LnPolyGeometry(new[] { sps[gi] }), LnLapColors[gi], LapWidth(gi), null, true);
+        }
+        else if (_lnColorBy == "pedals")
+        {
+            double maxT = 1e-9, maxB = 1e-9;
+            foreach (var en in entries.Take(2)) { maxT = Math.Max(maxT, en.Points.Max(q => q.Throttle)); maxB = Math.Max(maxB, en.Points.Max(q => q.Brake)); }
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
             {
-                var cs = new Polyline { Stroke = new SolidColorBrush(Color.FromArgb(150, 26, 26, 28)), StrokeThickness = (gi == 0 ? 2.6 : 1.8) * kk + 1.4, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
-                foreach (var q in lsp[gi]) cs.Points.Add(q);
-                LinesCanvas.Children.Add(cs);
-            }
-            for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
-            {
-                var pl = new Polyline { Stroke = new SolidColorBrush(LapColors[gi]), StrokeThickness = (gi == 0 ? 2.6 : 1.8) * kk, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
-                foreach (var q in lsp[gi]) pl.Points.Add(q);
-                LinesCanvas.Children.Add(pl);
+                var src = entries[gi].Points; var idx = _lnTrajIdx[gi]; var rp = rps[gi]; var sp = sps[gi];
+                // 0 = gas, 1 = rilascio, 2 = freno: tratti consecutivi con lo stesso stato diventano una sola figura,
+                // così il tratteggio scorre continuo invece di ripartire a ogni segmento
+                var runs = new[] { new List<List<Point>>(), new List<List<Point>>(), new List<List<Point>>() };
+                int cur = -1; List<Point>? run = null;
+                for (int i = 1; i < rp.Count; i++)
+                {
+                    var p = src[idx[Math.Min(rp[i].Seg + 1, idx.Count - 1)]];
+                    int s = p.Brake / maxB > 0.05 ? 2 : p.Throttle / maxT > 0.05 ? 0 : 1;
+                    if (s != cur || run == null) { run = new List<Point> { sp[i - 1] }; runs[s].Add(run); cur = s; }
+                    run.Add(sp[i]);
+                }
+                double w = LapWidth(gi);
+                var col = LnLapColors[gi];
+                // prima le ombre di tutti i tratti, poi le linee: l'ombra di un tratto non copre quello accanto
+                var geos = runs.Select(r => r.Count > 0 ? LnPolyGeometry(r) : null).ToArray();
+                var dashes = new DoubleCollection?[] { null, new DoubleCollection { 0.01, 1.9 }, new DoubleCollection { 2.2, 1.3 } };
+                for (int s = 0; s < 3; s++) if (geos[s] != null) LnAddShadow(geos[s]!, w, dashes[s], s == 1);
+                for (int s = 0; s < 3; s++) if (geos[s] != null) LnAddStroke(geos[s]!, col, w, dashes[s], false, s == 1);
             }
         }
         else
         {
-            double core = 2.4 * kk, halo = core + 2.4 * kk;
-            var sps = new List<List<Point>>();
-            for (int gi = 0; gi < _lnTraj.Count; gi++)
-                sps.Add(rps[gi].Select(q => LnToScreen(q.P.X, q.P.Y)).ToList());
-            // 1) aloni nel colore del giro (il secondo sotto)
+            // contorno nel colore del giro, poi nucleo colorato per velocità
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
             {
-                var pl = new Polyline { Stroke = new SolidColorBrush(LapColors[gi]), StrokeThickness = halo, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false };
-                foreach (var q in sps[gi]) pl.Points.Add(q);
-                LinesCanvas.Children.Add(pl);
-            }
-            // 2) nuclei colorati per metrica, con la stessa scala per i due giri
-            double maxT = 1e-9, maxB = 1e-9;
-            foreach (var en in entries.Take(2)) { maxT = Math.Max(maxT, en.Points.Max(q => q.Throttle)); maxB = Math.Max(maxB, en.Points.Max(q => q.Brake)); }
-            Func<TelemetryPoint, double> f = _lnColorBy == "speed" ? (p => p.Speed)
-                                           : (p => (p.Brake / maxB > 0.05) ? -(p.Brake / maxB) : p.Throttle / maxT);   // pedals: freno < 0, gas > 0
-            double lo = double.MaxValue, hi = double.MinValue;
-            for (int gi = 0; gi < _lnTraj.Count && gi < entries.Count; gi++)
-                foreach (int i in _lnTrajIdx[gi]) { double v = f(entries[gi].Points[i]); if (v < lo) lo = v; if (v > hi) hi = v; }
-            if (_lnColorBy == "pedals") { lo = -1; hi = 1; }
-            if (hi - lo < 1e-9) hi = lo + 1;
-            const int B = 24;
-            for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
-            {
+                double halo = LapWidth(gi), core = Math.Max(halo * 0.55, halo - 4.0 * kk);
+                LnAddStroke(LnPolyGeometry(new[] { sps[gi] }), LnLapColors[gi], halo, null, true);
                 var src = entries[gi].Points; var idx = _lnTrajIdx[gi]; var rp = rps[gi];
+                double lo = double.MaxValue, hi = double.MinValue;
+                for (int gj = 0; gj < _lnTraj.Count && gj < entries.Count; gj++)
+                    foreach (int i in _lnTrajIdx[gj]) { double v = entries[gj].Points[i].Speed; if (v < lo) lo = v; if (v > hi) hi = v; }
+                if (hi - lo < 1e-9) hi = lo + 1;
+                const int B = 24;
                 var geos = new StreamGeometry[B]; var ctxs = new StreamGeometryContext[B];
                 for (int i = 1; i < rp.Count; i++)
                 {
-                    double v = (f(src[idx[Math.Min(rp[i].Seg + 1, idx.Count - 1)]]) - lo) / (hi - lo);
+                    double v = (src[idx[Math.Min(rp[i].Seg + 1, idx.Count - 1)]].Speed - lo) / (hi - lo);
                     int b = Math.Clamp((int)(v * B), 0, B - 1);
                     if (geos[b] == null) { geos[b] = new StreamGeometry(); ctxs[b] = geos[b].Open(); }
                     ctxs[b].BeginFigure(sps[gi][i - 1], false, false);
@@ -772,7 +817,7 @@ public partial class MainWindow : Window
                     LinesCanvas.Children.Add(new Path
                     {
                         Data = geos[b], StrokeThickness = core, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
-                        Stroke = new SolidColorBrush(LnMetricColor(_lnColorBy, (b + 0.5) / B)), IsHitTestVisible = false
+                        Stroke = new SolidColorBrush(LnSpeedColor((b + 0.5) / B)), IsHitTestVisible = false
                     });
                 }
             }
@@ -830,7 +875,7 @@ public partial class MainWindow : Window
         for (int gi = 0; gi < entries.Count && gi < 2; gi++)
         {
             double ds = gi == 0 ? 15 : 9;   // il primo giro più grande: i due pallini restano visibili anche sovrapposti
-            var dot = new Ellipse { Width = ds, Height = ds, Fill = new SolidColorBrush(LapColors[gi]), Stroke = Brushes.White, StrokeThickness = 1.5, IsHitTestVisible = false };
+            var dot = new Ellipse { Width = ds, Height = ds, Fill = new SolidColorBrush(LnLapColors[gi]), Stroke = Brushes.White, StrokeThickness = 1.5, IsHitTestVisible = false };
             _lnDots.Add(dot); LinesCanvas.Children.Add(dot);
         }
         _lnCursorText = new TextBlock { FontSize = 11.5, Foreground = Brushes.White, IsHitTestVisible = false };
@@ -1143,7 +1188,8 @@ public partial class MainWindow : Window
     private void LinesHover(Point m)
     {
         if (_lnHoverRing == null || _lnHoverBox == null || _lnHoverText == null || _lnTraj.Count == 0 || _hoverEntries.Count == 0) return;
-        double best = 14 * 14; int bg = -1, bk = -1;
+        double rad = Math.Max(14, _lnLineW / 2 + 4);   // con lo zoom la linea è larga quanto una vettura: si aggancia su tutta la sua larghezza
+        double best = rad * rad; int bg = -1, bk = -1;
         for (int gi = 0; gi < _lnTraj.Count && gi < _hoverEntries.Count; gi++)
         {
             var t = _lnTraj[gi];
