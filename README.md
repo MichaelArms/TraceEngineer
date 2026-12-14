@@ -131,7 +131,7 @@ lower rate than the master clock are aligned to it with linear interpolation.
   their width is about a car's width at the scale of the drawn track (with a minimum on screen at full view); both
   laps have the same width, lap 1 on top
 - **Colour laps by** *Driving line* (each lap in its darker lap colour, blue and orange), *Speed*, *Throttle* or
-  *Brake* (Throttle and Brake can be on together). Speed colours the line from blue (slow) to red (fast). Throttle
+  *Brake* (Throttle and Brake can be on together; all off shows only the track, e.g. to read the Delta time alone). Speed colours the line from blue (slow) to red (fast). Throttle
   and Brake draw it like the driving line of racing games, green for throttle and red for brake: **solid at full
   pedal, nothing when the pedal is off, dashed in proportion in between** (the dashes are arrows pointing in the
   direction of travel, colour from pale to full with the pressure); the pedal lines are thicker with rounded arrows; with two

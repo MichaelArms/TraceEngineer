@@ -191,7 +191,8 @@ two laps (one lap works too, without the comparison features), then click **Circ
 - **Hover**: pass over a line to read, for both laps at that distance, speed, gear, throttle, brake, time and the
   gap between the laps.
 - **Colour laps by**: *Driving line* (blue = lap 1, orange = lap 2), *Speed*, *Throttle*, *Brake*. Driving line
-  and Speed are exclusive; Throttle and Brake can be on together. *Speed* colours the line from blue (slow) to red
+  and Speed are exclusive; Throttle and Brake can be on together; with all four off only the track is drawn (with
+  the Delta time tint, if on), with no lines, hover or flags. *Speed* colours the line from blue (slow) to red
   (fast), same scale for both laps, with a thin line in the lap colour along the centre to tell the laps apart.
   *Throttle* and *Brake* draw it like the driving line of racing games, green for throttle and red for brake (brake
   wins when both are pressed): a solid line at full pedal, nothing when the pedal is off, and in between a dashed
