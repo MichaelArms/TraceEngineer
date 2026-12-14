@@ -66,10 +66,10 @@ public partial class MainWindow : Window
         void Note(string t) => panel.Children.Add(new TextBlock { Text = t, FontFamily = new FontFamily("Consolas"), FontSize = 10, TextWrapping = TextWrapping.Wrap, Foreground = note, Margin = new Thickness(0, 2, 0, 0) });
         string? metric = _lnColorBy switch
         {
-            "speed" => "speed (blue slow, red fast)", "throttle" => "throttle (grey none, green full)",
-            "brake" => "brake (grey none, red full)", "pedals" => "green throttle, red brake, grey coasting", _ => null
+            "speed" => "Colour: speed (blue slow, red fast)", "throttle" => "Green dashes: throttle, denser = more",
+            "brake" => "Red dashes: brake, denser = harder", "pedals" => "Dashes: green throttle, red brake (denser = more), grey coasting", _ => null
         };
-        if (metric != null) Note($"Colour: {metric}; lap 1 solid, lap 2 dashed");
+        if (metric != null) Note($"{metric}; thin centre line = lap colour");
         if (entries.Count == 2 && ChkLnDelta.IsChecked == true) Note("Delta time: track tinted by who gains in each microsector");
         // Cursore: distanza e valori di ciascun giro in quel punto
         if (_monCursor.Count > 0)

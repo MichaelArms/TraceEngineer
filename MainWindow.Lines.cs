@@ -316,6 +316,69 @@ public partial class MainWindow : Window
         return res;
     }
 
+    // Trattini lungo la linea (a schermo) per i pedali. Stato in ogni punto: 0 = gas, 1 = rilascio, 2 = freno, con intensità 0..1.
+    // Il passo fra i trattini si accorcia con l'intensità (a fondo quasi una linea piena) e il colore passa dal tenue al pieno.
+    // Ogni trattino ha la sua ombra (niente fascia sotto: fra i trattini si vede la pista).
+    private void LnDrawPedalTiles(List<Point> sp, Func<int, TelemetryPoint> at, string mode, double maxT, double maxB, double w)
+    {
+        int n = sp.Count;
+        if (n < 2) return;
+        var cum = new double[n];
+        for (int i = 1; i < n; i++) cum[i] = cum[i - 1] + (sp[i] - sp[i - 1]).Length;
+        double total = cum[n - 1];
+        if (total < 1) return;
+        (int State, double I) Pedal(TelemetryPoint p)
+        {
+            double t = p.Throttle / maxT, b = p.Brake / maxB;
+            if (mode == "throttle") return t > 0.05 ? (0, t) : (1, 0);
+            if (mode == "brake") return b > 0.05 ? (2, b) : (1, 0);
+            return b > 0.05 ? (2, b) : t > 0.05 ? (0, t) : (1, 0);
+        }
+        Point PointAt(double d, ref int j)
+        {
+            while (j < n - 1 && cum[j] < d) j++;
+            double seg = cum[j] - cum[j - 1];
+            double u = seg < 1e-9 ? 0 : (d - cum[j - 1]) / seg;
+            return sp[j - 1] + (sp[j] - sp[j - 1]) * u;
+        }
+        const int L = 8;   // livelli di intensità per stato
+        var geos = new Dictionary<int, StreamGeometry>(); var ctxs = new Dictionary<int, StreamGeometryContext>();
+        double pos = 0; int jj = 1;
+        while (pos < total)
+        {
+            int j0 = jj; PointAt(pos, ref j0);
+            var (state, inten) = Pedal(at(j0));
+            double len = state == 1 ? 0.7 * w : 1.3 * w;
+            double gap = state == 1 ? 2.6 * w : w * (0.25 + 2.2 * (1 - inten));
+            double end = Math.Min(total, pos + len);
+            int key = state * L + Math.Clamp((int)(inten * L), 0, L - 1);
+            if (!geos.TryGetValue(key, out var g)) { g = new StreamGeometry(); geos[key] = g; ctxs[key] = g.Open(); }
+            var ctx = ctxs[key];
+            int j = jj;
+            var a = PointAt(pos, ref j);
+            ctx.BeginFigure(a, false, false);
+            while (j < n && cum[j] < end) { ctx.LineTo(sp[j], true, true); j++; }
+            int jb = Math.Min(j, n - 1); var b2 = PointAt(end, ref jb);
+            ctx.LineTo(b2, true, true);
+            jj = Math.Max(1, Math.Min(j, n - 1));
+            pos = end + gap;
+            while (jj < n - 1 && cum[jj] < pos) jj++;
+        }
+        var light = new[] { Color.FromRgb(150, 215, 160), LnNone, Color.FromRgb(240, 150, 158) };
+        var full = new[] { LnGas, LnNone, LnBrk };
+        double sk = Math.Max(_lnK, 0.6), off = (0.9 + w * 0.12) * sk;
+        foreach (var (key, g) in geos) { ctxs[key].Close(); g.Freeze(); }
+        foreach (var g in geos.Values)
+            LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(Color.FromArgb(105, 0, 0, 0)), StrokeThickness = w + 1.2 * sk,
+                StrokeLineJoin = PenLineJoin.Round, RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
+        foreach (var (key, g) in geos)
+        {
+            int st = key / L; double t = (key % L + 0.5) / L;
+            LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(LnLerp(light[st], full[st], t)), StrokeThickness = w,
+                StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
+        }
+    }
+
     // Disegna i pezzi raggruppati per fascia di colore (una Path per fascia); i pezzi consecutivi della stessa fascia
     // formano una sola figura, così i giunti restano puliti
     private void LnAddBuckets(List<(Point A, Point B, int Seg)> pieces, int[] bucket, int nb, string mode, double th, byte alpha, PenLineCap cap)
@@ -853,15 +916,23 @@ public partial class MainWindow : Window
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
             {
                 var src = entries[gi].Points; var idx = _lnTrajIdx[gi]; var rp = rps[gi]; var sp = sps[gi];
-                LnAddShadow(LnPolyGeometry(new[] { sp }), wBase);
-                var bucket = new int[rp.Count];
-                for (int i = 1; i < rp.Count; i++)
-                    bucket[i] = Math.Clamp((int)(Val(src[idx[Math.Min(rp[i].Seg + 1, idx.Count - 1)]]) * B), 0, B - 1);
-                var solid = LnPieces(sp, 0, 0);
-                if (gi == 0) { LnAddBuckets(solid, bucket, B, mode, wBase, 255, PenLineCap.Round); continue; }
-                // giro 2: fascia tenue continua, poi i trattini (calcolati lungo la linea, così il tratteggio non riparte a ogni segmento)
-                LnAddBuckets(solid, bucket, B, mode, wBase, 90, PenLineCap.Round);
-                LnAddBuckets(LnPieces(sp, 2.4 * wBase, 1.4 * wBase), bucket, B, mode, wBase, 255, PenLineCap.Flat);
+                TelemetryPoint At(int i) => src[idx[Math.Min(rp[Math.Clamp(i, 1, rp.Count - 1)].Seg + 1, idx.Count - 1)]];
+                if (mode == "speed")
+                {
+                    // velocità: linea continua a gradiente
+                    LnAddShadow(LnPolyGeometry(new[] { sp }), wBase);
+                    var bucket = new int[rp.Count];
+                    for (int i = 1; i < rp.Count; i++) bucket[i] = Math.Clamp((int)(Val(At(i)) * B), 0, B - 1);
+                    LnAddBuckets(LnPieces(sp, 0, 0), bucket, B, mode, wBase, 255, PenLineCap.Round);
+                }
+                else
+                {
+                    // pedali, come la linea di guida dei videogiochi: trattini verdi (gas) / rossi (freno) più fitti e più accesi
+                    // quanto più il pedale è premuto; in rilascio trattini grigi radi
+                    LnDrawPedalTiles(sp, At, mode, maxT, maxB, wBase);
+                }
+                // giro riconoscibile da una riga sottile nel suo colore al centro della linea
+                LnAddStroke(LnPolyGeometry(new[] { sp }), LnLapColors[gi], Math.Max(1.6, wBase * 0.22), null, false);
             }
         }
 
