@@ -345,15 +345,30 @@ public partial class MainWindow : Window
         const int L = 8;                          // livelli di colore per pedale
         double period = 3.0 * w;                  // passo del tratteggio
         var geos = new Dictionary<int, StreamGeometry>(); var ctxs = new Dictionary<int, StreamGeometryContext>();
+        var solid = new Dictionary<int, StreamGeometry>(); var sctx = new Dictionary<int, StreamGeometryContext>();
+        var solidEnd = new Dictionary<int, double>();
         double pos = 0; int jj = 1;
         while (pos < total)
         {
             jj = SegAt(pos + period / 2, jj);
             var (state, inten) = Pedal(at(jj));
             if (inten < 0.03) { pos += period; continue; }                 // pedale a zero: niente
-            // freccia (chevron) da d0 a d1 nel senso di marcia: punta in avanti e coda incavata della stessa forma,
-            // così a pedale pieno le frecce si incastrano e formano una linea continua
-            double on = inten >= 0.97 ? period : Math.Max(0.35 * w, inten * period);
+            if (inten >= 0.97)
+            {
+                // pedale a fondo: linea piena che segue la curva (i passi consecutivi continuano la stessa figura)
+                double e0 = pos, e1 = Math.Min(total, pos + period);
+                int k0 = SegAt(e0, Math.Max(1, jj - 3)); while (k0 > 1 && cum[k0 - 1] > e0) k0--;
+                if (!solid.TryGetValue(state, out var sg)) { sg = new StreamGeometry(); solid[state] = sg; sctx[state] = sg.Open(); }
+                if (!solidEnd.TryGetValue(state, out var se) || Math.Abs(se - e0) > 1e-6) sctx[state].BeginFigure(PointAt(e0, k0), false, false);
+                int k = k0;
+                while (k < n - 1 && cum[k] < e1) { if (cum[k] > e0) sctx[state].LineTo(sp[k], true, true); k++; }
+                sctx[state].LineTo(PointAt(e1, k), true, true);
+                solidEnd[state] = e1;
+                pos += period;
+                continue;
+            }
+            // freccia (chevron) da d0 a d1 nel senso di marcia: punta in avanti e coda incavata della stessa forma
+            double on = Math.Max(0.35 * w, inten * period);
             double d0 = pos, d1 = Math.Min(total, pos + on);
             if (d1 - d0 < 0.2) { pos += period; continue; }
             int j0 = SegAt(d0, Math.Max(1, jj - 3)); while (j0 > 1 && cum[j0 - 1] > d0) j0--;
@@ -375,14 +390,20 @@ public partial class MainWindow : Window
         var full = new[] { LnGas, LnBrk };
         double sk = Math.Max(_lnK, 0.6), off = (0.9 + w * 0.12) * sk;
         foreach (var (key, g) in geos) { ctxs[key].Close(); g.Freeze(); }
+        foreach (var (key, g) in solid) { sctx[key].Close(); g.Freeze(); }
+        var shadow = new SolidColorBrush(Color.FromArgb(105, 0, 0, 0));
         foreach (var g in geos.Values)
-            LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(Color.FromArgb(105, 0, 0, 0)),
+            LinesCanvas.Children.Add(new Path { Data = g, Fill = shadow, RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
+        foreach (var g in solid.Values)
+            LinesCanvas.Children.Add(new Path { Data = g, Stroke = shadow, StrokeThickness = w + 1.2 * sk, StrokeLineJoin = PenLineJoin.Round,
                 RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
         foreach (var (key, g) in geos)
         {
             int st = key / L; double t = (key % L + 0.5) / L;
             LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(LnLerp(light[st], full[st], t)), IsHitTestVisible = false });
         }
+        foreach (var (st, g) in solid)
+            LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(full[st]), StrokeThickness = w, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
     }
 
     // Disegna i pezzi raggruppati per fascia di colore (una Path per fascia); i pezzi consecutivi della stessa fascia
@@ -1246,7 +1267,7 @@ public partial class MainWindow : Window
             ctx.PolyLineTo(new[] { baseC + nrm * half, baseC - dir * (3 * kk), baseC - nrm * half }, true, true);
         }
         headGeo.Freeze();
-        var col = new SolidColorBrush(Color.FromRgb(214, 214, 220));
+        var col = new SolidColorBrush(Color.FromRgb(214, 40, 40));   // rosso
         var sh = new SolidColorBrush(Color.FromArgb(110, 0, 0, 0));
         var so = new TranslateTransform(1.5 * kk, 2 * kk);
         double w = 5 * kk;
