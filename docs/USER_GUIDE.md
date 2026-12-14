@@ -161,7 +161,7 @@ two laps (one lap works too, without the comparison features), then click **Circ
   (the more sessions you load on a circuit, the more complete the edges; load one session on a circuit at
   least once). Without edges only the lines are drawn, with a message.
 - **Look**: the track is a white ribbon with a drop shadow on the dark background, with a chequered flag at the
-  start/finish line and an arrow beside the track, just after the line, showing the direction of travel. With **Delta time** the ribbon turns light grey
+  start/finish line and four arrows beside the track, evenly spaced (the first just after the line), showing the direction of travel. With **Delta time** the ribbon turns light grey
   and each microsector takes the colour of the lap that gains there.
 - **Corners** (toggle *Corners*): orange badges T1, T2, ... numbered from the start/finish line, placed on the outer
   side of each corner. They are detected from the shape of the track (radius under 200 m, at least 28 degrees of
