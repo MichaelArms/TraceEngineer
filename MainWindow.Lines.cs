@@ -317,7 +317,7 @@ public partial class MainWindow : Window
     }
 
     // Pedali lungo la linea (a schermo): pedale a fondo = linea continua, pedale a zero = niente, in mezzo un tratteggio
-    // proporzionale (su un passo fisso il trattino occupa la frazione pari alla pressione) con trattini arrotondati.
+    // proporzionale (su un passo fisso il trattino occupa la frazione pari alla pressione); i trattini sono frecce nel senso di marcia.
     // Il colore va dal tenue al pieno con la pressione: verde il gas, rosso il freno (che ha la precedenza).
     // Ogni trattino ha la sua ombra.
     private void LnDrawPedalTiles(List<Point> sp, Func<int, TelemetryPoint> at, string mode, double maxT, double maxB, double w)
@@ -351,21 +351,24 @@ public partial class MainWindow : Window
             jj = SegAt(pos + period / 2, jj);
             var (state, inten) = Pedal(at(jj));
             if (inten < 0.03) { pos += period; continue; }                 // pedale a zero: niente
-            // tratto [d0, d1] con tappi tondi (aggiungono w/2 per parte): a fondo copre tutto il passo e i trattini si uniscono
-            double on = inten >= 0.97 ? period : inten * period;
-            double d0 = pos + Math.Min(w / 2, on / 2), d1 = Math.Min(total, pos + Math.Max(on - w / 2, on / 2));
-            if (inten >= 0.97) { d0 = pos; d1 = Math.Min(total, pos + period); }
-            if (d1 - d0 < 0.05) d1 = Math.Min(total, d0 + 0.05);   // pressione minima: un puntino tondo
+            // freccia (chevron) da d0 a d1 nel senso di marcia: punta in avanti e coda incavata della stessa forma,
+            // così a pedale pieno le frecce si incastrano e formano una linea continua
+            double on = inten >= 0.97 ? period : Math.Max(0.35 * w, inten * period);
+            double d0 = pos, d1 = Math.Min(total, pos + on);
+            if (d1 - d0 < 0.2) { pos += period; continue; }
+            int j0 = SegAt(d0, Math.Max(1, jj - 3)); while (j0 > 1 && cum[j0 - 1] > d0) j0--;
+            int j1 = SegAt(d1, j0);
+            var A = PointAt(d0, j0); var Bp = PointAt(d1, j1);
+            var u = Bp - A; double len = u.Length;
+            if (len < 0.2) { pos += period; continue; }
+            u /= len; var v = new Vector(-u.Y, u.X);
+            double h = w / 2, tip = Math.Min(0.8 * h, len * 0.45);
+            var shape = new[] { A + v * h, Bp - u * tip + v * h, Bp, Bp - u * tip - v * h, A - v * h, A + u * tip };
             int key = state * L + Math.Clamp((int)(inten * L), 0, L - 1);
             if (!geos.TryGetValue(key, out var g)) { g = new StreamGeometry(); geos[key] = g; ctxs[key] = g.Open(); }
             var ctx = ctxs[key];
-            int j = SegAt(d0, Math.Max(1, jj - 3 < 1 ? 1 : jj - 3));
-            j = Math.Max(1, j);
-            while (j > 1 && cum[j - 1] > d0) j--;
-            ctx.BeginFigure(PointAt(d0, j), false, false);
-            while (j < n - 1 && cum[j] < d1) { ctx.LineTo(sp[j], true, true); j++; }
-            var pEnd = PointAt(d1, j);
-            ctx.LineTo(pEnd, true, true);
+            ctx.BeginFigure(shape[0], true, true);
+            ctx.PolyLineTo(shape.Skip(1).ToList(), true, true);
             pos += period;
         }
         var light = new[] { Color.FromRgb(150, 215, 160), Color.FromRgb(240, 150, 158) };
@@ -373,14 +376,12 @@ public partial class MainWindow : Window
         double sk = Math.Max(_lnK, 0.6), off = (0.9 + w * 0.12) * sk;
         foreach (var (key, g) in geos) { ctxs[key].Close(); g.Freeze(); }
         foreach (var g in geos.Values)
-            LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(Color.FromArgb(105, 0, 0, 0)), StrokeThickness = w + 1.2 * sk,
-                StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+            LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(Color.FromArgb(105, 0, 0, 0)),
                 RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
         foreach (var (key, g) in geos)
         {
             int st = key / L; double t = (key % L + 0.5) / L;
-            LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(LnLerp(light[st], full[st], t)), StrokeThickness = w,
-                StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
+            LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(LnLerp(light[st], full[st], t)), IsHitTestVisible = false });
         }
     }
 
