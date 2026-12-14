@@ -285,16 +285,15 @@ public partial class MainWindow : Window
         return g;
     }
 
-    // Ombra leggera sotto una traiettoria (spostata in basso a destra, come quella della pista): la linea resta
-    // leggibile anche sulle tinte del delta e fuori dal nastro chiaro
-    private void LnAddShadow(Geometry g, double th, DoubleCollection? dash, bool dots)
+    // Ombra sotto una traiettoria (spostata in basso a destra, come quella della pista): sempre continua, anche sotto
+    // i tratti tratteggiati o a puntini, così appartiene alla linea intera; la linea resta leggibile anche sulle tinte del delta
+    private void LnAddShadow(Geometry g, double th)
     {
         double sk = Math.Max(_lnK, 0.6), off = (0.9 + th * 0.12) * sk;
         LinesCanvas.Children.Add(new Path
         {
-            Data = g, Stroke = new SolidColorBrush(Color.FromArgb(80, 0, 0, 0)), StrokeThickness = th + 1.2 * sk,
+            Data = g, Stroke = new SolidColorBrush(Color.FromArgb(105, 0, 0, 0)), StrokeThickness = th + 1.2 * sk,
             StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
-            StrokeDashArray = dash, StrokeDashCap = dots ? PenLineCap.Round : PenLineCap.Flat,
             RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false
         });
     }
@@ -302,7 +301,7 @@ public partial class MainWindow : Window
     // Traiettoria con stile (dash = null: continua; dots: puntini tondi), con o senza la sua ombra
     private void LnAddStroke(Geometry g, Color col, double th, DoubleCollection? dash, bool shadow, bool dots = false)
     {
-        if (shadow) LnAddShadow(g, th, dash, dots);
+        if (shadow) LnAddShadow(g, th);
         LinesCanvas.Children.Add(new Path
         {
             Data = g, Stroke = new SolidColorBrush(col), StrokeThickness = th,
@@ -749,11 +748,11 @@ public partial class MainWindow : Window
         // con lo stile della linea per il pedale (continua = gas, tratteggiata = freno, a puntini = rilascio).
         // "Speed": nucleo colorato per velocità (stessa scala per i due giri) e contorno nel colore del giro.
         // Larghezza: circa quella di una vettura nella scala della pista disegnata (con un minimo a schermo a vista intera);
-        // con due giri quello sopra è più sottile, così dove le linee coincidono si vedono entrambe.
+        // i due giri hanno la stessa larghezza (il primo è disegnato sopra).
         double kk = Math.Max(_lnK, 0.65);
         double wBase = Math.Max(3.4 * kk, LnCarWidthM * _lnS * (ribbon ? _lnRibbonF : 1.0));
         _lnLineW = wBase;
-        double LapWidth(int gi) => _lnTraj.Count > 1 && gi == 0 ? Math.Max(wBase * 0.6, 2.2 * kk) : wBase;
+        double LapWidth(int gi) => wBase;
         var rps = _lnTraj.Select(LnRenderPath).ToList();
         var sps = rps.Select(rp => rp.Select(q => LnToScreen(q.P.X, q.P.Y)).ToList()).ToList();
         if (_lnColorBy == "lap")
@@ -781,10 +780,13 @@ public partial class MainWindow : Window
                 }
                 double w = LapWidth(gi);
                 var col = LnLapColors[gi];
-                // prima le ombre di tutti i tratti, poi le linee: l'ombra di un tratto non copre quello accanto
+                // Ombra continua sotto tutta la traiettoria, poi una base tenue nel colore del giro sotto freno e rilascio
+                // (negli spazi del tratteggio si vede la linea, non l'ombra), infine i tratti con il loro stile
+                LnAddShadow(LnPolyGeometry(new[] { sp }), w);
                 var geos = runs.Select(r => r.Count > 0 ? LnPolyGeometry(r) : null).ToArray();
+                var baseCol = Color.FromArgb(85, col.R, col.G, col.B);
+                for (int s = 1; s < 3; s++) if (geos[s] != null) LnAddStroke(geos[s]!, baseCol, w, null, false);
                 var dashes = new DoubleCollection?[] { null, new DoubleCollection { 0.01, 1.9 }, new DoubleCollection { 2.2, 1.3 } };
-                for (int s = 0; s < 3; s++) if (geos[s] != null) LnAddShadow(geos[s]!, w, dashes[s], s == 1);
                 for (int s = 0; s < 3; s++) if (geos[s] != null) LnAddStroke(geos[s]!, col, w, dashes[s], false, s == 1);
             }
         }

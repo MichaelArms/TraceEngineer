@@ -193,7 +193,8 @@ two laps (one lap works too, without the comparison features), then click **Circ
   *Throttle + Brake* (each lap in its colour; solid line = throttle, dashed = braking, dotted = coasting). With
   *Speed* both laps are coloured by it with the same scale, and an outline in the lap colour tells them apart.
   The lines have a light drop shadow and are about as wide as a car at the scale of the drawn track (with a minimum
-  width at full view); with two laps the one on top is thinner, so both are visible where they overlap.
+  width at full view); both laps have the same width, lap 1 drawn on top. The shadow is continuous under the whole
+  line, and the dashed and dotted parts sit on a faint band in the lap colour.
 - **Delta time** (two laps): tints the track in each microsector with the colour of the lap that gains there,
   as in the Delta lane.
 - **Flags** (two laps): the points of largest difference between the laps in the chosen channel, over the whole
