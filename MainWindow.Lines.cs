@@ -1188,14 +1188,14 @@ public partial class MainWindow : Window
 
     private double LnTrackHalfPx() => Math.Max(LnMinRibbonPx * _lnK, _lnMedW * _lnS) / 2;
 
-    // Freccia del senso di marcia accanto alla pista (poco dopo il traguardo, dal lato esterno del circuito)
+    // Frecce del senso di marcia accanto alla pista (quattro, equidistanti, la prima poco dopo il traguardo; dal lato esterno del circuito)
     // e bandiera a scacchi sulla linea del traguardo (vertice 0 del profilo)
     private void LnDrawTrackMarks(bool tinted)
     {
         int n = _lnCx.Length;
         if (n < 40) return;
         double kk = Math.Max(_lnK, 0.75);
-        LnDrawDirectionArrow(kk);
+        foreach (double f in new[] { 0.03, 0.28, 0.53, 0.78 }) LnDrawDirectionArrow(kk, f);   // quattro frecce equidistanti
         var c0 = LnToScreen(_lnCx[0], _lnCy[0]); var t0 = LnScreenTangent(0);
         double along = 8 * kk, across = LnTrackHalfPx() * 2 + 8;
         var flag = new Rectangle { Width = along, Height = across, Fill = CheckerBrush(), Stroke = Brushes.Black, StrokeThickness = 0.8, IsHitTestVisible = false };
@@ -1205,13 +1205,13 @@ public partial class MainWindow : Window
     }
 
     // Freccia curva che segue la pista per circa 90 px, a lato del nastro; il lato è quello lontano dal centro del circuito
-    private void LnDrawDirectionArrow(double kk)
+    private void LnDrawDirectionArrow(double kk, double startFrac)
     {
         int n = _lnCx.Length;
         double cx = 0, cy = 0;
         for (int i = 0; i < n; i++) { var q = LnToScreen(_lnCx[i], _lnCy[i]); cx += q.X; cy += q.Y; }
         cx /= n; cy /= n;
-        int i0 = (int)(n * 0.03) % n;
+        int i0 = (int)(n * startFrac) % n;
         var s0 = LnToScreen(_lnCx[i0], _lnCy[i0]); var t0 = LnScreenTangent(i0);
         var n0 = new Vector(-t0.Y, t0.X);
         double side = ((s0.X + n0.X) - cx) * ((s0.X + n0.X) - cx) + ((s0.Y + n0.Y) - cy) * ((s0.Y + n0.Y) - cy)
