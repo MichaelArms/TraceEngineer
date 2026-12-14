@@ -200,11 +200,14 @@ When drawing, missing sides are filled with the local median width (window of +-
   X range (at least 80 m per side); going back, the X range of the chart becomes the stretch visible on the map. The
   zoom is reset by *Clear selection* and when the track changes.
 - **Flags**: the two laps are compared every 5 m on the chosen channel (speed, or, for Driving line, the lateral
-  gap: the distance from lap 1's position to the nearest point of lap 2's line, so a shift along the track does not count); local maxima over +-40 m above a threshold (4 km/h, 0.8 m) are kept, at least 30 m
+  gap: the distance from lap 1's position to the nearest point of lap 2's line, so a shift along the track does not count). Speed and throttle are also compared at the same point of the track:
+  lap 2 is read at the point of its line nearest to lap 1, because the distance travelled of two laps can drift by
+  several metres; local maxima over +-40 m above a threshold (4 km/h, 0.8 m) are kept, at least 30 m
   apart, and sorted by importance. They are then placed greedily on screen, skipping a flag that is closer than about
   95 px (scaled with the window) to one already placed, so more flags appear as you zoom in. With Brake on,
   braking zones (brake above 10 % of the maximum, at least 0.3 s, gaps under 0.2 s ignored) are paired by the nearest
-  start within 120 m; the flag reports the difference of the braking point, the durations and the peak pressures, and
+  start within 120 m (the braking point of lap 2 is first moved onto the distance of lap 1 at the same point of the
+  track); the flag reports the difference of the braking point, the durations and the peak pressures, and
   zones with less than 3 m and 15 % of difference are skipped.
 - **Monitor pages**: speed and throttle/brake traces are drawn over the same stretch of lap visible on the map (about
   160 points per lap); the Stint summary counts pit stops from the `In Pits` event table (an exit preceded by an entry)
