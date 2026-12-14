@@ -123,20 +123,20 @@ lower rate than the master clock are aligned to it with linear interpolation.
 ### Circuit tab (racing lines on the circuit)
 - The circuit drawn in the style of a circuit map: a **white track ribbon with its real edges** (width reconstructed
   from the `Track Edge` / `Path Lateral` channels and merged over the sessions you load, stored per circuit) with a
-  drop shadow, a chequered flag at the start/finish line, small direction arrows and **corner badges (T1, T2, ...)**
+  drop shadow, a chequered flag at the start/finish line, a direction arrow beside the track and **corner badges (T1, T2, ...)**
   detected from the shape of the track
 - The **racing lines** of the two selected laps on top of it, smoothed; wheel zoom, drag to pan, double-click to
   fit; click on a line to move the cursor, hover a line to read speed, gear, throttle, brake and the gap
-- The lines are drawn in darker lap colours (blue and orange) with a light drop shadow, so they read on the white
-  track and on the Delta tints; their width is about a car's width at the scale of the drawn track (with a minimum
-  on screen at full view); both laps have the same width, lap 1 on top. The shadow is always continuous, also under
-  the dashed and dotted parts
-- **Colour laps by** Driving line, Speed or Throttle + Brake: with Speed both laps are coloured by it (same scale) and
-  told apart by an outline in their lap colour; with Throttle + Brake each lap keeps its colour and the line style
-  shows the pedal: **solid = throttle, dashed = braking, dotted = coasting**
+- The lines have no outline and a continuous drop shadow, so they read on the white track and on the Delta tints;
+  their width is about a car's width at the scale of the drawn track (with a minimum on screen at full view); both
+  laps have the same width, lap 1 on top
+- **Colour laps by** *Driving line* (each lap in its darker lap colour, blue and orange), *Speed*, *Throttle* or
+  *Brake* (Throttle and Brake can be on together): with a metric the colour shows its value with the same scale for
+  both laps (speed blue to red; throttle grey to green; brake grey to red; both: green throttle, red brake, grey
+  coasting) and the line style tells the laps apart: **lap 1 solid, lap 2 dashed**
 - **Delta time** tints the track by who gains in each microsector, as in the Delta lane
 - **Flags** mark where the two laps differ most in the chosen channel, over the whole lap (the most important first,
-  more as you zoom in); with Throttle + Brake, one flag per braking zone shows the braking point (metres earlier or
+  more as you zoom in); with Brake on, one flag per braking zone shows the braking point (metres earlier or
   later), duration and peak pressure
 - **Rebuild track** rebuilds the stored outline of the circuit from the selected (clean, complete) lap
 - The cursor position (in metres) and the zoom are shared with the other tabs: the stretch of lap zoomed in a chart

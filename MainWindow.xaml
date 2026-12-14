@@ -475,10 +475,15 @@
                 <!-- Opzioni del tab Lines -->
                 <StackPanel x:Name="LinesOptionsPanel" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,5">
                     <TextBlock Text="Colour laps by:" Foreground="#A0A0A5" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <RadioButton x:Name="RbLnLap" Content="Driving line" GroupName="LnColor" IsChecked="True" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
-                    <RadioButton x:Name="RbLnSpeed" Content="Speed" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"/>
-                    <RadioButton x:Name="RbLnPedals" Content="Throttle + Brake" GroupName="LnColor" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
-                                 ToolTip="Green = throttle, red = braking, grey = coasting"/>
+                    <!-- Driving line e Speed sono esclusivi; Throttle e Brake si possono accendere insieme (stato gestito nel codice) -->
+                    <RadioButton x:Name="RbLnLap" Content="Driving line" GroupName="LnColorLap" IsChecked="True" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
+                                 ToolTip="Each lap in its colour (blue = lap 1, orange = lap 2)"/>
+                    <RadioButton x:Name="RbLnSpeed" Content="Speed" GroupName="LnColorSpeed" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
+                                 ToolTip="Colour = speed (blue slow, red fast); lap 1 solid line, lap 2 dashed"/>
+                    <RadioButton x:Name="RbLnThrottle" Content="Throttle" GroupName="LnColorThr" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
+                                 ToolTip="Colour = throttle (grey none, green full); can be combined with Brake. Lap 1 solid line, lap 2 dashed"/>
+                    <RadioButton x:Name="RbLnBrake" Content="Brake" GroupName="LnColorBrk" Style="{StaticResource SubTabButton}" Click="LinesColor_Click"
+                                 ToolTip="Colour = brake (grey none, red full); can be combined with Throttle. Lap 1 solid line, lap 2 dashed"/>
                     <Border Width="1" Background="#55555A" Margin="10,2,10,2"/>
                     <ToggleButton x:Name="ChkLnDelta" Content="Delta time" IsChecked="True" Style="{StaticResource ToggleChip}" Click="LinesColor_Click"
                                   ToolTip="Tint the track by who gains in each microsector (two laps selected)"/>
