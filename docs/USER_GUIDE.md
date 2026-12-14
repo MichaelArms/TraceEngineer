@@ -161,7 +161,8 @@ two laps (one lap works too, without the comparison features), then click **Circ
   (the more sessions you load on a circuit, the more complete the edges; load one session on a circuit at
   least once). Without edges only the lines are drawn, with a message.
 - **Look**: the track is a white ribbon with a drop shadow on the dark background, with a chequered flag at the
-  start/finish line and four red arrows beside the track, evenly spaced (the first just after the line), showing the direction of travel. With **Delta time** the ribbon turns light grey
+  start/finish line and four red arrows beside the track, evenly spaced (the first just after the line), showing the direction of travel;
+  when the zoom leaves them all out of view, one more arrow appears in the visible stretch. With **Delta time** the ribbon turns light grey
   and each microsector takes the colour of the lap that gains there.
 - **Corners** (toggle *Corners*): orange badges T1, T2, ... numbered from the start/finish line, placed on the outer
   side of each corner. They are detected from the shape of the track (radius under 200 m, at least 28 degrees of
@@ -194,7 +195,7 @@ two laps (one lap works too, without the comparison features), then click **Circ
   (fast), same scale for both laps, with a thin line in the lap colour along the centre to tell the laps apart.
   *Throttle* and *Brake* draw it like the driving line of racing games, green for throttle and red for brake (brake
   wins when both are pressed): a solid line at full pedal, nothing when the pedal is off, and in between a dashed
-  line in proportion to the pressure (on each step of about two line widths, the dash covers the fraction equal to
+  line in proportion to the pressure (on each step of about one and a half line widths, the dash covers the fraction equal to
   the pressure), with dashes shaped as arrows pointing in the direction of travel (at full pedal the line is simply solid) and colour from pale to full; each dash has its own shadow. The pedal and Driving line lines are a bit thicker than the Speed line, with rounded ends and arrows.
   Both laps stay green and red: with two laps a thin stripe in the lap colour runs along the centre of the drawn
   parts only (nothing where the pedal is off), and small tags with the lap number (e.g. L42) in the lap colour are placed beside each line every few hundred pixels,
