@@ -191,10 +191,11 @@ two laps (one lap works too, without the comparison features), then click **Circ
   gap between the laps.
 - **Colour laps by**: *Driving line* (blue = lap 1, orange = lap 2), *Speed*, *Throttle*, *Brake*. Driving line
   and Speed are exclusive; Throttle and Brake can be on together. *Speed* colours the line from blue (slow) to red
-  (fast), same scale for both laps. *Throttle* and *Brake* draw it like the driving line of racing games: green
-  dashes on throttle and red dashes under braking, denser and brighter the harder the pedal is pressed (almost a
-  solid line at full pedal), sparse grey dashes when coasting; each dash has its own shadow. With a metric a thin
-  line in the lap colour runs along the centre, so the laps can be told apart.
+  (fast), same scale for both laps, with a thin line in the lap colour along the centre to tell the laps apart.
+  *Throttle* and *Brake* draw it like the driving line of racing games, green for throttle and red for brake (brake
+  wins when both are pressed): a solid line at full pedal, nothing when the pedal is off, and in between a dashed
+  line in proportion to the pressure (on each step of about three line widths, the dash covers the fraction equal to
+  the pressure), with rounded dashes whose colour goes from pale to full; each dash has its own shadow.
   The lines have no outline, a drop shadow, and are about as wide as a car at the scale of the drawn
   track (with a minimum width at full view); both laps have the same width, lap 1 drawn on top, so where the lines
   coincide only lap 1 is visible.

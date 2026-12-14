@@ -316,9 +316,10 @@ public partial class MainWindow : Window
         return res;
     }
 
-    // Trattini lungo la linea (a schermo) per i pedali. Stato in ogni punto: 0 = gas, 1 = rilascio, 2 = freno, con intensità 0..1.
-    // Il passo fra i trattini si accorcia con l'intensità (a fondo quasi una linea piena) e il colore passa dal tenue al pieno.
-    // Ogni trattino ha la sua ombra (niente fascia sotto: fra i trattini si vede la pista).
+    // Pedali lungo la linea (a schermo): pedale a fondo = linea continua, pedale a zero = niente, in mezzo un tratteggio
+    // proporzionale (su un passo fisso il trattino occupa la frazione pari alla pressione) con trattini arrotondati.
+    // Il colore va dal tenue al pieno con la pressione: verde il gas, rosso il freno (che ha la precedenza).
+    // Ogni trattino ha la sua ombra.
     private void LnDrawPedalTiles(List<Point> sp, Func<int, TelemetryPoint> at, string mode, double maxT, double maxB, double w)
     {
         int n = sp.Count;
@@ -329,53 +330,57 @@ public partial class MainWindow : Window
         if (total < 1) return;
         (int State, double I) Pedal(TelemetryPoint p)
         {
-            double t = p.Throttle / maxT, b = p.Brake / maxB;
-            if (mode == "throttle") return t > 0.05 ? (0, t) : (1, 0);
-            if (mode == "brake") return b > 0.05 ? (2, b) : (1, 0);
-            return b > 0.05 ? (2, b) : t > 0.05 ? (0, t) : (1, 0);
+            double t = Math.Clamp(p.Throttle / maxT, 0, 1), b = Math.Clamp(p.Brake / maxB, 0, 1);
+            if (mode == "throttle") return (0, t);
+            if (mode == "brake") return (1, b);
+            return b > 0.03 ? (1, b) : (0, t);
         }
-        Point PointAt(double d, ref int j)
+        int SegAt(double d, int j) { while (j < n - 1 && cum[j] < d) j++; return j; }
+        Point PointAt(double d, int j)
         {
-            while (j < n - 1 && cum[j] < d) j++;
             double seg = cum[j] - cum[j - 1];
-            double u = seg < 1e-9 ? 0 : (d - cum[j - 1]) / seg;
+            double u = seg < 1e-9 ? 0 : Math.Clamp((d - cum[j - 1]) / seg, 0, 1);
             return sp[j - 1] + (sp[j] - sp[j - 1]) * u;
         }
-        const int L = 8;   // livelli di intensità per stato
+        const int L = 8;                          // livelli di colore per pedale
+        double period = 3.0 * w;                  // passo del tratteggio
         var geos = new Dictionary<int, StreamGeometry>(); var ctxs = new Dictionary<int, StreamGeometryContext>();
         double pos = 0; int jj = 1;
         while (pos < total)
         {
-            int j0 = jj; PointAt(pos, ref j0);
-            var (state, inten) = Pedal(at(j0));
-            double len = state == 1 ? 0.7 * w : 1.3 * w;
-            double gap = state == 1 ? 2.6 * w : w * (0.25 + 2.2 * (1 - inten));
-            double end = Math.Min(total, pos + len);
+            jj = SegAt(pos + period / 2, jj);
+            var (state, inten) = Pedal(at(jj));
+            if (inten < 0.03) { pos += period; continue; }                 // pedale a zero: niente
+            // tratto [d0, d1] con tappi tondi (aggiungono w/2 per parte): a fondo copre tutto il passo e i trattini si uniscono
+            double on = inten >= 0.97 ? period : inten * period;
+            double d0 = pos + Math.Min(w / 2, on / 2), d1 = Math.Min(total, pos + Math.Max(on - w / 2, on / 2));
+            if (inten >= 0.97) { d0 = pos; d1 = Math.Min(total, pos + period); }
+            if (d1 - d0 < 0.05) d1 = Math.Min(total, d0 + 0.05);   // pressione minima: un puntino tondo
             int key = state * L + Math.Clamp((int)(inten * L), 0, L - 1);
             if (!geos.TryGetValue(key, out var g)) { g = new StreamGeometry(); geos[key] = g; ctxs[key] = g.Open(); }
             var ctx = ctxs[key];
-            int j = jj;
-            var a = PointAt(pos, ref j);
-            ctx.BeginFigure(a, false, false);
-            while (j < n && cum[j] < end) { ctx.LineTo(sp[j], true, true); j++; }
-            int jb = Math.Min(j, n - 1); var b2 = PointAt(end, ref jb);
-            ctx.LineTo(b2, true, true);
-            jj = Math.Max(1, Math.Min(j, n - 1));
-            pos = end + gap;
-            while (jj < n - 1 && cum[jj] < pos) jj++;
+            int j = SegAt(d0, Math.Max(1, jj - 3 < 1 ? 1 : jj - 3));
+            j = Math.Max(1, j);
+            while (j > 1 && cum[j - 1] > d0) j--;
+            ctx.BeginFigure(PointAt(d0, j), false, false);
+            while (j < n - 1 && cum[j] < d1) { ctx.LineTo(sp[j], true, true); j++; }
+            var pEnd = PointAt(d1, j);
+            ctx.LineTo(pEnd, true, true);
+            pos += period;
         }
-        var light = new[] { Color.FromRgb(150, 215, 160), LnNone, Color.FromRgb(240, 150, 158) };
-        var full = new[] { LnGas, LnNone, LnBrk };
+        var light = new[] { Color.FromRgb(150, 215, 160), Color.FromRgb(240, 150, 158) };
+        var full = new[] { LnGas, LnBrk };
         double sk = Math.Max(_lnK, 0.6), off = (0.9 + w * 0.12) * sk;
         foreach (var (key, g) in geos) { ctxs[key].Close(); g.Freeze(); }
         foreach (var g in geos.Values)
             LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(Color.FromArgb(105, 0, 0, 0)), StrokeThickness = w + 1.2 * sk,
-                StrokeLineJoin = PenLineJoin.Round, RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
+                StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+                RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
         foreach (var (key, g) in geos)
         {
             int st = key / L; double t = (key % L + 0.5) / L;
             LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(LnLerp(light[st], full[st], t)), StrokeThickness = w,
-                StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
+                StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
         }
     }
 
@@ -931,8 +936,8 @@ public partial class MainWindow : Window
                     // quanto più il pedale è premuto; in rilascio trattini grigi radi
                     LnDrawPedalTiles(sp, At, mode, maxT, maxB, wBase);
                 }
-                // giro riconoscibile da una riga sottile nel suo colore al centro della linea
-                LnAddStroke(LnPolyGeometry(new[] { sp }), LnLapColors[gi], Math.Max(1.6, wBase * 0.22), null, false);
+                // con la velocità il giro si riconosce da una riga sottile nel suo colore al centro della linea
+                if (mode == "speed") LnAddStroke(LnPolyGeometry(new[] { sp }), LnLapColors[gi], Math.Max(1.6, wBase * 0.22), null, false);
             }
         }
 
