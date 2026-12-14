@@ -343,7 +343,7 @@ public partial class MainWindow : Window
             return sp[j - 1] + (sp[j] - sp[j - 1]) * u;
         }
         const int L = 8;                          // livelli di colore per pedale
-        double period = 3.0 * w;                  // passo del tratteggio
+        double period = 2.0 * w;                  // passo del tratteggio
         var geos = new Dictionary<int, StreamGeometry>(); var ctxs = new Dictionary<int, StreamGeometryContext>();
         var solid = new Dictionary<int, StreamGeometry>(); var sctx = new Dictionary<int, StreamGeometryContext>();
         var solidEnd = new Dictionary<int, double>();
@@ -384,11 +384,14 @@ public partial class MainWindow : Window
             var Ai = A + u * (rr / 2); var Bi = Bp - u * (rr / 2);
             if ((Bi - Ai).Length < 0.5) { Ai = A; Bi = Bp; }
             var shape = new[] { Ai + v * h, Bi - u * tip + v * h, Bi, Bi - u * tip - v * h, Ai - v * h, Ai + u * tip };
-            if (stripe != null && (Bi - Ai).Length > tip * 1.6)
+            if (stripe != null)
             {
+                // riga del giro anche sulle frecce piccole: dal fondo dell'incavo a poco prima della punta (almeno un puntino)
                 stripeCtx ??= (stripeGeo = new StreamGeometry()).Open();
-                stripeCtx.BeginFigure(Ai + u * (tip * 1.1), false, false);
-                stripeCtx.LineTo(Bi - u * (tip * 0.5), true, true);
+                var s0 = Ai + u * (tip * 1.05); var s1 = Bi - u * (tip * 0.45);
+                if (Vector.Multiply(s1 - s0, u) < 0.05) { var mid = Ai + (Bi - Ai) * 0.5; s0 = mid; s1 = mid + u * 0.05; }
+                stripeCtx.BeginFigure(s0, false, false);
+                stripeCtx.LineTo(s1, true, true);
             }
             int key = state * L + Math.Clamp((int)(inten * L), 0, L - 1);
             if (!geos.TryGetValue(key, out var g)) { g = new StreamGeometry(); geos[key] = g; ctxs[key] = g.Open(); }
@@ -981,8 +984,11 @@ public partial class MainWindow : Window
         var sps = rps.Select(rp => rp.Select(q => LnToScreen(q.P.X, q.P.Y)).ToList()).ToList();
         if (_lnColorBy == "lap")
         {
+            // stessa forma e spessore delle linee dei pedali: 1,35 volte, estremità tonde
+            double wl = wBase * 1.35;
+            _lnLineW = wl;
             for (int gi = _lnTraj.Count - 1; gi >= 0; gi--)
-                LnAddStroke(LnPolyGeometry(new[] { sps[gi] }), LnLapColors[gi], wBase, null, true);
+                LnAddStroke(LnPolyGeometry(new[] { sps[gi] }), LnLapColors[gi], wl, null, true);
         }
         else
         {
