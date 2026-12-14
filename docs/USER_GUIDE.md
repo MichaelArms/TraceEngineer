@@ -195,8 +195,9 @@ two laps (one lap works too, without the comparison features), then click **Circ
   *Throttle* and *Brake* draw it like the driving line of racing games, green for throttle and red for brake (brake
   wins when both are pressed): a solid line at full pedal, nothing when the pedal is off, and in between a dashed
   line in proportion to the pressure (on each step of about three line widths, the dash covers the fraction equal to
-  the pressure), with dashes shaped as arrows pointing in the direction of travel (at full pedal the line is simply solid) and colour from pale to full; each dash has its own shadow. Both laps stay green and red: with two laps,
-  small tags with the lap number (e.g. L42) in the lap colour are placed beside each line every few hundred pixels,
+  the pressure), with dashes shaped as arrows pointing in the direction of travel (at full pedal the line is simply solid) and colour from pale to full; each dash has its own shadow. The pedal lines are a bit thicker than the others, with rounded arrows.
+  Both laps stay green and red: with two laps a thin stripe in the lap colour runs along the centre of the drawn
+  parts only (nothing where the pedal is off), and small tags with the lap number (e.g. L42) in the lap colour are placed beside each line every few hundred pixels,
   lap 1 on the left and lap 2 on the right of the direction of travel, so more appear as you zoom in.
   The lines have no outline, a drop shadow, and are about as wide as a car at the scale of the drawn
   track (with a minimum width at full view); both laps have the same width, lap 1 drawn on top, so where the lines

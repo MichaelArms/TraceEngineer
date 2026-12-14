@@ -320,7 +320,7 @@ public partial class MainWindow : Window
     // proporzionale (su un passo fisso il trattino occupa la frazione pari alla pressione); i trattini sono frecce nel senso di marcia.
     // Il colore va dal tenue al pieno con la pressione: verde il gas, rosso il freno (che ha la precedenza).
     // Ogni trattino ha la sua ombra.
-    private void LnDrawPedalTiles(List<Point> sp, Func<int, TelemetryPoint> at, string mode, double maxT, double maxB, double w)
+    private void LnDrawPedalTiles(List<Point> sp, Func<int, TelemetryPoint> at, string mode, double maxT, double maxB, double w, Color? stripe = null)
     {
         int n = sp.Count;
         if (n < 2) return;
@@ -347,6 +347,8 @@ public partial class MainWindow : Window
         var geos = new Dictionary<int, StreamGeometry>(); var ctxs = new Dictionary<int, StreamGeometryContext>();
         var solid = new Dictionary<int, StreamGeometry>(); var sctx = new Dictionary<int, StreamGeometryContext>();
         var solidEnd = new Dictionary<int, double>();
+        double rr = 0.3 * w;                      // raggio degli spigoli delle frecce
+        StreamGeometry? stripeGeo = null; StreamGeometryContext? stripeCtx = null;
         double pos = 0; int jj = 1;
         while (pos < total)
         {
@@ -377,8 +379,17 @@ public partial class MainWindow : Window
             var u = Bp - A; double len = u.Length;
             if (len < 0.2) { pos += period; continue; }
             u /= len; var v = new Vector(-u.Y, u.X);
-            double h = w / 2, tip = Math.Min(0.8 * h, len * 0.45);
-            var shape = new[] { A + v * h, Bp - u * tip + v * h, Bp, Bp - u * tip - v * h, A - v * h, A + u * tip };
+            // forma ridotta di mezzo bordo: il bordo tondo dello stesso colore (rr) arrotonda gli spigoli
+            double h = w / 2 - rr / 2, tip = Math.Min(0.8 * h, len * 0.45);
+            var Ai = A + u * (rr / 2); var Bi = Bp - u * (rr / 2);
+            if ((Bi - Ai).Length < 0.5) { Ai = A; Bi = Bp; }
+            var shape = new[] { Ai + v * h, Bi - u * tip + v * h, Bi, Bi - u * tip - v * h, Ai - v * h, Ai + u * tip };
+            if (stripe != null && (Bi - Ai).Length > tip * 1.6)
+            {
+                stripeCtx ??= (stripeGeo = new StreamGeometry()).Open();
+                stripeCtx.BeginFigure(Ai + u * (tip * 1.1), false, false);
+                stripeCtx.LineTo(Bi - u * (tip * 0.5), true, true);
+            }
             int key = state * L + Math.Clamp((int)(inten * L), 0, L - 1);
             if (!geos.TryGetValue(key, out var g)) { g = new StreamGeometry(); geos[key] = g; ctxs[key] = g.Open(); }
             var ctx = ctxs[key];
@@ -391,19 +402,33 @@ public partial class MainWindow : Window
         double sk = Math.Max(_lnK, 0.6), off = (0.9 + w * 0.12) * sk;
         foreach (var (key, g) in geos) { ctxs[key].Close(); g.Freeze(); }
         foreach (var (key, g) in solid) { sctx[key].Close(); g.Freeze(); }
+        stripeCtx?.Close(); stripeGeo?.Freeze();
         var shadow = new SolidColorBrush(Color.FromArgb(105, 0, 0, 0));
         foreach (var g in geos.Values)
-            LinesCanvas.Children.Add(new Path { Data = g, Fill = shadow, RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
+            LinesCanvas.Children.Add(new Path { Data = g, Fill = shadow, Stroke = shadow, StrokeThickness = rr, StrokeLineJoin = PenLineJoin.Round,
+                RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
         foreach (var g in solid.Values)
             LinesCanvas.Children.Add(new Path { Data = g, Stroke = shadow, StrokeThickness = w + 1.2 * sk, StrokeLineJoin = PenLineJoin.Round,
-                RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
+                StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, RenderTransform = new TranslateTransform(off, off * 1.3), IsHitTestVisible = false });
         foreach (var (key, g) in geos)
         {
             int st = key / L; double t = (key % L + 0.5) / L;
-            LinesCanvas.Children.Add(new Path { Data = g, Fill = new SolidColorBrush(LnLerp(light[st], full[st], t)), IsHitTestVisible = false });
+            var br = new SolidColorBrush(LnLerp(light[st], full[st], t));
+            LinesCanvas.Children.Add(new Path { Data = g, Fill = br, Stroke = br, StrokeThickness = rr, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
         }
         foreach (var (st, g) in solid)
-            LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(full[st]), StrokeThickness = w, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
+            LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(full[st]), StrokeThickness = w, StrokeLineJoin = PenLineJoin.Round,
+                StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
+        // riga centrale nel colore del giro: dentro le frecce e lungo i tratti pieni
+        if (stripe != null)
+        {
+            var sb = new SolidColorBrush(stripe.Value); double sw = Math.Max(1.6, w * 0.24);
+            if (stripeGeo != null)
+                LinesCanvas.Children.Add(new Path { Data = stripeGeo, Stroke = sb, StrokeThickness = sw, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
+            foreach (var g in solid.Values)
+                LinesCanvas.Children.Add(new Path { Data = g, Stroke = sb, StrokeThickness = sw, StrokeLineJoin = PenLineJoin.Round,
+                    StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
+        }
     }
 
     // Etichette dei giri (es. "L42") lungo le linee, a passo fisso sullo schermo (circa 260 px): con lo zoom ne compaiono
@@ -993,13 +1018,17 @@ public partial class MainWindow : Window
                 {
                     // pedali, come la linea di guida dei videogiochi: trattini verdi (gas) / rossi (freno) più fitti e più accesi
                     // quanto più il pedale è premuto; in rilascio trattini grigi radi
-                    LnDrawPedalTiles(sp, At, mode, maxT, maxB, wBase);
+                    // pedali: linea più grossa (1,35 volte) e tonda; con due giri a confronto una riga nel colore del giro
+                    // al centro dei soli tratti disegnati (niente riga dove il pedale è a zero)
+                    double wp = wBase * 1.35;
+                    _lnLineW = Math.Max(_lnLineW, wp);
+                    LnDrawPedalTiles(sp, At, mode, maxT, maxB, wp, _lnTraj.Count > 1 ? LnLapColors[gi] : (Color?)null);
                 }
                 // con la velocità il giro si riconosce da una riga sottile nel suo colore al centro della linea
                 if (mode == "speed") LnAddStroke(LnPolyGeometry(new[] { sp }), LnLapColors[gi], Math.Max(1.6, wBase * 0.22), null, false);
             }
             // con i pedali le linee sono solo verdi e rosse: il giro si riconosce dalle etichette lungo la linea
-            if (mode != "speed" && _lnTraj.Count > 1) LnDrawLapTags(sps, entries, wBase, W, H);
+            if (mode != "speed" && _lnTraj.Count > 1) LnDrawLapTags(sps, entries, wBase * 1.35, W, H);
         }
 
         if (ChkLnFlags.IsChecked == true && entries.Count == 2) DrawLinesFlags(entries);
