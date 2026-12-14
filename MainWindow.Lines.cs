@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     private bool _lnPan;
     private Point _lnPanStart;
     private double _lnPanOx, _lnPanOy;
-    private string _lnColorBy = "lap";                // lap | speed | throttle | brake | pedals (gas e freno insieme)
+    private string _lnColorBy = "lap";                // lap | speed | throttle | brake | pedals (gas e freno insieme) | none (solo pista)
     private readonly List<Ellipse> _lnDots = new();
     private TextBlock? _lnCursorText;
     private List<List<Point>> _lnTraj = new();        // traiettorie in metri (mondo) per giro
@@ -56,17 +56,18 @@ public partial class MainWindow : Window
     private double _cursorRestore = -1;                // >=0: distanza (m) a cui riportare lo slider al prossimo disegno dei grafici
     private bool _lnSetting;                          // true mentre lo slider viene aggiornato da codice
 
-    private bool _lnThr, _lnBrk, _lnSpd;   // metriche accese nella scheda Circuit (Throttle e Brake si combinano)
+    // Modo di disegno delle traiettorie nella scheda Circuit. Driving line e Speed escludono gli altri; Throttle e Brake si
+    // combinano; tutti spenti = solo la pista (con l'eventuale Delta time), senza traiettorie.
+    private bool _lnLap = true, _lnThr, _lnBrk, _lnSpd;
 
     private void LinesColor_Click(object sender, RoutedEventArgs e)
     {
-        if (sender == RbLnLap) _lnThr = _lnBrk = _lnSpd = false;
-        else if (sender == RbLnSpeed) { _lnSpd = true; _lnThr = _lnBrk = false; }
-        else if (sender == RbLnThrottle) { _lnThr = !_lnThr; _lnSpd = false; }
-        else if (sender == RbLnBrake) { _lnBrk = !_lnBrk; _lnSpd = false; }
-        RbLnSpeed.IsChecked = _lnSpd; RbLnThrottle.IsChecked = _lnThr; RbLnBrake.IsChecked = _lnBrk;
-        RbLnLap.IsChecked = !_lnSpd && !_lnThr && !_lnBrk;
-        _lnColorBy = _lnSpd ? "speed" : _lnThr && _lnBrk ? "pedals" : _lnThr ? "throttle" : _lnBrk ? "brake" : "lap";
+        if (sender == RbLnLap) { _lnLap = !_lnLap; if (_lnLap) _lnSpd = _lnThr = _lnBrk = false; }
+        else if (sender == RbLnSpeed) { _lnSpd = !_lnSpd; if (_lnSpd) _lnLap = _lnThr = _lnBrk = false; }
+        else if (sender == RbLnThrottle) { _lnThr = !_lnThr; if (_lnThr) _lnLap = _lnSpd = false; }
+        else if (sender == RbLnBrake) { _lnBrk = !_lnBrk; if (_lnBrk) _lnLap = _lnSpd = false; }
+        RbLnLap.IsChecked = _lnLap; RbLnSpeed.IsChecked = _lnSpd; RbLnThrottle.IsChecked = _lnThr; RbLnBrake.IsChecked = _lnBrk;
+        _lnColorBy = _lnLap ? "lap" : _lnSpd ? "speed" : _lnThr && _lnBrk ? "pedals" : _lnThr ? "throttle" : _lnBrk ? "brake" : "none";
         DrawLines();
     }
 
@@ -1026,7 +1027,11 @@ public partial class MainWindow : Window
         _lnLineW = wBase;
         var rps = _lnTraj.Select(LnRenderPath).ToList();
         var sps = rps.Select(rp => rp.Select(q => LnToScreen(q.P.X, q.P.Y)).ToList()).ToList();
-        if (_lnColorBy == "lap")
+        if (_lnColorBy == "none")
+        {
+            // nessuna traiettoria: solo la pista (e il Delta time, se acceso)
+        }
+        else if (_lnColorBy == "lap")
         {
             // stessa forma e spessore delle linee dei pedali: 1,35 volte, estremità tonde
             double wl = wBase * 1.35;
@@ -1081,7 +1086,7 @@ public partial class MainWindow : Window
             if (mode != "speed" && _lnTraj.Count > 1) LnDrawLapTags(sps, entries, wBase * 1.35, W, H);
         }
 
-        if (ChkLnFlags.IsChecked == true && entries.Count == 2) DrawLinesFlags(entries);
+        if (ChkLnFlags.IsChecked == true && entries.Count == 2 && _lnColorBy != "none") DrawLinesFlags(entries);
         if (ribbon && ChkLnCorners.IsChecked == true) LnDrawCornerBadges(W, H);
 
         var hint = new TextBlock { Text = "Wheel: zoom · drag: pan · double-click: fit", FontSize = 10.5, Foreground = new SolidColorBrush(Color.FromRgb(110, 110, 118)), IsHitTestVisible = false };
@@ -1516,6 +1521,7 @@ public partial class MainWindow : Window
     private void LinesHover(Point m)
     {
         if (_lnHoverRing == null || _lnHoverBox == null || _lnHoverText == null || _lnTraj.Count == 0 || _hoverEntries.Count == 0) return;
+        if (_lnColorBy == "none") { HideLinesHover(); return; }   // senza traiettorie non c'è niente da agganciare
         double rad = Math.Max(14, _lnLineW / 2 + 4);   // con lo zoom la linea è larga quanto una vettura: si aggancia su tutta la sua larghezza
         double best = rad * rad; int bg = -1, bk = -1;
         for (int gi = 0; gi < _lnTraj.Count && gi < _hoverEntries.Count; gi++)
