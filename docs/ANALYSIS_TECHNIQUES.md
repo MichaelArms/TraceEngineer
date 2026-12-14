@@ -202,7 +202,7 @@ When drawing, missing sides are filled with the local median width (window of +-
 - **Flags**: the two laps are compared every 5 m on the chosen channel (speed, or the distance between the two
   positions for Driving line); local maxima over +-40 m above a threshold (4 km/h, 0.8 m) are kept, at least 30 m
   apart, and sorted by importance. They are then placed greedily on screen, skipping a flag that is closer than about
-  95 px (scaled with the window) to one already placed, so more flags appear as you zoom in. For Throttle + Brake,
+  95 px (scaled with the window) to one already placed, so more flags appear as you zoom in. With Brake on,
   braking zones (brake above 10 % of the maximum, at least 0.3 s, gaps under 0.2 s ignored) are paired by the nearest
   start within 120 m; the flag reports the difference of the braking point, the durations and the peak pressures, and
   zones with less than 3 m and 15 % of difference are skipped.

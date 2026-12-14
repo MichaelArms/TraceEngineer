@@ -64,8 +64,12 @@ public partial class MainWindow : Window
                                                TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(LapColors[gi]), Margin = new Thickness(0, 0, 0, 3) });
         var note = new SolidColorBrush(Color.FromRgb(170, 178, 174));
         void Note(string t) => panel.Children.Add(new TextBlock { Text = t, FontFamily = new FontFamily("Consolas"), FontSize = 10, TextWrapping = TextWrapping.Wrap, Foreground = note, Margin = new Thickness(0, 2, 0, 0) });
-        if (_lnColorBy == "pedals") Note("Line: solid = throttle, dashed = brake, dotted = coasting");
-        else if (_lnColorBy == "speed") Note("Line: speed; outline = lap colour");
+        string? metric = _lnColorBy switch
+        {
+            "speed" => "speed (blue slow, red fast)", "throttle" => "throttle (grey none, green full)",
+            "brake" => "brake (grey none, red full)", "pedals" => "green throttle, red brake, grey coasting", _ => null
+        };
+        if (metric != null) Note($"Colour: {metric}; lap 1 solid, lap 2 dashed");
         if (entries.Count == 2 && ChkLnDelta.IsChecked == true) Note("Delta time: track tinted by who gains in each microsector");
         // Cursore: distanza e valori di ciascun giro in quel punto
         if (_monCursor.Count > 0)
