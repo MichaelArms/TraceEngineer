@@ -134,7 +134,9 @@ lower rate than the master clock are aligned to it with linear interpolation.
   *Brake* (Throttle and Brake can be on together). Speed colours the line from blue (slow) to red (fast). Throttle
   and Brake draw it like the driving line of racing games, green for throttle and red for brake: **solid at full
   pedal, nothing when the pedal is off, dashed in proportion in between** (the dashes are arrows pointing in the
-  direction of travel, colour from pale to full with the pressure). With Speed, a thin line in the lap colour along the centre tells the laps apart
+  direction of travel, colour from pale to full with the pressure); both laps stay green and red, and small tags with
+  the lap number (e.g. L42) in the lap colour along each line tell them apart (more appear as you zoom in). With Speed,
+  a thin line in the lap colour along the centre tells the laps apart
 - **Delta time** tints the track by who gains in each microsector, as in the Delta lane
 - **Flags** mark where the two laps differ most in the chosen channel, over the whole lap (the most important first,
   more as you zoom in); with Brake on, one flag per braking zone shows the braking point (metres earlier or

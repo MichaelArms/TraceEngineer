@@ -69,7 +69,7 @@ public partial class MainWindow : Window
             "speed" => "Colour: speed (blue slow, red fast); thin centre line = lap colour", "throttle" => "Throttle (green)",
             "brake" => "Brake (red)", "pedals" => "Throttle (green), brake (red)", _ => null
         };
-        if (metric != null) Note(_lnColorBy == "speed" ? metric : $"{metric}: solid = full pedal, dashed = partial, nothing = off");
+        if (metric != null) Note(_lnColorBy == "speed" ? metric : $"{metric}: solid = full pedal, dashed = partial, nothing = off; tags = lap");
         if (entries.Count == 2 && ChkLnDelta.IsChecked == true) Note("Delta time: track tinted by who gains in each microsector");
         // Cursore: distanza e valori di ciascun giro in quel punto
         if (_monCursor.Count > 0)
