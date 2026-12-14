@@ -194,8 +194,8 @@ two laps (one lap works too, without the comparison features), then click **Circ
   (fast), same scale for both laps, with a thin line in the lap colour along the centre to tell the laps apart.
   *Throttle* and *Brake* draw it like the driving line of racing games, green for throttle and red for brake (brake
   wins when both are pressed): a solid line at full pedal, nothing when the pedal is off, and in between a dashed
-  line in proportion to the pressure (on each step of about three line widths, the dash covers the fraction equal to
-  the pressure), with dashes shaped as arrows pointing in the direction of travel (at full pedal the line is simply solid) and colour from pale to full; each dash has its own shadow. The pedal lines are a bit thicker than the others, with rounded arrows.
+  line in proportion to the pressure (on each step of about two line widths, the dash covers the fraction equal to
+  the pressure), with dashes shaped as arrows pointing in the direction of travel (at full pedal the line is simply solid) and colour from pale to full; each dash has its own shadow. The pedal and Driving line lines are a bit thicker than the Speed line, with rounded ends and arrows.
   Both laps stay green and red: with two laps a thin stripe in the lap colour runs along the centre of the drawn
   parts only (nothing where the pedal is off), and small tags with the lap number (e.g. L42) in the lap colour are placed beside each line every few hundred pixels,
   lap 1 on the left and lap 2 on the right of the direction of travel, so more appear as you zoom in.
