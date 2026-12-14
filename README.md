@@ -127,8 +127,12 @@ lower rate than the master clock are aligned to it with linear interpolation.
   detected from the shape of the track
 - The **racing lines** of the two selected laps on top of it, smoothed; wheel zoom, drag to pan, double-click to
   fit; click on a line to move the cursor, hover a line to read speed, gear, throttle, brake and the gap
-- **Colour laps by** Driving line, Speed or Throttle + Brake: with a metric both laps are coloured by it (same scale)
-  and told apart by an outline in their lap colour
+- The lines are drawn in darker lap colours (blue and orange) with a light drop shadow, so they read on the white
+  track and on the Delta tints; their width is about a car's width at the scale of the drawn track (with a minimum
+  on screen at full view), and with two laps the one on top is thinner so both show where they overlap
+- **Colour laps by** Driving line, Speed or Throttle + Brake: with Speed both laps are coloured by it (same scale) and
+  told apart by an outline in their lap colour; with Throttle + Brake each lap keeps its colour and the line style
+  shows the pedal: **solid = throttle, dashed = braking, dotted = coasting**
 - **Delta time** tints the track by who gains in each microsector, as in the Delta lane
 - **Flags** mark where the two laps differ most in the chosen channel, over the whole lap (the most important first,
   more as you zoom in); with Throttle + Brake, one flag per braking zone shows the braking point (metres earlier or
