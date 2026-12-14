@@ -199,8 +199,8 @@ When drawing, missing sides are filled with the local median width (window of +-
 - **Zoom hand-over**: going from a chart to the map, the map is fitted to the stretch of lap 1 inside the zoomed
   X range (at least 80 m per side); going back, the X range of the chart becomes the stretch visible on the map. The
   zoom is reset by *Clear selection* and when the track changes.
-- **Flags**: the two laps are compared every 5 m on the chosen channel (speed, or the distance between the two
-  positions for Driving line); local maxima over +-40 m above a threshold (4 km/h, 0.8 m) are kept, at least 30 m
+- **Flags**: the two laps are compared every 5 m on the chosen channel (speed, or, for Driving line, the lateral
+  gap: the distance from lap 1's position to the nearest point of lap 2's line, so a shift along the track does not count); local maxima over +-40 m above a threshold (4 km/h, 0.8 m) are kept, at least 30 m
   apart, and sorted by importance. They are then placed greedily on screen, skipping a flag that is closer than about
   95 px (scaled with the window) to one already placed, so more flags appear as you zoom in. With Brake on,
   braking zones (brake above 10 % of the maximum, at least 0.3 s, gaps under 0.2 s ignored) are paired by the nearest

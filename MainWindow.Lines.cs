@@ -552,6 +552,28 @@ public partial class MainWindow : Window
         return true;
     }
 
+    // Punto più vicino (in metri) della traiettoria "other" al punto a, cercato fra i campioni entro 80 m di distanza
+    // percorsa da quello di indice i (segmenti fra campioni consecutivi con posizione GPS)
+    private (double Dist, double X, double Y) LnNearestOther(List<TelemetryPoint> other, int i, TelemetryPoint a)
+    {
+        double ax = a.MapX * _lnSc, ay = a.MapY * _lnSc, d0 = other[i].Distance;
+        int lo = i, hi = i;
+        while (lo > 0 && d0 - other[lo - 1].Distance < 80) lo--;
+        while (hi < other.Count - 1 && other[hi + 1].Distance - d0 < 80) hi++;
+        double best = double.MaxValue, bx = other[i].MapX * _lnSc, by = other[i].MapY * _lnSc;
+        for (int k = lo; k < hi; k++)
+        {
+            var p = other[k]; var q = other[k + 1];
+            if ((p.MapX == 0 && p.MapY == 0) || (q.MapX == 0 && q.MapY == 0)) continue;
+            double px = p.MapX * _lnSc, py = p.MapY * _lnSc, qx = q.MapX * _lnSc, qy = q.MapY * _lnSc;
+            double dx = qx - px, dy = qy - py, l2 = dx * dx + dy * dy;
+            double t = l2 < 1e-12 ? 0 : Math.Clamp(((ax - px) * dx + (ay - py) * dy) / l2, 0, 1);
+            double cx = px + t * dx, cy = py + t * dy, e = (ax - cx) * (ax - cx) + (ay - cy) * (ay - cy);
+            if (e < best) { best = e; bx = cx; by = cy; }
+        }
+        return (best == double.MaxValue ? 0 : Math.Sqrt(best), bx, by);
+    }
+
     private void DrawLinesFlags(List<ComparisonEntry> entries)
     {
         _lnFlagPlaced.Clear();
@@ -577,8 +599,9 @@ public partial class MainWindow : Window
                 case "speed": v = a.Speed - b.Speed; break;
                 case "throttle": v = a.Throttle * pc0 - b.Throttle * pc1; break;
                 default:
-                    double dx = (a.MapX - b.MapX) * _lnSc, dy = (a.MapY - b.MapY) * _lnSc;
-                    v = Math.Sqrt(dx * dx + dy * dy); break;
+                    // distanza laterale: dal punto del giro 1 al punto più vicino della traiettoria del giro 2
+                    // (alla stessa distanza percorsa i due punti possono essere sfalsati lungo la pista anche se le linee coincidono)
+                    v = LnNearestOther(p1, i1, a).Dist; break;
             }
             raw[k] = Math.Abs(v); sgn[k] = v;
         }
@@ -612,6 +635,11 @@ public partial class MainWindow : Window
             int i0 = IndexAtX(p0, _hoverSelX, d), i1 = IndexAtX(p1, _hoverSelX, d);
             var a = p0[i0]; var b = p1[i1];
             var sp = LnToScreen((a.MapX + b.MapX) / 2 * _lnSc, (a.MapY + b.MapY) / 2 * _lnSc);
+            if (mode == "lap")
+            {   // a metà fra il punto del giro 1 e il punto più vicino dell'altra traiettoria
+                var nq = LnNearestOther(p1, i1, a);
+                sp = LnToScreen((a.MapX * _lnSc + nq.X) / 2, (a.MapY * _lnSc + nq.Y) / 2);
+            }
             if (sp.X < -20 || sp.X > W + 20 || sp.Y < 0 || sp.Y > H + 40) continue;
             if (!LnFlagRoom(sp)) continue;
 
