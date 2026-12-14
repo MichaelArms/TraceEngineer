@@ -406,6 +406,43 @@ public partial class MainWindow : Window
             LinesCanvas.Children.Add(new Path { Data = g, Stroke = new SolidColorBrush(full[st]), StrokeThickness = w, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false });
     }
 
+    // Etichette dei giri (es. "L42") lungo le linee, a passo fisso sullo schermo (circa 260 px): con lo zoom ne compaiono
+    // altre. Ogni etichetta sta di lato alla sua linea (giro 1 a sinistra, giro 2 a destra nel senso di marcia) e le due
+    // serie sono sfalsate di mezzo passo, così non si sovrappongono dove le linee coincidono.
+    private void LnDrawLapTags(List<List<Point>> sps, List<ComparisonEntry> entries, double w, double W, double H)
+    {
+        const double spacing = 260;
+        for (int gi = 0; gi < sps.Count && gi < entries.Count && gi < 2; gi++)
+        {
+            var sp = sps[gi];
+            string tag = entries[gi].Label; int sx = tag.IndexOf(' '); if (sx > 0) tag = tag[..sx];
+            double side = gi == 0 ? 1 : -1, next = spacing * (0.25 + 0.5 * gi), acc = 0;
+            for (int i = 1; i < sp.Count; i++)
+            {
+                var seg = sp[i] - sp[i - 1]; double len = seg.Length;
+                if (len < 1e-9) continue;
+                while (acc + len >= next)
+                {
+                    var p = sp[i - 1] + seg * ((next - acc) / len);
+                    next += spacing;
+                    var u = seg / len; var nrm = new Vector(u.Y, -u.X) * side;   // a schermo: sinistra del senso di marcia per il giro 1
+                    var c = p + nrm * (w / 2 + 11);
+                    if (c.X < 10 || c.X > W - 10 || c.Y < 10 || c.Y > H - 10) continue;
+                    var b = new Border
+                    {
+                        Background = new SolidColorBrush(LnLapColors[gi]), CornerRadius = new CornerRadius(3), Padding = new Thickness(4, 0, 4, 1),
+                        BorderBrush = new SolidColorBrush(Color.FromArgb(160, 0, 0, 0)), BorderThickness = new Thickness(0.8), IsHitTestVisible = false,
+                        Child = new TextBlock { Text = tag, FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Brushes.White }
+                    };
+                    b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                    Canvas.SetLeft(b, c.X - b.DesiredSize.Width / 2); Canvas.SetTop(b, c.Y - b.DesiredSize.Height / 2);
+                    LinesCanvas.Children.Add(b);
+                }
+                acc += len;
+            }
+        }
+    }
+
     // Disegna i pezzi raggruppati per fascia di colore (una Path per fascia); i pezzi consecutivi della stessa fascia
     // formano una sola figura, così i giunti restano puliti
     private void LnAddBuckets(List<(Point A, Point B, int Seg)> pieces, int[] bucket, int nb, string mode, double th, byte alpha, PenLineCap cap)
@@ -961,6 +998,8 @@ public partial class MainWindow : Window
                 // con la velocità il giro si riconosce da una riga sottile nel suo colore al centro della linea
                 if (mode == "speed") LnAddStroke(LnPolyGeometry(new[] { sp }), LnLapColors[gi], Math.Max(1.6, wBase * 0.22), null, false);
             }
+            // con i pedali le linee sono solo verdi e rosse: il giro si riconosce dalle etichette lungo la linea
+            if (mode != "speed" && _lnTraj.Count > 1) LnDrawLapTags(sps, entries, wBase, W, H);
         }
 
         if (ChkLnFlags.IsChecked == true && entries.Count == 2) DrawLinesFlags(entries);
