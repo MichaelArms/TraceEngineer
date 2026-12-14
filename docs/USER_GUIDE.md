@@ -189,9 +189,11 @@ two laps (one lap works too, without the comparison features), then click **Circ
   loading it reads LOADING...
 - **Hover**: pass over a line to read, for both laps at that distance, speed, gear, throttle, brake, time and the
   gap between the laps.
-- **Colour laps by**: *Driving line* (cyan = lap 1, orange = lap 2), *Speed* or
-  *Throttle + Brake* (green = throttle, red = braking, the asphalt colour = nothing). With a metric both laps are
-  coloured by it with the same scale, and an outline in the lap colour tells them apart.
+- **Colour laps by**: *Driving line* (blue = lap 1, orange = lap 2), *Speed* or
+  *Throttle + Brake* (each lap in its colour; solid line = throttle, dashed = braking, dotted = coasting). With
+  *Speed* both laps are coloured by it with the same scale, and an outline in the lap colour tells them apart.
+  The lines have a light drop shadow and are about as wide as a car at the scale of the drawn track (with a minimum
+  width at full view); with two laps the one on top is thinner, so both are visible where they overlap.
 - **Delta time** (two laps): tints the track in each microsector with the colour of the lap that gains there,
   as in the Delta lane.
 - **Flags** (two laps): the points of largest difference between the laps in the chosen channel, over the whole
